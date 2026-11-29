@@ -328,8 +328,7 @@ async function onLoginRequest(e) {
     return;
   }
   showLoginCode('login', res.pendingToken, res.sentTo || email, 'sign in', res.resendAfterSeconds);
-  document.getElementById('login-code-hint').textContent = 'We emailed a sign-in link to ' + (res.sentTo || email) +
-    '. Tap it to sign in - or type the 6-digit code from the same email below. Not there after a minute? Check your spam or junk folder.';
+  document.getElementById('login-code-hint').textContent = 'We emailed a sign-in link to ' + (res.sentTo || email) + '.';
 }
 
 function showLoginCode(mode, pendingToken, sentTo, doing, resendAfter) {
