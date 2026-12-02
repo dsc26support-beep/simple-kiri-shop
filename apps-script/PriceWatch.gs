@@ -128,3 +128,17 @@ function runEngagementSweep() {
   }
   return { ok: true, events: events.length, queued: queued, scheduledCampaigns: scheduled };
 }
+
+/**
+ * One-time helper to (re)install the hourly engagement sweep trigger.
+ * Run it once from the editor (function dropdown -> installEngagementSweepTrigger
+ * -> Run). Idempotent: it removes any existing runEngagementSweep trigger first,
+ * so running it twice never creates duplicates. Safe to leave in the project.
+ */
+function installEngagementSweepTrigger() {
+  ScriptApp.getProjectTriggers().forEach(function (t) {
+    if (t.getHandlerFunction() === 'runEngagementSweep') ScriptApp.deleteTrigger(t);
+  });
+  ScriptApp.newTrigger('runEngagementSweep').timeBased().everyHours(1).create();
+  Logger.log('Installed hourly runEngagementSweep trigger.');
+}
