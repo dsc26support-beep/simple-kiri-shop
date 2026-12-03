@@ -52,6 +52,11 @@ async function init() {
 
   renderStoreBadges(res.sellerBadges);
 
+  // Follow / Like / per-store offers (Engagement.gs). Feature-detected: if the
+  // backend has no engagement actions yet, the row stays hidden and nothing
+  // about the page changes.
+  initEngagement(currentSlug);
+
   currentStorePhone = res.storePhone || null;
   currentStoreMessenger = res.storeMessenger || null;
   currentStoreWhatsapp = res.storeWhatsapp || null;
@@ -94,7 +99,6 @@ async function init() {
   recordStoreVisitOnce(currentSlug);
   if (typeof recordRecentStore === 'function') recordRecentStore(currentSlug, res);   // Recent Views
   recordMarketingClickFromUrl();
-  updateCartCount();
   wireProductEvents();
   wireGalleryScrollSync();
   wireProductsSearch();
@@ -341,7 +345,6 @@ function wireProductEvents() {
     const qty = clampToAvailableStock(currentSlug, variant, requestedQty, product.name);
     if (qty === null) return;
 
-    const prevDistinct = Cart.getDistinctProductCount(currentSlug);
     Cart.addItem(currentSlug, {
       variantId: variant.variantId,
       productId: product.productId,
@@ -354,8 +357,6 @@ function wireProductEvents() {
     });
 
     showAddingToCartState(btn);
-    updateCartCount();
-    animateCartOnAdd(prevDistinct, Cart.getDistinctProductCount(currentSlug));
     const feedback = document.getElementById('cart-feedback');
     feedback.textContent = qty < requestedQty
       ? `Only ${qty} left of ${product.name} (${variant.label}) - added ${qty} to your cart.`
@@ -386,41 +387,6 @@ function wireGalleryScrollSync() {
   });
 }
 
-// Refreshes the floating cart button. The label keeps showing total quantity
-// ("Cart (N)"), but the button's escalating look is driven by the number of
-// DISTINCT products in the cart, reactively - so it also reverts if items are
-// removed (e.g. on cart.html) and the shopper returns here. Runs on init and
-// after every add, so it's the resting-state applier; the one-shot flash/blink
-// lives in animateCartOnAdd (add path only), never here.
-// The round cart button on a card (card-cart.js) adds without this page's
-// own handler, so the floating cart button is refreshed from its event.
-document.addEventListener('cart:added', (e) => {
-  if (!currentSlug || e.detail.storeSlug !== currentSlug) return;
-  updateCartCount();
-  animateCartOnAdd(e.detail.distinctBefore, Cart.getDistinctProductCount(currentSlug));
-});
-
-function updateCartCount() {
-  const el = document.getElementById('cart-link');
-  el.querySelector('#cart-count').textContent = Cart.getItemCount(currentSlug);
-  const n = Cart.getDistinctProductCount(currentSlug);
-  el.classList.toggle('cart-fab--bold', n >= 1); // 1+ item  -> bold blue background
-  el.classList.toggle('cart-fab--corner', n >= 2); // 2+ items -> fixed top-right corner
-}
-
-// One-shot animation fired only when an item is added (not on init). From the
-// 3rd distinct product onward the button reacts: the moment it crosses to 3 it
-// flashes twice; every add after that gives one quick blink. Self-clears on
-// animationend so a repeat add can retrigger it.
-function animateCartOnAdd(prev, next) {
-  const el = document.getElementById('cart-link');
-  if (!el || next < 3) return;
-  const cls = prev < 3 ? 'cart-fab--flash2' : 'cart-fab--blink';
-  el.classList.remove('cart-fab--flash2', 'cart-fab--blink');
-  void el.offsetWidth; // reflow so re-adding the class restarts the animation
-  el.classList.add(cls);
-  el.addEventListener('animationend', () => el.classList.remove(cls), { once: true });
-}
 
 
 /**
@@ -504,9 +470,10 @@ function renderStoreProfile(res) {
 
   const tabP = $p('sp-tab-products');
   const tabF = $p('sp-tab-photos');
-  // The count on its own line above the word, so "120 Products" fits a small phone.
-  $p('sp-count-products').innerHTML = `<span class="sp-act-num">${currentProducts.length}</span> Product${currentProducts.length === 1 ? '' : 's'}`;
-  $p('sp-count-photos').innerHTML = `<span class="sp-act-num">${photos.length}</span> Photo${photos.length === 1 ? '' : 's'}`;
+  // The count sits in a badge on the icon's top-right corner (always shown,
+  // even 0); the word under each icon is static in the markup.
+  $p('sp-count-products').textContent = currentProducts.length;
+  $p('sp-count-photos').textContent = photos.length;
   const show = (photosTab) => {
     tabP.setAttribute('aria-pressed', photosTab ? 'false' : 'true');
     tabF.setAttribute('aria-pressed', photosTab ? 'true' : 'false');
@@ -651,4 +618,97 @@ function renderStoreClosedState(open) {
     '<span>This store is closed right now. You can still order — they’ll process it when they reopen.</span>';
   const anchor = document.getElementById('store-name-tagline');
   if (anchor && anchor.parentNode) anchor.parentNode.insertBefore(banner, anchor.nextSibling);
+}
+
+/* ---- Follow / Like / per-store offers (Engagement.gs, CESN Stage 2) ---- */
+
+let engageState = { following: false, liked: false, consent: false, signedIn: false };
+
+function engageToken() {
+  return (typeof CustomerAuth !== 'undefined' && CustomerAuth.getToken) ? CustomerAuth.getToken() : null;
+}
+
+function gotoSignIn() {
+  const next = location.pathname.replace(/^\//, '') + location.search;
+  location.href = 'customer-login.html?next=' + encodeURIComponent(next);
+}
+
+async function initEngagement(slug) {
+  const row = document.getElementById('sp-engage');
+  if (!row || !slug || typeof Api === 'undefined') return;
+  const token = engageToken();
+  let res;
+  try { res = await Api.post('getStoreEngagement', token ? { storeSlug: slug, token } : { storeSlug: slug }); } catch (e) { return; }
+  if (!res || !res.ok) return;   // older backend: leave the row hidden
+  engageState = { following: !!res.following, liked: !!res.liked, consent: !!res.consent, signedIn: !!res.signedIn };
+  row.hidden = false;
+  renderEngagement(res.followers || 0, res.likes || 0);
+  wireEngagement(slug);
+}
+
+function renderEngagement(followers, likes) {
+  const followBtn = document.getElementById('sp-follow');
+  const likeBtn = document.getElementById('sp-like');
+  const label = document.getElementById('sp-follow-label');
+  const likeCount = document.getElementById('sp-like-count');
+  const meta = document.getElementById('sp-follow-count');
+  const offers = document.getElementById('sp-offers');
+  const offersBox = document.getElementById('sp-offers-box');
+  if (followBtn) followBtn.setAttribute('aria-pressed', engageState.following ? 'true' : 'false');
+  if (label) label.textContent = engageState.following ? 'Following' : 'Follow';
+  if (likeBtn) likeBtn.setAttribute('aria-pressed', engageState.liked ? 'true' : 'false');
+  if (likeCount) likeCount.textContent = String(likes);
+  if (meta) meta.textContent = followers === 1 ? '1 follower' : followers + ' followers';
+  // The per-store offers opt-in only makes sense for a signed-in shopper.
+  if (offers) offers.hidden = !engageState.signedIn;
+  if (offersBox) offersBox.checked = engageState.consent;
+}
+
+function wireEngagement(slug) {
+  const followBtn = document.getElementById('sp-follow');
+  const likeBtn = document.getElementById('sp-like');
+  const offersBox = document.getElementById('sp-offers-box');
+  if (followBtn && !followBtn.dataset.wired) {
+    followBtn.dataset.wired = '1';
+    followBtn.addEventListener('click', () => toggleEngage(slug, 'follow'));
+  }
+  if (likeBtn && !likeBtn.dataset.wired) {
+    likeBtn.dataset.wired = '1';
+    likeBtn.addEventListener('click', () => toggleEngage(slug, 'like'));
+  }
+  if (offersBox && !offersBox.dataset.wired) {
+    offersBox.dataset.wired = '1';
+    offersBox.addEventListener('change', () => onOffersToggle(slug));
+  }
+}
+
+async function toggleEngage(slug, kind) {
+  const token = engageToken();
+  if (!token) { gotoSignIn(); return; }
+  const isFollow = kind === 'follow';
+  const on = isFollow ? !engageState.following : !engageState.liked;
+  const action = isFollow ? (on ? 'followStore' : 'unfollowStore') : (on ? 'likeStore' : 'unlikeStore');
+  const btn = document.getElementById(isFollow ? 'sp-follow' : 'sp-like');
+  if (btn) btn.disabled = true;
+  let res;
+  try { res = await Api.post(action, { storeSlug: slug, token }); } catch (e) { res = null; }
+  if (btn) btn.disabled = false;
+  if (!res || !res.ok) return;
+  engageState.following = !!res.following;
+  if (typeof res.liked === 'boolean') engageState.liked = res.liked;
+  engageState.signedIn = true;
+  renderEngagement(res.followers || 0, res.likes || 0);
+}
+
+async function onOffersToggle(slug) {
+  const token = engageToken();
+  const box = document.getElementById('sp-offers-box');
+  if (!token) { if (box) box.checked = false; gotoSignIn(); return; }
+  const want = box.checked;
+  box.disabled = true;
+  let res;
+  try { res = await Api.post('setStoreMarketingConsent', { storeSlug: slug, token, optIn: want }); } catch (e) { res = null; }
+  box.disabled = false;
+  if (res && res.ok) engageState.consent = !!res.consent;
+  else box.checked = !want;
 }

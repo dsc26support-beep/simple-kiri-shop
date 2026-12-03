@@ -22,13 +22,6 @@ var PUBLIC_POST_ACTIONS = [
   // in PROTECTED_POST_ACTIONS - they do their own optional auth internally
   // via resolveChatRequest() in Chat.gs. See that file for why.
   'sendMessage', 'getConversation', 'markAsRead', 'sendChatImage', 'setTyping',
-  // Meetings: same shape as the chat actions just above - both sides call
-  // these from one action each, doing their own internal auth via
-  // resolveMeetingActor() in Meetings.gs (which itself composes
-  // resolveChatRequest, requireAuth and requireCustomerAuth - see that
-  // file's header for the full identity story).
-  'requestMeeting', 'startVideoCallNow', 'respondToMeeting', 'retryMeetingSpace', 'cancelMeeting',
-  'endMeeting', 'listMeetingsForConversation',
   // Customer accounts (passwordless email code) - all public; getProfile/logout
   // validate their own customer token internally via requireCustomerAuth.
   'registerCustomer', 'verifyCustomerEmail', 'loginCustomer', 'verifyCustomerLogin',
@@ -52,6 +45,15 @@ var PUBLIC_POST_ACTIONS = [
   // checked inside), the one-tap unsubscribe (random per-customer token), and
   // an email-link click (counted only for a real, sent email).
   'getMarketingPreference', 'setMarketingPreference', 'unsubscribeMarketing', 'recordMarketingClick',
+  // Customer engagement (Engagement.gs): follow/like/consent/notifications each
+  // check the customer session inside (identity from the token only, never the
+  // body). getStoreEngagement is public with an OPTIONAL token - counts for
+  // everyone, personal state only when signed in.
+  'followStore', 'unfollowStore', 'likeStore', 'unlikeStore', 'getStoreEngagement',
+  'setStoreMarketingConsent', 'getFavouriteStores', 'setStoreNotifyPreference',
+  'getNotifications', 'markNotificationRead',
+  // Web Push device registration (Push.gs): customer token checked inside.
+  'registerPushSubscription', 'unregisterPushSubscription',
   // Customer-managed orders/bookings. Public in the same sense as the rest of
   // this block: each one calls requireCustomerAuth on body.token internally
   // (via findOwnRow in Customers.gs) and refuses any row that is not the
@@ -102,6 +104,14 @@ var PROTECTED_POST_ACTIONS = [
   'testSheetConnection', 'syncNow', 'listSyncConflicts', 'resolveSyncConflict',
   'listLocations', 'saveLocation', 'archiveLocation', 'transferStock', 'listSuppliers', 'saveSupplier', 'archiveSupplier', 'inventoryReport',
   'adminInventoryOverview',
+  // Seller customer-engagement audiences (Engagement.gs) - owner session, this
+  // store only; never exposes device/push data.
+  'getStoreEngagementAudiences',
+  // Seller engagement campaigns (SellerEngagement.gs, CESN Stage 7).
+  'createEngagementCampaign', 'updateEngagementCampaign', 'previewEngagementCampaign',
+  'listEngagementCampaigns', 'sendEngagementCampaign', 'setEngagementCampaignStatus',
+  // CESN admin controls (CesnAdmin.gs, CESN Stage 8) - isOwnerAdmin-gated inside.
+  'getCesnAdmin', 'setCesnConfig',
   // POS & Integration Hub (IntegrationHub.gs, IntegrationOutbox.gs, Pos.gs). All need the owner session; off unless POS_HUB = on.
   'posHubStatus', 'createPosConnection', 'rotatePosSecret', 'updatePosConnection', 'setPosConnectionState', 'testPosWebhook',
   'listIntegrationMappings', 'saveIntegrationMapping', 'retireIntegrationMapping', 'listIntegrationEvents', 'resolveIntegrationEvent', 'listExternalSales',
@@ -156,7 +166,7 @@ var CHAT_SUSTAINED_WINDOW_SECONDS = 60;
 // /exec?action=getVersion answers that in one click. Bump this whenever the
 // apps-script/ files change, then confirm the live URL echoes the new value
 // after redeploying (see README.md).
-var APP_VERSION = 'secure1-2026-11-16';
+var APP_VERSION = 'cesn8-2026-11-25';
 
 /**
  * Identity for chat rate limiting: a vendor calling with a session token is
@@ -223,13 +233,6 @@ var REQUIRED_TABS = {
   // can never touch a transaction the way it must never touch Orders.
   SellerBadges: ['OwnerId', 'Badges', 'Score', 'MetricsJson', 'ReasonJson', 'UpdatedAt'],
   BadgeConfig: ['Key', 'Value', 'UpdatedAt'],
-  // Meeting requests + Google Meet video calls (Meetings.gs). Every meeting
-  // is anchored to one Conversations row (ConversationId) - see that file's
-  // header for why nothing here duplicates Conversations/Messages data.
-  Meetings: ['MeetingId', 'RequesterId', 'RequesterType', 'RecipientId', 'RecipientType',
-             'ConversationId', 'StoreSlug', 'Purpose', 'Notes', 'RequestedDate', 'RequestedTime',
-             'Timezone', 'Status', 'GoogleMeetSpaceName', 'GoogleMeetUrl', 'MeetFailureReason',
-             'CreatedAt', 'AcceptedAt', 'ReadyAt', 'CancelledAt', 'EndedAt', 'LastUpdatedAt'],
   // Marketing engine (Marketing.gs, MarketingEngine.gs). New tabs only -
   // nothing existing changes. SourceKey makes automatic campaigns one per
   // period; Attempts drives the retry limit; UnsubscribeToken is the one-tap
@@ -241,8 +244,36 @@ var REQUIRED_TABS = {
   CampaignEvents: ['EventId', 'CampaignId', 'CustomerId', 'Email', 'EventType', 'Status', 'CreatedAt',
                    'SentAt', 'FailureReason', 'MetadataJson', 'Attempts'],
   MarketingPreferences: ['CustomerId', 'Email', 'PromotionalEmailOptIn', 'FrequencyLimit',
-                         'LastPromotionalEmailAt', 'UpdatedAt', 'OptInAt', 'UnsubscribeToken']
+                         'LastPromotionalEmailAt', 'UpdatedAt', 'OptInAt', 'UnsubscribeToken'],
+  // Customer Engagement (Engagement.gs, CESN Stage 2). New tabs only - nothing
+  // existing changes. Follow / Like / per-store consent and the in-app
+  // notification centre. All start empty, so setupSheets can create and repair
+  // their header rows safely (no live data to disturb).
+  StoreFollows: ['FollowId', 'CustomerId', 'StoreSlug', 'Status', 'NotifyOn', 'CreatedAt', 'UpdatedAt'],
+  StoreLikes: ['LikeId', 'CustomerId', 'StoreSlug', 'Status', 'NotifyOn', 'CreatedAt', 'UpdatedAt'],
+  StoreMarketingConsents: ['ConsentId', 'CustomerId', 'StoreSlug', 'Status', 'OptInAt', 'WithdrawnAt', 'CreatedAt', 'UpdatedAt'],
+  Notifications: ['NotificationId', 'CustomerId', 'StoreSlug', 'Category', 'Title', 'Body',
+                  'ImageUrl', 'DeepLink', 'CampaignId', 'SourceKey', 'ReadAt', 'CreatedAt'],
+  // Web Push device tokens (Push.gs, CESN Stage 3). New tab only; empty until a
+  // shopper turns notifications on. Never shown to sellers.
+  PushSubscriptions: ['SubId', 'CustomerId', 'FcmToken', 'UserAgent', 'Platform', 'Status', 'LastSeenAt', 'CreatedAt'],
+  // Smart engine + price-drop intelligence (EngagementEngine.gs, PriceWatch.gs,
+  // CESN Stages 4-6). ProductWatch is the per-variant last-seen state the sweep
+  // compares against (price drop / back in stock / new arrival); CesnAudit logs
+  // every event the engine emits. Both new, both empty to start.
+  ProductWatch: ['WatchId', 'ProductId', 'VariantId', 'StoreSlug', 'PriceType', 'LastPrice', 'PriceSince', 'LastStock', 'LastNotifiedPrice', 'FirstSeenAt', 'UpdatedAt'],
+  CesnAudit: ['EventId', 'StoreSlug', 'Category', 'SourceKey', 'Audience', 'Queued', 'SkippedFreq', 'SkippedDup', 'CreatedAt'],
+  // Seller engagement campaigns (SellerEngagement.gs, CESN Stage 7).
+  EngagementCampaigns: ['CampaignId', 'OwnerId', 'StoreSlug', 'Category', 'Title', 'Body', 'DeepLink', 'ImageUrl',
+                        'Status', 'ScheduleAt', 'CreatedAt', 'UpdatedAt', 'CreatedBy', 'Audience', 'Queued', 'SkippedFreq', 'SkippedDup', 'SentAt']
 };
+
+// Core data tabs whose absence takes the whole storefront or checkout down, but
+// which are deliberately NOT in REQUIRED_TABS: that list also drives setupSheets,
+// which rewrites header row 1, and these hold live data (many rows) where that
+// would be unsafe. checkSetup therefore only confirms they EXIST - it never
+// touches their headers. A missing one here is reported like any other problem.
+var CRITICAL_TABS = ['Products', 'Variants', 'Owners', 'Orders', 'Conversations', 'Messages'];
 
 /**
  * Public setup self-check: reports which required tabs/headers are wrong and
@@ -302,7 +333,6 @@ function actionCheckSetup() {
   if (typeof prepareVariantSave !== 'function') missingFiles.push('ProductVariants.gs');
   if (typeof actionGetHeaderAds !== 'function') missingFiles.push('HeaderAds.gs');
   if (typeof sellerBadgeIndex !== 'function') missingFiles.push('Badges.gs');
-  if (typeof actionRequestMeeting !== 'function') missingFiles.push('Meetings.gs');
   // createOrder and the Orders page call into it - a missing file stops checkout.
   if (typeof txOnOrderCreated !== 'function') missingFiles.push('Transactions.gs');
   if (typeof actionGetSellerDashboard !== 'function') missingFiles.push('Dashboards.gs');
@@ -311,6 +341,26 @@ function actionCheckSetup() {
   if (typeof actionPosPush !== 'function') missingFiles.push('IntegrationHub.gs');
   if (typeof runPosOutbox !== 'function') missingFiles.push('IntegrationOutbox.gs');
   if (typeof actionPosCheckout !== 'function') missingFiles.push('Pos.gs');
+  // Storefront / checkout / messaging files whose absence takes a whole public
+  // flow down. Inventory.gs joined after a deploy that omitted it threw
+  // "availableOf is not defined" on every product list and blanked the whole
+  // storefront while this check still read setupOk:true (19 Nov 2026).
+  if (typeof availableOf !== 'function') missingFiles.push('Inventory.gs');
+  if (typeof productGalleryOf !== 'function') missingFiles.push('Images.gs');
+  if (typeof markPaidFeatured !== 'function') missingFiles.push('Featuring.gs');
+  if (typeof productDetailsListOf !== 'function') missingFiles.push('ProductDetails.gs');
+  if (typeof getTopProductsCached !== 'function') missingFiles.push('Products.gs');
+  if (typeof actionGetConversation !== 'function') missingFiles.push('Chat.gs');
+  if (typeof actionCreateOrder !== 'function') missingFiles.push('Orders.gs');
+  if (typeof actionGetInvoiceDocument !== 'function') missingFiles.push('Invoices.gs');
+  // Customer engagement (follow/like/consent/notifications) - a missing file
+  // disables the store-page follow/like buttons and the notification centre.
+  if (typeof actionFollowStore !== 'function') missingFiles.push('Engagement.gs');
+  if (typeof actionRegisterPushSubscription !== 'function') missingFiles.push('Push.gs');
+  if (typeof emitEngagementEvent !== 'function') missingFiles.push('EngagementEngine.gs');
+  if (typeof runEngagementSweep !== 'function') missingFiles.push('PriceWatch.gs');
+  if (typeof actionCreateEngagementCampaign !== 'function') missingFiles.push('SellerEngagement.gs');
+  if (typeof actionGetCesnAdmin !== 'function') missingFiles.push('CesnAdmin.gs');
   if (missingFiles.length) {
     problems.push('Script file(s) missing or empty: ' + missingFiles.join(', '));
   }
@@ -324,6 +374,12 @@ function actionCheckSetup() {
   if (!adminEmailsSet) {
     problems.push('ADMIN_EMAILS script property is not set (needed only for the admin back-office)');
   }
+
+  // Existence only - getSheet throws when a tab is absent (Db.gs), same as the
+  // REQUIRED_TABS audit above. Never reads or rewrites a header.
+  CRITICAL_TABS.forEach(function (name) {
+    try { getSheet(name); } catch (err) { problems.push('Missing critical tab: ' + name); }
+  });
 
   return ok({
     version: APP_VERSION,
@@ -500,13 +556,6 @@ function doPost(e) {
         case 'markAsRead': return jsonOut(actionMarkAsRead(body));
         case 'sendChatImage': return jsonOut(actionSendChatImage(body));
         case 'setTyping': return jsonOut(actionSetTyping(body));
-        case 'requestMeeting': return jsonOut(actionRequestMeeting(body));
-        case 'startVideoCallNow': return jsonOut(actionStartVideoCallNow(body));
-        case 'respondToMeeting': return jsonOut(actionRespondToMeeting(body));
-        case 'retryMeetingSpace': return jsonOut(actionRetryMeetingSpace(body));
-        case 'cancelMeeting': return jsonOut(actionCancelMeeting(body));
-        case 'endMeeting': return jsonOut(actionEndMeeting(body));
-        case 'listMeetingsForConversation': return jsonOut(actionListMeetingsForConversation(body));
         case 'registerCustomer': return jsonOut(actionRegisterCustomer(body));
         case 'verifyCustomerEmail': return jsonOut(actionVerifyCustomerEmail(body));
         case 'loginCustomer': return jsonOut(actionLoginCustomer(body));
@@ -538,6 +587,18 @@ function doPost(e) {
         case 'setMarketingPreference': return jsonOut(actionSetMarketingPreference(body));
         case 'unsubscribeMarketing': return jsonOut(actionUnsubscribeMarketing(body));
         case 'recordMarketingClick': return jsonOut(actionRecordMarketingClick(body));
+        case 'followStore': return jsonOut(actionFollowStore(body));
+        case 'unfollowStore': return jsonOut(actionUnfollowStore(body));
+        case 'likeStore': return jsonOut(actionLikeStore(body));
+        case 'unlikeStore': return jsonOut(actionUnlikeStore(body));
+        case 'getStoreEngagement': return jsonOut(actionGetStoreEngagement(body));
+        case 'setStoreMarketingConsent': return jsonOut(actionSetStoreMarketingConsent(body));
+        case 'getFavouriteStores': return jsonOut(actionGetFavouriteStores(body));
+        case 'setStoreNotifyPreference': return jsonOut(actionSetStoreNotifyPreference(body));
+        case 'getNotifications': return jsonOut(actionGetNotifications(body));
+        case 'markNotificationRead': return jsonOut(actionMarkNotificationRead(body));
+        case 'registerPushSubscription': return jsonOut(actionRegisterPushSubscription(body));
+        case 'unregisterPushSubscription': return jsonOut(actionUnregisterPushSubscription(body));
         case 'submitReview': return jsonOut(actionSubmitReview(body));
         case 'getTxRoom': return jsonOut(actionGetTxRoom(body));
         case 'sendTxMessage': return jsonOut(actionSendTxMessage(body));
@@ -664,6 +725,15 @@ function doPost(e) {
         case 'setFeatureBankMatched': return jsonOut(actionSetFeatureBankMatched(owner, body));
         case 'adminSearch': return jsonOut(actionAdminSearch(owner, body));
         case 'adminStoreAnalytics': return jsonOut(actionAdminStoreAnalytics(owner, body));
+        case 'getStoreEngagementAudiences': return jsonOut(actionGetStoreEngagementAudiences(owner, body));
+        case 'createEngagementCampaign': return jsonOut(actionCreateEngagementCampaign(owner, body));
+        case 'updateEngagementCampaign': return jsonOut(actionUpdateEngagementCampaign(owner, body));
+        case 'previewEngagementCampaign': return jsonOut(actionPreviewEngagementCampaign(owner, body));
+        case 'listEngagementCampaigns': return jsonOut(actionListEngagementCampaigns(owner));
+        case 'sendEngagementCampaign': return jsonOut(actionSendEngagementCampaign(owner, body));
+        case 'setEngagementCampaignStatus': return jsonOut(actionSetEngagementCampaignStatus(owner, body));
+        case 'getCesnAdmin': return jsonOut(actionGetCesnAdmin(owner));
+        case 'setCesnConfig': return jsonOut(actionSetCesnConfig(owner, body));
         case 'getInventory': return jsonOut(actionGetInventory(owner));
         case 'receiveStock': return jsonOut(actionReceiveStock(owner, body));
         case 'adjustStock': return jsonOut(actionAdjustStock(owner, body));

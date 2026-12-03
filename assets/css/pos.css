@@ -8,6 +8,15 @@
 .pos-app *, .pos-app *::before, .pos-app *::after { box-sizing: border-box; }
 .pos-app .hidden { display: none !important; }
 
+/* Touch till: a tap on a label (the "Sell" title, tab names, status chips) must
+   register as a tap, not select the word and raise Android's copy / "Define"
+   dictionary bubble. The UI chrome is non-selectable like a native app; real
+   input fields stay selectable so staff can edit what they type. */
+.pos-app { -webkit-user-select: none; -moz-user-select: none; user-select: none; }
+.pos-app input, .pos-app textarea, .pos-app select, .pos-app [contenteditable] {
+  -webkit-user-select: text; -moz-user-select: text; user-select: text;
+}
+
 /* ---------- shell ---------- */
 .pos-side { display: none; }
 .pos-top { position: sticky; top: 0; z-index: 50; display: flex; align-items: center; gap: var(--space-2); min-height: 56px; padding: 0 var(--space-3);
