@@ -9099,3 +9099,76 @@ form.search-box.is-pinned::before {
   .sp-cover .header-cart { display: inline-flex; right: calc(var(--space-2) + 44px); }
   .sp-photos:not([hidden]) { grid-template-columns: repeat(4, 1fr); }
 }
+
+/* ============================================================================
+   DESKTOP HOMEPAGE HERO (owner request, 17 Nov 2026)
+   A big, prominent, centred search is the desktop focal point - a large-
+   marketplace home pattern, rendered in Mwakete's OWN brand (purple/red/gold).
+   Desktop/wide ONLY (>=1025px): the phone and tablet homepage are untouched,
+   so these rules never fire below that width. The headline/tagline are hidden
+   everywhere by default and revealed only here; the search stays the SAME
+   form (#search-form) wired to the SAME handler - only its size changes.
+   ========================================================================== */
+
+/* Hidden unless the desktop rules below turn them on - keeps phones/tablets
+   exactly as they were (no headline, no tagline). */
+.hero-headline,
+.hero-sub { display: none; }
+
+@media (min-width: 1025px) {
+  /* A soft brand band behind the hero so the search reads as the page's focal
+     point. Brand purples only, as a cheap CSS gradient (no image, no new font)
+     so the above-the-fold LCP is not regressed. Full-width because .hero is a
+     section; the inner .container keeps the content inset, so nothing overflows
+     sideways. Only applied on the home hero (.home-main scopes it), never the
+     search boxes on other pages. */
+  .home-main > .hero {
+    background:
+      radial-gradient(120% 120% at 50% -10%, rgba(51, 45, 99, 0.10), rgba(51, 45, 99, 0) 60%),
+      linear-gradient(180deg, var(--color-purple-soft) 0%, var(--color-bg) 100%);
+    padding: var(--space-5) 0 calc(var(--space-5) + var(--space-3));
+    /* A thin brand rule in the flag's three colours along the bottom edge -
+       the same red -> gold -> purple the search focus ring uses. */
+    border-bottom: 3px solid transparent;
+    border-image: linear-gradient(90deg, var(--color-red), var(--color-gold), var(--color-purple)) 1;
+  }
+
+  .home-main > .hero .hero-headline {
+    display: block;
+    color: var(--color-purple);
+    font-size: 2.5rem;
+    line-height: 1.15;
+    margin: 0 auto var(--space-2);
+    max-width: 18em;
+  }
+
+  .home-main > .hero .hero-sub {
+    display: block;
+    color: var(--color-muted);
+    font-size: 1.1rem;
+    margin: 0 auto var(--space-4);
+    max-width: 42em;
+  }
+
+  /* The bar itself: wider and taller so it dominates the band. Width grows to
+     ~46em; height grows because the input's padding is em-based (see the base
+     input rule) and scales with this larger font-size - so the focus state,
+     whose padding is the same em formula, still lines up with no 1px jump. */
+  .home-main > .hero .search-box--voice {
+    max-width: 46em;
+  }
+
+  .home-main > .hero .search-box input {
+    font-size: 1.2rem;
+    box-shadow: 0 6px 24px rgba(51, 45, 99, 0.12);
+  }
+
+  /* When the bar pins on scroll (sticky-search.js) it must keep the SAME width
+     it has at rest, or the pinned/at-rest widths disagree. The shared
+     is-pinned rule forces 40em; on the home page the hero bar is now 46em, so
+     match it here - scoped to the home page alone, leaving Stores/Categories/
+     storefront pins at their unchanged 40em. */
+  body.home-page form.search-box.is-pinned {
+    width: min(46em, calc(100vw - 2 * var(--space-3)));
+  }
+}
