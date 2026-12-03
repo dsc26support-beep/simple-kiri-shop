@@ -60,7 +60,7 @@ const FAKE_FACEAPI = `
     const { ctx, page, posted, errors } = await open();
     const order = await page.evaluate(() => ['drv-phone', 'drv-messenger', 'drv-email'].map((id) => document.getElementById(id).getBoundingClientRect().top));
     ok('Messenger and email come right under phone', order[0] < order[1] && order[1] < order[2], JSON.stringify(order));
-    ok('...with the note that approval comes on Messenger', /contact you on\s+Messenger about your approval/i.test(await page.textContent('#drv-apply')));
+    ok('...the approval note under Messenger is gone', !(await page.$('#drv-messenger-note')));
     ok('email is filled from the account', (await page.inputValue('#drv-email')) === 'dan@x.com');
     ok("ID choices: KPF ID, National ID, Passport, Driver's licence", (await page.$$eval('input[name="drv-idtype"]', (r) => r.map((x) => x.value).join())) === 'kpf,national,passport,licence');
     // Owner request (Oct 2026): ID photo offers camera AND upload (no capture
@@ -73,8 +73,8 @@ const FAKE_FACEAPI = `
       intro.text === 'Independent drivers deliver orders for Mwakete sellers on their own island. You set your own fee. How this works' && intro.link === 'How this works' && intro.href === 'terms.html#drivers', JSON.stringify(intro));
     ok('face check text no longer says it matches your ID / runs on your phone', !/We then match|runs on your phone/.test(await page.textContent('#drv-apply')));
     // Messenger "Help?" (owner request, Oct 2026): inside the box at its right
-    // edge; pressing it swaps "Mwakete will contact you..." for the steps, and
-    // pressing again swaps back.
+    // edge; pressing it shows the steps under the box, pressing again hides
+    // them. The "Mwakete will contact you..." note was removed (Dec 2026).
     ok('Messenger: placeholder e.g. https://m.me/username, "Help?" inside the box at the far right', await page.evaluate(() => {
       const i = document.getElementById('drv-messenger'), b = i.parentNode.querySelector('.fbh-btn'), r = i.getBoundingClientRect(), q = b.getBoundingClientRect();
       return i.placeholder === 'e.g. https://m.me/username' && b.textContent.trim() === 'Help?' && q.left > r.left + r.width / 2 && q.right <= r.right && r.right - q.right < 12 && q.top >= r.top && q.bottom <= r.bottom; }));
@@ -86,9 +86,9 @@ const FAKE_FACEAPI = `
     const s1 = await swap();
     await page.click('#drv-apply .fbh-btn');
     const s2 = await swap();
-    ok('...Help? hides "Mwakete will contact you" and shows the steps in its place', s0.note && !s0.steps && !s1.note && s1.steps
-      && s1.text === 'Open Messenger > Menu > Settings > Username, then enter m.me/your-username', JSON.stringify({ s0, s1 }));
-    ok('...pressing Help? again brings the note back and hides the steps', s2.note && !s2.steps, JSON.stringify(s2));
+    ok('...Help? shows the steps (the approval note was removed, nothing to swap)', !s0.steps && s1.steps
+      && s1.text === 'Open Messenger > Menu > Settings > Username', JSON.stringify({ s0, s1 }));
+    ok('...pressing Help? again hides the steps', !s2.steps, JSON.stringify(s2));
     await page.fill('#drv-messenger', 'dan.driver');
     await page.click('#drv-face-start');
     ok('the face check asks for the ID photo first', /photo of your ID first/.test(await page.textContent('#drv-face-result')));

@@ -7,7 +7,7 @@
 // It replaced a popup that sent sellers off to Facebook's Help Center: the
 // steps are short enough to just say.
 (function () {
-  const STEPS = 'Open Messenger > Menu > Settings > Username, then enter m.me/your-username';
+  const STEPS = 'Open Messenger > Menu > Settings > Username';
 
   function toggle(btn) {
     const field = btn.closest('.field') || btn.parentNode;

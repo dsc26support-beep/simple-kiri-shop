@@ -31,7 +31,7 @@ const SHOT = process.env.SHOT_DIR || '';
   };
   const ANDROID = 'Mozilla/5.0 (Linux; Android 14; SM-A146) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/129.0 Mobile Safari/537.36';
 
-  const STEPS = 'Open Messenger > Menu > Settings > Username, then enter m.me/your-username';
+  const STEPS = 'Open Messenger > Menu > Settings > Username';
   for (const [label, path, owner, field] of [['Register Store', '/owner/login.html?tab=register', false, '#register-messenger'], ['Store Settings', '/owner/settings.html', true, '#contact-messenger']]) {
     const { ctx, p } = await open(path, ANDROID, owner);
     if (label === 'Register Store') await p.click('#tab-register').catch(() => {});
