@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Mwakete purple (matches pos/manifest.webmanifest theme_color). -->
+    <color name="colorPrimary">#332d63</color>
+    <color name="colorPrimaryDark">#332d63</color>
+</resources>
