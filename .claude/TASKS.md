@@ -7,6 +7,7 @@ Kept in .claude/ so GitHub Pages never publishes it.
 - [owner] Android app live test on a real phone + SIM (docs/contacts-sms-deploy.md section 6)
 - [owner, optional] Release signing key for the app - 4 GitHub secrets (docs/contacts-sms-deploy.md section 4)
 - [owner, optional] Sheets add-on first live install (sheets-addon/README.md)
+- [owner] GitHub security — 2 settings left (I'm proxy-blocked from the admin-write API; verified 3 Dec 2026). Already ON: secret scanning, push protection, private vuln reporting. TODO in repo Settings: (1) Code security → enable Dependabot alerts (+ optional security updates); (2) Branches → branch protection on `main` — require a PR with **Required approvals = 0** (default 1 locks solo self-merges) and require the **`gitleaks`** status check ONLY (others are path-filtered and would hang docs/frontend PRs). Full detail in docs/secure-deployment-checklist.md §A.
 
 Backend deployed 10 Nov 2026, getVersion = welcome1-2026-11-07 confirmed by the owner (covers #157, #160, #162, #163, #164). Each line below now only needs the owner to see it live:
 - [deployed #157] Seller one-account sign-in - check mwakete.com/owner/login.html opens the store
