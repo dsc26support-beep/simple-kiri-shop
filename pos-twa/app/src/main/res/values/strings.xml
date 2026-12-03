@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="appName">Mwakete POS</string>
+    <string name="launchUrl">https://mwakete.com/pos/</string>
+    <!-- App -> web asset statement: this app delegates URL handling to the
+         mwakete.com origin. Quotes are escaped because this is JSON inside XML. -->
+    <string name="assetStatements">[{\"relation\": [\"delegate_permission/common.handle_all_urls\"], \"target\": {\"namespace\": \"web\", \"site\": \"https://mwakete.com\"}}]</string>
+</resources>

@@ -1,0 +1,58 @@
+# Builds the Mwakete POS Trusted Web Activity (TWA) — the Android shell that
+# wraps mwakete.com/pos/ for Google Play. Produces an .aab (Android App Bundle,
+# what Play wants). A debug bundle builds on every change as a compile check; a
+# signed release bundle only builds once the owner adds the upload-key secrets.
+# Both are attached to the run as artifacts (Actions > this run > Artifacts).
+name: POS TWA (Play)
+
+on:
+  push:
+    paths: ['pos-twa/**', '.github/workflows/pos-twa.yml']
+  pull_request:
+    paths: ['pos-twa/**', '.github/workflows/pos-twa.yml']
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    defaults:
+      run:
+        working-directory: pos-twa
+    env:
+      # Optional. Only when the owner adds these repository secrets is a signed
+      # release bundle built; otherwise the debug bundle is the compile proof.
+      KEYSTORE_B64: ${{ secrets.MWAKETE_POS_KEYSTORE_B64 }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - uses: gradle/actions/setup-gradle@v3
+
+      - name: Build debug bundle (compile check)
+        run: ./gradlew --no-daemon :app:bundleDebug
+
+      - name: Build signed release bundle
+        if: env.KEYSTORE_B64 != ''
+        env:
+          MWAKETE_POS_KEYSTORE_PASSWORD: ${{ secrets.MWAKETE_POS_KEYSTORE_PASSWORD }}
+          MWAKETE_POS_KEY_ALIAS: ${{ secrets.MWAKETE_POS_KEY_ALIAS }}
+          MWAKETE_POS_KEY_PASSWORD: ${{ secrets.MWAKETE_POS_KEY_PASSWORD }}
+        run: |
+          echo "$KEYSTORE_B64" | base64 -d > "$RUNNER_TEMP/pos-release.jks"
+          MWAKETE_POS_KEYSTORE="$RUNNER_TEMP/pos-release.jks" ./gradlew --no-daemon :app:bundleRelease
+          rm -f "$RUNNER_TEMP/pos-release.jks"
+
+      - name: Upload AAB artifact(s)
+        uses: actions/upload-artifact@v4
+        with:
+          name: mwakete-pos-aab
+          path: pos-twa/app/build/outputs/bundle/**/*.aab
+          if-no-files-found: error
