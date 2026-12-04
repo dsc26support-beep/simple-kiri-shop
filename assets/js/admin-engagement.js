@@ -57,7 +57,8 @@ async function saveCesnConfig() {
     dropPct: num('cesn-drop-pct'), dwellHours: num('cesn-dwell'),
     disabledCategories: disabled
   };
-  btn.disabled = true; msg.textContent = 'Saving…';
+  // The site's coloured moving dots (helpers.js), not plain text (owner, 4 Dec 2026).
+  btn.disabled = true; msg.innerHTML = 'Saving' + LOADING_DOTS_HTML;
   let res;
   try { res = await Api.post('setCesnConfig', body); } catch (e) { res = null; }
   btn.disabled = false;
