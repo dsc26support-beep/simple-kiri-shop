@@ -1,30 +1,30 @@
-# Handoff: seller login tidy (done) + task-list PR #209
+# Handoff: sign-in pill outline + coloured dots (PR #210)
 
 ## Goal
-Owner: seller login (owner/login.html) "looks ugly". Tidy on phone. Frontend only, no backend deploy.
+Owner (4 Dec 2026): (1) "Email me a sign-in link" button outline = email box outline; (2) every moving loading dot on mwakete.com coloured. CSS only.
 
 ## Next steps
-1. PR #209 (branch claude/tasks-log-207-208, docs only, adds TASKS.md line for #207/#208): CI green (gitleaks). Merge only on owner's explicit "merge 209".
-2. Owner phone check after fresh tab load: mwakete.com/owner/login.html, both tabs, tap "Switch account" pill (Google chooser should open; untested in sandbox).
-3. If pill still looks wrong after reload, get screenshot and fix as real bug.
+1. PR #210 (draft, branch claude/signin-pill-dots-1204): wait for CI green; merge only on owner's explicit "merge 210". Check PR state first (owner has repeated a merge ask after it was merged).
+2. Owner phone check after fresh tab load: customer-login.html (type an email to see the button), and a Saving.../chat typing state for dots.
+3. Optional, unanswered: plain "Saving…" text without dots in assets/js/admin-engagement.js:60 (from #192) - offer to add dots.
 
 ## State
-- merged #207: Open my store button on Log In tab; Register tab drops "What will you sell?", intro lines, footer (footer kept on Log In); tests updated
-- merged #208: pill text "Switch account" (Google logo left, white outline, 240px, Google's real button invisible on top); sw cache v251
-- open #209: TASKS.md line only
+- #207, #208, #209 merged earlier: seller login tidy (Open my store button, Switch account pill, Register tab cleanup, TASKS.md line).
+- #210 open: #login-submit gets border 1px var(--color-border), no rainbow ::before, no shadow (styles.css ~8167); .btn-saving-dots and .chat-typing-dot now cycle red/gold/purple via loading-dots-color; .static-dots coloured, still (red/gold/purple). sw cache v252.
+- Tests: signin-options 54/54, welcome 29/29, messages 8/8, footer 114/114. Phone-size screenshots checked.
 
 ## Decisions (why)
-- Pill = our markup + invisible Google button (data-overlay): Google renders name/email itself, can't edit.
-- Footer kept on Log In: Help and support link is deleted-store sellers' way back.
-- "What will you sell?" removed front-end only; backend treats it optional.
-- Owner saw giant G on phone = stale cached CSS/JS with new HTML; fixed by sw cache bump (v251), not a layout bug (unconfirmed, owner skipped reload question).
+- Pill keeps white fill + pill shape; owner chose "plain thin edge like the box".
+- Owner ticked all three dot kinds incl. failed-load dots: coloured but NOT animated, so it still reads "stopped".
+- Reused existing loading-dots-color keyframes (same look everywhere).
+- TASKS.md line for #210 not yet added.
 
 ## Gotchas
-- Force-push to reset a merged branch is denied by permission classifier: use a new branch name + normal push.
-- Formatter hook rewrites whole JS on Edit: patch via python script.
+- universal-loading test fails on admin-engagement.js:60 plain "Saving…" (pre-existing, #192). "gis is not defined" failures = sandbox blocks Google.
+- Force-push to reset a merged branch is denied: use a new branch + normal push.
+- Formatter hook rewrites whole JS on Edit: patch JS via python script. CSS Edit is fine.
 - Bash hook blocks >500 chars / >10 statements: use script files in scratchpad.
-- "gis is not defined" test failures = sandbox blocks Google, pre-existing.
 - Never merge without explicit owner ask; wait for all checks green.
 
 ## Open questions
-- Footer off Log In too? Register form into steps / brand-face header? (offered, unanswered)
+- Did Switch account pill (#208) work on the phone? Add dots to admin Saving… text?
