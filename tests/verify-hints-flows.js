@@ -59,7 +59,7 @@ const call = (b) => { try { return box.doPost({ postData: { contents: b } }).s; 
   await p.waitForTimeout(800);
   ok('Register Store asks for no store username, password or hint', await p.evaluate(() => !document.querySelector('#register-username, #register-password, #register-password-hint')));
   await p.click('#tab-register');
-  await p.fill('#register-store-name', 'Bong Store'); await p.fill('#register-about', 'Rice and flour'); await p.fill('#register-phone', '73001234');
+  await p.fill('#register-store-name', 'Bong Store'); await p.fill('#register-phone', '73001234');
   await p.fill('#register-messenger', 'bong.store');
   await p.click('#register-submit-btn');
   await p.waitForURL(/settings\.html/, { timeout: 8000 }).catch(() => {});

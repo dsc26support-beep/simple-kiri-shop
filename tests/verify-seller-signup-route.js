@@ -96,11 +96,10 @@ async function open(browser, path, opts) {
     msg: document.getElementById('session-message').textContent
   }));
   ok('signed in, no store: the Register tab opens', st.register && st.fields, JSON.stringify(st));
-  ok('...with the account email filled in and a line saying why', st.email === CUSTOMER.email && /no store yet/.test(st.msg), st.msg);
+  ok('...with the account email filled in and no extra line above the form', st.email === CUSTOMER.email && st.msg === '', st.msg);
   await t.page.fill('#register-store-name', 'Aroita Fish');
   await t.page.fill('#register-phone', '73012345');
   await t.page.fill('#register-messenger', 'aroita.fish');
-  await t.page.fill('#register-about', 'Fresh fish');
   await t.page.click('#register-submit-btn');
   await t.page.waitForTimeout(600);
   const reg = t.seen.find((b) => b.action === 'registerOwner');

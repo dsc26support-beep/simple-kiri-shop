@@ -7574,7 +7574,70 @@ html.auth-required #google-signin-wrap[hidden] ~ .auth-divider {
   overflow-wrap: anywhere;
 }
 
-.shopper-switch { margin-top: calc(-1 * var(--space-1)); }
+body.owner-register-tab > footer.site-footer { display: none; }
+
+/* Seller login: the "no store yet" line reads as a notice, not loose text. */
+#session-message:not(:empty) {
+  margin: var(--space-2) 0;
+  padding: var(--space-2) var(--space-3);
+  border-radius: var(--radius);
+  background: rgba(255, 255, 255, 0.12);
+  text-align: center;
+}
+#login-panel > .btn { margin: var(--space-2) 0; }
+.shopper-switch { margin-top: var(--space-3); text-align: center; }
+
+/* Seller "Switch Google account": our own white-outlined 240px pill with plain
+   words (Google's would print the account name + email). Google's real button
+   is drawn invisibly over it (google-signin.js, data-overlay). */
+.owner-login-page #google-signin-wrap {
+  position: relative;
+  width: 240px;
+  max-width: 100%;
+  height: 44px;
+  margin: var(--space-3) auto 0;
+}
+.owner-login-page .switch-pill {
+  position: absolute;
+  inset: 0;
+  box-sizing: border-box;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0 12px 0 40px;
+  border: 1px solid #fff;
+  border-radius: 999px;
+  color: #fff;
+  font-size: 14px;
+  font-weight: 600;
+}
+.owner-login-page .switch-pill .apb-icon {
+  position: absolute;
+  left: 14px;
+  top: 50%;
+  width: 20px;
+  height: 20px;
+  transform: translateY(-50%);
+}
+.owner-login-page #google-signin-wrap #google-signin-btn[data-overlay] {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  min-height: 0;
+  margin: 0;
+  border: 0;
+  border-radius: 999px;
+  opacity: 0.01;
+  overflow: hidden;
+}
+.owner-login-page #google-signin-wrap .form-error {
+  position: absolute;
+  top: 100%;
+  left: 0;
+  right: 0;
+}
 .shopper-switch-label { margin: 0; }
 
 /* Seller login: the seller's own password hint, after a wrong password. */
