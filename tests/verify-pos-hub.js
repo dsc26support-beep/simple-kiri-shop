@@ -1,11 +1,14 @@
 /**
- * POS Integration Hub + native POS END TO END in the browser: the real pages
- * (owner/pos.html, owner/integrations.html) against the REAL Apps Script
- * sources. Sell by scanning a barcode -> cash change -> receipt -> stock down
- * -> refund; create a connection (secret shown once) -> signed push -> status
- * becomes Connected only then -> unmapped item -> match -> retry -> applied.
- * Also: feature-off message, offline banner, no sideways scroll on a phone,
- * no page errors. Screenshots go to SHOT_DIR if set.
+ * POS Integration Hub END TO END in the browser: owner/integrations.html
+ * against the REAL Apps Script sources. Create a connection (secret shown once)
+ * -> signed push -> status becomes Connected only then -> unmapped item ->
+ * match -> retry -> stock applied. Also: feature-off message, no sideways
+ * scroll on a phone, no page errors. Screenshots go to SHOT_DIR if set.
+ *
+ * The till itself (the POS app) is a separate app on Firebase now
+ * (mwakete-pos.web.app, the mwakete-pos repo); owner/pos.html only redirects to
+ * it (see verify-pos-redirect.js). This hub is the other half: it syncs sales
+ * from any connected till system into Mwakete stock.
  */
 const crypto = require('crypto');
 const { chromium } = require('/opt/node22/lib/node_modules/playwright');
@@ -41,17 +44,16 @@ const shot = async (p, name) => { if (SHOT) await p.screenshot({ path: `${SHOT}/
   const sellerCtx = await ctxFor({ skiri_owner_token: 'tok-s', skiri_owner_profile: JSON.stringify({ storeName: 'Bong Store', storeSlug: 'bong', posHub: true }) });
   const noScroll = async (p) => p.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth + 1);
 
-  // ---- feature off
-  let p = await open(sellerCtx, 'owner/pos.html');
-  await p.waitForFunction(() => /not switched on/i.test(document.body.innerText), null, { timeout: 8000 }).catch(() => {});
-  ok('POS page explains when the feature is off', /not switched on/i.test(await p.textContent('body')) && !(await p.$('.pos-tile')));
-  await shot(p, 'pos-off');
-  p = await open(sellerCtx, 'owner/integrations.html');
+  // ---- feature off. The till itself is now a separate app on Firebase
+  // (mwakete-pos.web.app); owner/pos.html just redirects there (see
+  // verify-pos-redirect.js), so only the Integrations hub is exercised here.
+  let p = await open(sellerCtx, 'owner/integrations.html');
   await p.waitForSelector('#hub-off:not(.hidden)', { timeout: 8000 }).catch(() => {});
   ok('Integrations page explains when the feature is off', await p.isVisible('#hub-off') && !(await p.isVisible('#hub-main')));
 
-  // ---- switch on. The till itself (scan, sell, offline, refunds, reports) is
-  // tested end to end in tests/verify-pos-app.js since the Oct 2026 Mwakete POS.
+  // ---- switch on. The till itself (scan, sell, offline, refunds, reports) now
+  // lives in the separate Mwakete POS app (the mwakete-pos repo on Firebase),
+  // which has its own tests there.
   box.__props.POS_HUB = 'on';
 
   // ---- integrations

@@ -5,6 +5,13 @@ const APP_CONFIG = {
   CURRENCY_SYMBOL: '$',
   SITE_NAME: 'Mwakete',
 
+  // The Mwakete POS (point of sale) now lives in its own app on Firebase
+  // Hosting - a far more capable till than the basic one this site used to
+  // ship (Counter / Retail / Wholesale, invoices, offline). mwakete.com links
+  // out to it, the old in-site POS pages redirect here, and the Play app wraps
+  // it. One place to edit the address. See docs/pos-integration-architecture.md.
+  MWAKETE_POS_URL: 'https://mwakete-pos.web.app',
+
   // Google Sign-In. This is a PUBLIC client id, not a secret - it is designed
   // to be readable in the page, and Google enforces which origins may use it.
   // The matching GOOGLE_CLIENT_ID must also be set in Apps Script Script

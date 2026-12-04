@@ -70,7 +70,7 @@ const J = (x) => JSON.stringify(x).slice(0, 300);
 
   // ---- placeholders in the HTML: from the first paint, then Please wait ----
   for (const [pagePath, sel, owner, driver] of [['/index.html', '#trending-stores-status'], ['/stores.html', '#stores-status'], ['/driver.html', '#drv-status', false, true],
-    ['/owner/dashboard.html', '#recent-orders', true], ['/owner/pos.html', '#pos-status', true], ['/owner/integrations.html', '#hub-status', true]]) {
+    ['/owner/dashboard.html', '#recent-orders', true], ['/owner/integrations.html', '#hub-status', true]]) {
     const { ctx, page, release } = await stalled({ owner, driver, answer: { getOwnerProfile: { ok: true, owner: { ownerId: 'o1', storeName: 'Bong Store', storeSlug: 'bong', status: 'active' } } } });
     await page.goto(BASE + pagePath, { waitUntil: 'domcontentloaded' });
     const a = await msg(page, sel);
@@ -81,8 +81,10 @@ const J = (x) => JSON.stringify(x).slice(0, 300);
     await ctx.close();
   }
 
-  // ---- POS and Integrations no longer start blank, and clear it when loaded ----
-  for (const [pagePath, sel, action, answer] of [['/owner/pos.html', '#pos-status', 'posGetSettings', { ok: true, settings: { maxDiscountPct: 10, taxPercent: 0 } }],
+  // ---- Integrations no longer starts blank, and clears it when loaded.
+  // (The POS itself moved to the separate Mwakete POS app on Firebase;
+  // owner/pos.html now redirects there - see verify-pos-redirect.js.) ----
+  for (const [pagePath, sel, action, answer] of [
     ['/owner/integrations.html', '#hub-status', 'posHubStatus', { ok: true, enabled: false, connections: [] }]]) {
     const { ctx, page, release, errors } = await stalled({ owner: true, answer: { getOwnerProfile: { ok: true, owner: { ownerId: 'o1', storeName: 'Bong Store', storeSlug: 'bong', status: 'active' } } }, later: { [action]: answer } });
     await page.goto(BASE + pagePath, { waitUntil: 'load' });

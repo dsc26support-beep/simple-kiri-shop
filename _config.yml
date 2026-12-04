@@ -20,9 +20,6 @@ exclude:
   - MWAKETE_V1_PERFORMANCE_DATA.csv
   - MWAKETE_V2_PERFORMANCE_PLAN.md
 
-# Jekyll skips dot-folders by default, so .well-known/assetlinks.json (the
-# Digital Asset Links file that lets the Play TWA open full-screen) would never
-# publish. Force it to be included so https://mwakete.com/.well-known/assetlinks.json
-# is served.
-include:
-  - .well-known
+# The Play TWA now wraps the Mwakete POS app on Firebase (mwakete-pos.web.app),
+# so its Digital Asset Links file is served by Firebase from that repo, not from
+# mwakete.com. Nothing here needs to publish a dot-folder any more.

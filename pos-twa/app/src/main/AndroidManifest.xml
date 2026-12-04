@@ -10,7 +10,8 @@
         android:supportsRtl="true">
 
         <!-- App -> web half of the Digital Asset Links handshake. The web -> app
-             half lives at https://mwakete.com/.well-known/assetlinks.json. -->
+             half lives at https://mwakete-pos.web.app/.well-known/assetlinks.json
+             (served by Firebase, in the mwakete-pos repo). -->
         <meta-data
             android:name="asset_statements"
             android:resource="@string/assetStatements" />
@@ -38,15 +39,15 @@
             </intent-filter>
 
             <!-- Verified app links: once assetlinks.json matches, Android lets
-                 this app handle mwakete.com/pos links without a browser bar. -->
+                 this app handle mwakete-pos.web.app links without a browser bar. -->
             <intent-filter android:autoVerify="true">
                 <action android:name="android.intent.action.VIEW" />
                 <category android:name="android.intent.category.DEFAULT" />
                 <category android:name="android.intent.category.BROWSABLE" />
                 <data
                     android:scheme="https"
-                    android:host="mwakete.com"
-                    android:pathPrefix="/pos" />
+                    android:host="mwakete-pos.web.app"
+                    android:pathPrefix="/" />
             </intent-filter>
         </activity>
     </application>
