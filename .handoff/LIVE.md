@@ -1,27 +1,30 @@
-# Handoff: coloured dots follow-up (PR #211)
+# Handoff: coloured dots work (all merged)
 
 ## Goal
-Owner (4 Dec 2026): every moving loading dot on mwakete.com coloured. #210 did CSS (button Saving dots, chat typing, failed-load dots, sign-in link pill edge); #211 fixes the last plain "Saving…" text.
+Owner (4 Dec 2026): sign-in link pill edge like email box; every moving loading dot on mwakete.com coloured. Frontend only.
 
 ## Next steps
-1. PR #211 (draft, branch claude/admin-saving-dots-1204): CI all green on head cb027ec. Merge only on owner's explicit "merge 211". Check PR state first (owner has repeated a merge ask after it was merged).
-2. Owner phone/desktop check after fresh tab load: owner/admin.html notification settings -> Save shows coloured dots; customer-login.html pill edge + dots from #210.
-3. Optional: add TASKS.md line for #210/#211 (not added; use a NEW branch, force-push is denied).
+1. Owner check after fresh tab load: customer-login.html (type an email: pill edge; dots), owner/admin.html notification settings -> Save shows coloured dots.
+2. Offered, unanswered: TASKS.md line for #210/#211 (new branch + normal push; force-push is denied).
+3. Nothing open on GitHub.
 
 ## State
-- merged: #207-#209 seller login tidy; #210 sign-in link pill plain edge + coloured button/chat/failed-load dots (sw v252).
-- open #211: assets/js/admin-engagement.js:60 msg.innerHTML = 'Saving' + LOADING_DOTS_HTML (helpers.js global); sw v253. universal-loading 16/16 (was 15/16), engagement-ui 22/22. Not screenshotted.
+- merged #207-#209: seller login tidy (Open my store button, Switch account pill, Register tab cleanup, TASKS.md line).
+- merged #210: sign-in link pill plain thin edge; button Saving dots, chat typing dots, failed-load dots coloured (failed-load still); sw v252.
+- merged #211: admin-engagement.js:60 "Saving" + LOADING_DOTS_HTML; sw v253. universal-loading 16/16.
+- Branch claude/admin-saving-dots-1204 is merged; new work needs a new branch.
 
 ## Decisions (why)
-- Reused LOADING_DOTS_HTML (same coloured look site-wide) rather than new markup.
-- Failed-load dots coloured but still, so it reads "stopped".
-- JS patched via python script: formatter hook rewrites whole JS on Edit.
+- Reused existing loading-dots-color keyframes / LOADING_DOTS_HTML: one look site-wide.
+- Failed-load dots coloured but not animated, so it reads "stopped".
+- Pill keeps white fill + pill shape (owner chose plain thin edge like the box).
 
 ## Gotchas
-- "gis is not defined" test failures = sandbox blocks Google, pre-existing.
-- Force-push to reset a merged branch is denied: new branch + normal push.
+- Formatter hook rewrites whole JS on Edit: patch JS via python script. CSS Edit is fine.
 - Bash hook blocks >500 chars / >10 statements: use script files in scratchpad.
-- Never merge without explicit owner ask; wait for all checks green; verify PR not already merged.
+- "gis is not defined" test failures = sandbox blocks Google, pre-existing.
+- Never merge without explicit owner ask; wait for all checks green; verify PR not already merged (owner has repeated merge asks).
 
 ## Open questions
 - Did the Switch account pill (#208) work on the phone? (never confirmed)
+- TASKS.md line for #210/#211?
