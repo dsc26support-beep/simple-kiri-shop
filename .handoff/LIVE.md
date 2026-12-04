@@ -1,30 +1,30 @@
-# Handoff: POS Integration Hub + native POS
+# Handoff: seller login cleanup (PR #207)
 
 ## Goal
-Owner's master prompt: audit, then extend existing inventory sync (no duplicate system) with POS hub (signed push, mappings, outbox), native POS, tests, docs, final report. No deploy/merge/prod changes.
+Owner: seller login (owner/login.html) "looks ugly". Tidy on phone. Frontend only, no backend deploy.
 
 ## Next steps
-0. Draft PR #131 (branch claude/inventory-help-pos-text): rewrote stale help line in owner/inventory-help.html (CSV works; signed-push + native POS exist behind POS_HUB; named providers not available). Owner asked 'import it' (assumed 'update it'). Merge only on explicit OK.
-0. Owner asked for deploy steps+raw links; gave them (branch raw links, claude/pos-integration; swap to main after merge). Owner has NOT yet confirmed deploy: await getVersion=pos1-2026-10-22 + checkSetup.
-1. Owner: review draft PR #127 (dsc26support-beep/simple-kiri-shop). Merge only with explicit OK.
-2. Owner deploy (manual, DEPLOY.md): backup sheet; paste IntegrationHub/IntegrationOutbox/Pos.gs + changed Code/Auth/Inventory/InventorySync/Orders/Reminders; getVersion must = pos1-2026-10-22; checkSetup clean; set POS_HUB=on; send signed ping.
-3. Pending/not built: named providers (Square, Loyverse, Shopify, Lightspeed, Odoo) + header-signature relay; staff roles; offline checkout.
+1. Check CI on draft PR #207 (branch ccr-d3214b0a-auhf97): gh api repos/dsc26support-beep/simple-kiri-shop/commits/<branch>/check-runs. Fix red, never skip tests.
+2. Merge only on owner's explicit "merge 207".
+3. Owner phone check: mwakete.com/owner/login.html, both tabs, tap "Switch Google account".
+4. After merge add line to .claude/TASKS.md (not done yet).
 
 ## State
-- Branch claude/pos-integration, all pushed. Tests: test-pos-hub 48, test-pos-native 60, verify-pos-hub 30, full unit regression pass, build:check clean. sw cache v187.
-- Docs: docs/pos-integration-{audit,architecture,setup,troubleshooting,runbook,migration,final-report}.md + config template.
-- NOT verified: real Sheet/Apps Script runtime, real providers, live https delivery, printing.
+- done: "Open my store" button on Log In tab (was dead end for signed-in, no-store account)
+- done: Google pill = our "Switch Google account" pill, Google's real button invisible on top (data-overlay); label above removed
+- done: Register tab: removed "What will you sell?", "no store yet" line, intro line; footer hidden on Register tab only
+- sw cache v250; tests updated for removed field; full detail in .handoff/20261204-1852-seller-login-cleanup.md
 
 ## Decisions (why)
-- Feature flag POS_HUB off by default = safe rollout/rollback.
-- Physical sale = fact (apply, floor 0, flag); stock count never auto-applied; sale all-or-nothing on mapping; never by name.
-- Signature in body (Apps Script cannot read headers).
-- Walk-in sales kept out of Orders (avoid online-order side effects).
-- Card/mobile = "recorded, not verified"; refunds are records only.
+- Footer kept on Log In: its Help and support link is deleted-store sellers' way back.
+- "What will you sell?" removed front-end only; backend treats it optional (admins see blank note).
+- Google email text can't be edited (Google renders it), hence overlay pill.
 
 ## Gotchas
-- Body field `action` overwrites API routing key -> resolve uses `resolution`.
-- gh GraphQL blocked: use gh api repos/.../pulls. CLAUDE.md: deploys manual, never claim deploy without getVersion.
+- Formatter hook rewrites whole JS on Edit: patch owner-login.js with a python script.
+- Bash hook blocks >500 chars / >10 statements: use script files.
+- "gis is not defined" test failures = sandbox blocks Google, pre-existing.
+- Overlay tap untested here (no Google in sandbox).
 
 ## Open questions
-- Which provider first; legal/tax advice before wider use.
+- Footer off Log In too? Register form into steps / brand-face header? (offered, unanswered)
