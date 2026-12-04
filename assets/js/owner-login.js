@@ -28,6 +28,7 @@ function init() {
   document.querySelectorAll('input[name="storeType"]').forEach((r) => r.addEventListener('change', onStoreTypeChange));
   document.getElementById('twofa-form').addEventListener('submit', onVerifyTwoFA);
   document.getElementById('login-continue').addEventListener('click', () => openStoreFromAccount());
+  document.getElementById('login-open-store').addEventListener('click', () => switchTab('register'));
   // Back here after signing in, then on to the page that sent them.
   document.getElementById('login-signin-link').href = '../customer-login.html?next=' +
     encodeURIComponent('owner/login.html' + (getQueryParam('next') ? '?next=' + encodeURIComponent(getQueryParam('next')) : ''));
@@ -77,6 +78,8 @@ async function openStoreFromAccount() {
   if (res.ok && res.noStore) {
     document.getElementById('session-message').textContent =
       'This account has no store yet. Open one below - it takes a few minutes.';
+    // Tapping Log In later must not be a dead end: offer the way to the form.
+    document.getElementById('login-open-store').hidden = false;
     switchTab('register');
     return;
   }

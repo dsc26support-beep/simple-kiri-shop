@@ -7574,7 +7574,16 @@ html.auth-required #google-signin-wrap[hidden] ~ .auth-divider {
   overflow-wrap: anywhere;
 }
 
-.shopper-switch { margin-top: calc(-1 * var(--space-1)); }
+/* Seller login: the "no store yet" line reads as a notice, not loose text. */
+#session-message:not(:empty) {
+  margin: var(--space-2) 0;
+  padding: var(--space-2) var(--space-3);
+  border-radius: var(--radius);
+  background: rgba(255, 255, 255, 0.12);
+  text-align: center;
+}
+#login-panel > .btn { margin: var(--space-2) 0; }
+.shopper-switch { margin-top: var(--space-3); text-align: center; }
 .shopper-switch-label { margin: 0; }
 
 /* Seller login: the seller's own password hint, after a wrong password. */
