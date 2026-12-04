@@ -76,8 +76,6 @@ async function openStoreFromAccount() {
     return;
   }
   if (res.ok && res.noStore) {
-    document.getElementById('session-message').textContent =
-      'This account has no store yet. Open one below - it takes a few minutes.';
     // Tapping Log In later must not be a dead end: offer the way to the form.
     document.getElementById('login-open-store').hidden = false;
     switchTab('register');
@@ -133,6 +131,8 @@ function switchTab(which) {
   document.getElementById('login-panel').classList.toggle('hidden', !isLogin);
   document.getElementById('twofa-form').classList.add('hidden');
   document.getElementById('register-form').classList.toggle('hidden', isLogin);
+  // No page footer on the Register form (owner, 4 Dec 2026); Log In keeps it.
+  document.body.classList.toggle('owner-register-tab', !isLogin);
 }
 
 /**
@@ -195,7 +195,6 @@ async function onRegister(e) {
 
   const storeName = document.getElementById('register-store-name').value.trim();
   const phone = document.getElementById('register-phone').value.trim();
-  const about = document.getElementById('register-about').value.trim();
   const storeTypeEl = document.querySelector('input[name="storeType"]:checked');
   const storeType = storeTypeEl ? storeTypeEl.value : 'retailer';
   const messengerEl = document.getElementById('register-messenger');
@@ -228,13 +227,7 @@ async function onRegister(e) {
   const submitBtn = document.getElementById('register-submit-btn');
   setLoginButtonBusy(submitBtn, 'Creating');
 
-  if (!about) {
-    errorEl.textContent = 'Tell us in a sentence what you will sell.';
-    document.getElementById('register-about').focus();
-    return;
-  }
-
-  const res = await Api.post('registerOwner', { storeName, phone, messenger, storeType, about,
+  const res = await Api.post('registerOwner', { storeName, phone, messenger, storeType,
     customerToken: typeof CustomerAuth !== 'undefined' ? CustomerAuth.getToken() : '' });
 
   if (!res.ok) {

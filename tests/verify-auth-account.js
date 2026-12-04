@@ -107,13 +107,9 @@ function mock(ctx, calls, over) {
     await page.fill('#register-phone', '73001234');
     await page.fill('#register-messenger', 'tia.fish');
     await page.click('#register-submit-btn');
-    await page.waitForTimeout(200);
-    ok('"What will you sell?" is required', !calls.some((c) => c.action === 'registerOwner'));
-    await page.fill('#register-about', 'Fresh fish in Betio');
-    await page.click('#register-submit-btn');
     await page.waitForURL('**/owner/settings.html', { timeout: 6000 }).catch(() => {});
     const sent = calls.find((c) => c.action === 'registerOwner') || {};
-    ok('the application carries the shopper session and no typed email', sent.customerToken === 'sess' && !('email' in sent) && sent.about === 'Fresh fish in Betio', JSON.stringify(sent));
+    ok('the application carries the shopper session and no typed email', sent.customerToken === 'sess' && !('email' in sent), JSON.stringify(sent));
     ok('pre-approved: the store opens and the seller goes on to Settings, signed in', /settings\.html/.test(page.url()) &&
       (await page.evaluate(() => localStorage.getItem('skiri_owner_token'))) === 'own-tok', page.url());
     await ctx.close();

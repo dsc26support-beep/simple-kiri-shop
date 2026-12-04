@@ -61,7 +61,6 @@ const backToList = async (pg) => { if (await pg.locator('#cancel-product-btn').i
     ok('switching back hides it again', await pg.locator('#wholesaler-note').isHidden());
     await pg.check('input[name="storeType"][value="wholesaler"]');
     await pg.fill('#register-store-name', 'Bulk Foods');
-    await pg.fill('#register-about', 'Rice in bulk');
     await pg.fill('#register-phone', '73012345');
     await pg.fill('#register-messenger', 'bulk.foods');
     await pg.click('#register-submit-btn');

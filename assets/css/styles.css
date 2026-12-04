@@ -7574,6 +7574,8 @@ html.auth-required #google-signin-wrap[hidden] ~ .auth-divider {
   overflow-wrap: anywhere;
 }
 
+body.owner-register-tab > footer.site-footer { display: none; }
+
 /* Seller login: the "no store yet" line reads as a notice, not loose text. */
 #session-message:not(:empty) {
   margin: var(--space-2) 0;
