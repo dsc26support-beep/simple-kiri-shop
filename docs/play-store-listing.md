@@ -37,8 +37,10 @@ Everything here is a draft to edit, not final — tune wording to taste.
 ## Graphics (assets to supply)
 
 - **App icon (512×512, 32-bit PNG):** use `assets/img/app-icon-android-512.png`.
-- **Feature graphic (1024×500 PNG/JPG):** needs to be made (purple #332d63
-  background, logo + "Mwakete POS"). Ask and Claude can draft one.
+- **Feature graphic (1024×500 PNG):** ready →
+  `pos-twa/play-assets/feature-graphic.png` (Mwakete purple + gold, app icon +
+  name, "Free for sellers · works offline"). Regenerate/edit with
+  `cd pos-twa/play-assets && node feature-graphic.js feature-graphic.png`.
 - **Phone screenshots (min 2, max 8; 1080×1920-ish):** capture the real till on a
   phone — the sign-in/PIN screen, the Sell view with items, a receipt. Best taken
   on a seeded demo store so they show real content, not an empty till. Ask Claude
