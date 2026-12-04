@@ -13,19 +13,19 @@ Everything here is a draft to edit, not final — tune wording to taste.
 
   ```
   Mwakete POS is the in-store till for sellers on Mwakete.com, Kiribati's online
-  marketplace. Ring up sales, scan barcodes, take payments and keep stock in sync
-  with your Mwakete.com store — on the same phone you already use.
+  marketplace. Ring up sales, scan barcodes, take payments and manage your stock
+  — on the same phone you already use.
 
   • Fast checkout — scan or tap items, take cash or other payments, print or share
     a receipt.
   • Barcode scanning with the phone camera.
-  • Stock that stays in sync — a sale in store updates your Mwakete.com listings,
-    and the other way around.
+  • Business tiers — a simple counter till, a retail shop with stock, or wholesale
+    with invoices and a credit ledger.
   • Works offline — keep selling with no signal; it syncs automatically when you
     are back online.
-  • One account — the same sign-in as your Mwakete.com seller account.
+  • Free for sellers on Mwakete.com.
 
-  Mwakete POS is free for sellers. You need a Mwakete.com seller account to use it.
+  Mwakete POS is free for sellers. You sign in with your own POS account.
   ```
 
 - **App category:** Business
@@ -48,8 +48,9 @@ Everything here is a draft to edit, not final — tune wording to taste.
 
 ## Data safety form (answers)
 
-Base answers — confirm against the live app before submitting. The POS talks only
-to the Mwakete backend (the same Apps Script `/exec` the site uses); no ads, no
+Base answers — confirm against the live app before submitting. The POS is a
+Firebase-hosted app: it talks to Firebase (Authentication, Firestore, App Check)
+and, if the seller turns it on, a Mwakete Apps Script ledger; no ads, no
 third-party analytics SDKs.
 
 - **Does the app collect or share user data?** Yes (collects; no sharing with third
@@ -76,9 +77,10 @@ third-party analytics SDKs.
 2. Add the 4 upload-key secrets (see `pos-twa/README.md`) → CI builds a signed `.aab`.
 3. Create the app in Play Console, upload the `.aab` to **internal testing**, keep
    **Play App Signing** on.
-4. Copy the **Play App Signing SHA-256** into `/.well-known/assetlinks.json`, merge,
-   wait for Pages to publish, then confirm
-   `https://mwakete.com/.well-known/assetlinks.json` returns it.
+4. Copy the **Play App Signing SHA-256** into the **`mwakete-pos`** repo's
+   `.well-known/assetlinks.json`, `firebase deploy`, then confirm
+   `https://mwakete-pos.web.app/.well-known/assetlinks.json` returns it. (The POS
+   is on Firebase now, so assetlinks lives there, not on mwakete.com.)
 5. Fill this listing + data-safety, add screenshots + feature graphic.
 6. Internal test on a real device — confirm the app opens **full-screen with no URL
    bar** (proves assetlinks verified). Then promote to production review.

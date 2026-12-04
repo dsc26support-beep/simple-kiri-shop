@@ -1,11 +1,16 @@
 # Mwakete POS — Trusted Web Activity (Google Play)
 
-A thin Android shell that wraps the live POS PWA at **https://mwakete.com/pos/**
-and publishes it to Google Play as **`com.mwakete.pos`**. It contains no app logic
-of its own — the TWA opens the PWA full-screen (no browser address bar) once the
+A thin Android shell that wraps the live Mwakete POS app at
+**https://mwakete-pos.web.app/** and publishes it to Google Play as
+**`com.mwakete.pos`**. It contains no app logic of its own — the TWA opens the
+PWA full-screen (no browser address bar) once the
 [Digital Asset Links](https://developers.google.com/digital-asset-links) handshake
 verifies. Versions mirror the SMS app (`android/`): AGP 8.5.2, Gradle 8.9, JDK 17,
 SDK 34.
+
+> The POS is a separate app on Firebase Hosting (the `mwakete-pos` repo), not
+> part of this site. That is where its PWA, service worker and **assetlinks.json**
+> live — see "the real assetlinks fingerprint" below.
 
 ## How it builds
 
@@ -33,10 +38,12 @@ owner, in order:
 3. **First upload + the real assetlinks fingerprint.** Create the app in Play
    Console, upload the release `.aab`, and turn **Play App Signing** ON (default).
    Then Play Console → **Test and release → App integrity → App signing** shows the
-   **SHA-256 certificate fingerprint**. Paste that into
-   `/.well-known/assetlinks.json` (replacing `REPLACE_WITH_PLAY_APP_SIGNING_SHA256_FINGERPRINT`)
-   and merge — that's what makes the shell open full-screen for real users.
+   **SHA-256 certificate fingerprint**. Paste that into the **`mwakete-pos`** repo's
+   `.well-known/assetlinks.json` (served by Firebase at
+   `https://mwakete-pos.web.app/.well-known/assetlinks.json`), then `firebase deploy`
+   — that's what makes the shell open full-screen for real users.
    ⚠️ Use the **Play App Signing** fingerprint, not the upload key's — they differ.
+   ⚠️ assetlinks now lives on Firebase (the POS origin), **not** on mwakete.com.
 4. **Store listing + data-safety + screenshots** — copy in `docs/play-store-listing.md`.
 
 ## Why the browser bar until step 3

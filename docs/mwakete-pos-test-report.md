@@ -1,5 +1,11 @@
 # Mwakete POS — acceptance test report (28 Oct 2026)
 
+> **Historical (Dec 2026).** This report covers the original in-site POS (the
+> embedded till `owner/pos.html` and the standalone `pos/` app). The POS has
+> since moved to its own, more capable app on Firebase (`mwakete-pos.web.app`,
+> the `mwakete-pos` repo); the in-site pages now redirect there and
+> `tests/verify-pos-app.js` was retired. Kept for the record.
+
 Covers the brief's section 24 tests and section 25 delivery list. Every result
 below was run in the build sandbox. **Nothing here was run against the real
 Apps Script runtime, a real phone, a real camera, a real printer or the real

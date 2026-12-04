@@ -74,6 +74,9 @@ const SellerShell = (() => {
     ['feature.html', 'Feature products', 'feature'], ['campaigns.html', 'My Campaigns', 'campaigns'], ['invoices.html', 'Invoices', 'invoices'], ['settings.html', 'Settings', 'settings']
   ];
   const TABS = ['dashboard.html', 'orders.html', 'products.html', 'messages.html'];
+  // The POS is now its own app (Firebase); the menu links out to it. config.js
+  // keeps the address so it is edited in one place.
+  const POS_URL = (typeof APP_CONFIG !== 'undefined' && APP_CONFIG.MWAKETE_POS_URL) || 'https://mwakete-pos.web.app';
   const COLLAPSE_KEY = 'skiri_seller_sidebar_collapsed';
   const TYPE_LABEL = { wholesaler: 'Wholesaler / Distributor', distributor: 'Wholesaler / Distributor', retailer: 'Retailer' };
 
@@ -92,11 +95,13 @@ const SellerShell = (() => {
     const here = current();
     const items = ITEMS.slice();
     // POS / Integrations only when the feature is switched on for this deployment.
-    if (owner.posHub) { items.splice(items.findIndex((it) => it[0] === 'inventory.html') + 1, 0, ['pos.html', 'Point of Sale', 'pos'], ['integrations.html', 'POS & Integrations', 'integrations']); }
+    if (owner.posHub) { items.splice(items.findIndex((it) => it[0] === 'inventory.html') + 1, 0, [POS_URL, 'Point of Sale', 'pos', true], ['integrations.html', 'POS & Integrations', 'integrations']); }
     // Contacts / SMS only when CONTACTS_SMS is switched on (Contacts.gs).
     if (owner.contactsSms) { items.splice(items.findIndex((it) => it[0] === 'messages.html') + 1, 0, ['contacts.html', 'Contacts', 'contacts'], ['sms.html', 'SMS', 'sms']); }
     if (owner.isAdmin) items.push(['admin.html', 'Admin', 'admin']);
-    const link = (it, cls) => `<a class="${cls}${it[0] === here ? ' is-active' : ''}" href="${it[0]}"${it[0] === here ? ' aria-current="page"' : ''}>
+    // it[3] truthy = an external link (the POS app): open in a new tab, never
+    // marked as the active in-site page.
+    const link = (it, cls) => `<a class="${cls}${!it[3] && it[0] === here ? ' is-active' : ''}" href="${it[0]}"${it[3] ? ' target="_blank" rel="noopener"' : ''}${!it[3] && it[0] === here ? ' aria-current="page"' : ''}>
       ${svg(it[2])}<span class="${cls}-label">${it[1]}</span>${BADGED.indexOf(it[2]) !== -1 ? `<span class="seller-nav-badge" data-seller-badge="${it[2]}" hidden></span>` : ''}</a>`;
 
     const side = document.createElement('nav');

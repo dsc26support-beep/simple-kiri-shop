@@ -10,10 +10,12 @@
   <!-- /csp -->
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Opening the till — Mwakete</title>
-  <!-- Owner login can only send people back to pages in owner/ (a safety
-       check in owner-login.js). This page is that address for the standalone
-       till app: log in with ?next=pos-app.html and land in ../pos/. -->
-  <meta http-equiv="refresh" content="0; url=../pos/">
+  <!-- The Mwakete POS is now its own app on Firebase (mwakete-pos.web.app).
+       Owner login can only send people back to pages in owner/ (a safety check
+       in owner-login.js), so this in-site address stays as the login landing
+       page and then bounces on to the POS app. -->
+  <meta http-equiv="refresh" content="0; url=https://mwakete-pos.web.app/">
+  <link rel="canonical" href="https://mwakete-pos.web.app/">
 </head>
-<body><p><a href="../pos/">Open the Mwakete till</a></p></body>
+<body><p><a href="https://mwakete-pos.web.app/">Open the Mwakete POS</a></p></body>
 </html>
