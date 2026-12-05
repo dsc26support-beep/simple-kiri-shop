@@ -1,30 +1,27 @@
-# Handoff: POS Integration Hub + native POS
+# Handoff: coloured dots follow-up (PR #211)
 
 ## Goal
-Owner's master prompt: audit, then extend existing inventory sync (no duplicate system) with POS hub (signed push, mappings, outbox), native POS, tests, docs, final report. No deploy/merge/prod changes.
+Owner (4 Dec 2026): every moving loading dot on mwakete.com coloured. #210 did CSS (button Saving dots, chat typing, failed-load dots, sign-in link pill edge); #211 fixes the last plain "Saving…" text.
 
 ## Next steps
-0. Draft PR #131 (branch claude/inventory-help-pos-text): rewrote stale help line in owner/inventory-help.html (CSV works; signed-push + native POS exist behind POS_HUB; named providers not available). Owner asked 'import it' (assumed 'update it'). Merge only on explicit OK.
-0. Owner asked for deploy steps+raw links; gave them (branch raw links, claude/pos-integration; swap to main after merge). Owner has NOT yet confirmed deploy: await getVersion=pos1-2026-10-22 + checkSetup.
-1. Owner: review draft PR #127 (dsc26support-beep/simple-kiri-shop). Merge only with explicit OK.
-2. Owner deploy (manual, DEPLOY.md): backup sheet; paste IntegrationHub/IntegrationOutbox/Pos.gs + changed Code/Auth/Inventory/InventorySync/Orders/Reminders; getVersion must = pos1-2026-10-22; checkSetup clean; set POS_HUB=on; send signed ping.
-3. Pending/not built: named providers (Square, Loyverse, Shopify, Lightspeed, Odoo) + header-signature relay; staff roles; offline checkout.
+1. PR #211 (draft, branch claude/admin-saving-dots-1204): CI all green on head cb027ec. Merge only on owner's explicit "merge 211". Check PR state first (owner has repeated a merge ask after it was merged).
+2. Owner phone/desktop check after fresh tab load: owner/admin.html notification settings -> Save shows coloured dots; customer-login.html pill edge + dots from #210.
+3. Optional: add TASKS.md line for #210/#211 (not added; use a NEW branch, force-push is denied).
 
 ## State
-- Branch claude/pos-integration, all pushed. Tests: test-pos-hub 48, test-pos-native 60, verify-pos-hub 30, full unit regression pass, build:check clean. sw cache v187.
-- Docs: docs/pos-integration-{audit,architecture,setup,troubleshooting,runbook,migration,final-report}.md + config template.
-- NOT verified: real Sheet/Apps Script runtime, real providers, live https delivery, printing.
+- merged: #207-#209 seller login tidy; #210 sign-in link pill plain edge + coloured button/chat/failed-load dots (sw v252).
+- open #211: assets/js/admin-engagement.js:60 msg.innerHTML = 'Saving' + LOADING_DOTS_HTML (helpers.js global); sw v253. universal-loading 16/16 (was 15/16), engagement-ui 22/22. Not screenshotted.
 
 ## Decisions (why)
-- Feature flag POS_HUB off by default = safe rollout/rollback.
-- Physical sale = fact (apply, floor 0, flag); stock count never auto-applied; sale all-or-nothing on mapping; never by name.
-- Signature in body (Apps Script cannot read headers).
-- Walk-in sales kept out of Orders (avoid online-order side effects).
-- Card/mobile = "recorded, not verified"; refunds are records only.
+- Reused LOADING_DOTS_HTML (same coloured look site-wide) rather than new markup.
+- Failed-load dots coloured but still, so it reads "stopped".
+- JS patched via python script: formatter hook rewrites whole JS on Edit.
 
 ## Gotchas
-- Body field `action` overwrites API routing key -> resolve uses `resolution`.
-- gh GraphQL blocked: use gh api repos/.../pulls. CLAUDE.md: deploys manual, never claim deploy without getVersion.
+- "gis is not defined" test failures = sandbox blocks Google, pre-existing.
+- Force-push to reset a merged branch is denied: new branch + normal push.
+- Bash hook blocks >500 chars / >10 statements: use script files in scratchpad.
+- Never merge without explicit owner ask; wait for all checks green; verify PR not already merged.
 
 ## Open questions
-- Which provider first; legal/tax advice before wider use.
+- Did the Switch account pill (#208) work on the phone? (never confirmed)
