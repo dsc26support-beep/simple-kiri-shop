@@ -476,6 +476,7 @@ function actionListStoreTrust(owner) {
       createdAt: o.CreatedAt ? String(o.CreatedAt) : '',
       trust: tier === 2 ? 'verified' : (tier === 1 ? 'new' : 'unchecked'),
       checks: checks,
+      expiry: storeExpiryState(o),
       hasNew: String(o.BadgeNew) === 'true',
       // '' ratings decide, 'true' given by hand, 'false' taken away
       verifiedSetting: String(o.BadgeVerified || ''),
@@ -495,7 +496,7 @@ function actionListStoreTrust(owner) {
   return ok({ stores: stores });
 }
 
-var STORE_TRUST_ACTIONS = ['check', 'uncheck', 'giveNew', 'removeNew', 'giveVerified', 'removeVerified', 'ratingsDecide'];
+var STORE_TRUST_ACTIONS = ['check', 'uncheck', 'giveNew', 'removeNew', 'giveVerified', 'removeVerified', 'ratingsDecide', 'extendExpiry', 'exemptExpiry'];
 
 /**
  * body.ownerId, body.op (STORE_TRUST_ACTIONS), body.check ('call'|'email'|
@@ -526,7 +527,7 @@ function actionSetStoreTrust(owner, body) {
     patch[col] = op === 'check' ? nowIso() + '|' + by : '';
     detail = String(body.check);
   } else if (op === 'giveNew') {
-    var missing = Object.keys(STORE_CHECKS).filter(function (k) { return !storeCheckOf(row[STORE_CHECKS[k]]); });
+    var missing = NEW_REQUIRED_CHECKS.filter(function (k) { return !storeCheckOf(row[STORE_CHECKS[k]]); });
     if (missing.length) return fail('Tick ' + missing.join(', ') + ' first: New needs a call, an email and a visit.');
     patch.BadgeNew = 'true';
   } else if (op === 'removeNew') {
@@ -538,6 +539,20 @@ function actionSetStoreTrust(owner, body) {
     patch.BadgeVerified = 'false';
   } else if (op === 'ratingsDecide') {
     patch.BadgeVerified = '';
+  } else if (op === 'extendExpiry') {
+    // Push the deadline out and clear any warning flags; restore an already-expired store.
+    var days = Math.max(1, Math.min(365, Math.floor(Number(body.days) || STORE_EXPIRY_DAYS)));
+    patch.ExpiryExtendUntil = new Date(Date.now() + days * 86400000).toISOString();
+    patch.ExpiryWarn1Sent = '';
+    patch.ExpiryWarn2Sent = '';
+    if (String(row.Status) === 'expired') { patch.Status = 'active'; patch.ExpiredAt = ''; }
+    detail = days + ' days';
+  } else if (op === 'exemptExpiry') {
+    // Toggle "never auto-expire this store"; restore it if it was already expired.
+    var exempt = String(row.ExpiryExempt) !== 'true';
+    patch.ExpiryExempt = exempt ? 'true' : '';
+    if (exempt && String(row.Status) === 'expired') { patch.Status = 'active'; patch.ExpiredAt = ''; }
+    detail = exempt ? 'exempt' : 'un-exempt';
   }
   updateRowFromObject(sheet, row.__row, patch);
   appendRowFromObject(getSheetCreating('TrustLog', TRUST_LOG_HEADERS), {

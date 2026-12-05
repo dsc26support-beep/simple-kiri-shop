@@ -7511,6 +7511,52 @@ html.auth-required #google-signin-wrap[hidden] ~ .auth-divider {
   font-weight: 600;
 }
 
+/* Each row: icon + label. Phone/Email/Messenger are links, purple until Mwakete
+   marks the check done, then green; Shop visit is status only. */
+.dash-check-step {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: var(--space-1) var(--space-2);
+}
+
+.dash-check-link {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  min-height: 44px;
+  color: var(--color-purple);
+  font-weight: 600;
+  text-decoration: none;
+}
+
+a.dash-check-link:hover,
+a.dash-check-link:focus-visible {
+  text-decoration: underline;
+}
+
+.dash-check-step.is-done .dash-check-link {
+  color: var(--color-success);
+}
+
+.dash-check-ico {
+  display: inline-flex;
+}
+
+.dash-check-ico svg {
+  display: block;
+}
+
+.dash-check-mark {
+  color: var(--color-success);
+  font-weight: 600;
+}
+
+/* Admin store-trust: an expired store's status line. */
+.trust-expired {
+  color: var(--color-danger);
+}
+
 .trust-row {
   padding: 0;
   border-bottom: 1px solid var(--color-border);
