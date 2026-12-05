@@ -18,7 +18,7 @@ const box = makeBox({
     ['adm', 'Mwakete Admin', 'mwakete-admin', 'boss@mwakete.com', '', 'active', 'South Tarawa', 'Bairiki', '2026-01-01', 0, 'true', 'retailer'],
     ['o_a', 'Aroita Shop', 'aroita', 'a@x.test', '73000001', 'active', 'South Tarawa', 'Betio', '2026-10-01', 500, 'true', 'retailer'],
     ['o_c', 'Coco Mart', 'coco', 'c@x.test', '73000003', 'active', 'South Tarawa', 'Teaoraereke', '2026-10-03', 10, 'true', 'retailer']],
-  Sessions: [['Token', 'OwnerId', 'CreatedAt', 'ExpiresAt'], ['tok-adm', 'adm', '', FUT], ['tok-c', 'o_c', '', FUT]],
+  Sessions: [['Token', 'OwnerId', 'CreatedAt', 'ExpiresAt'], ['tok-adm', 'adm', '', FUT], ['tok-c', 'o_c', '', FUT], ['tok-a', 'o_a', '', FUT]],
   Products: [['ProductId', 'OwnerId', 'StoreSlug', 'Name', 'Description', 'Category', 'ListingType', 'Status', 'Views', 'SortOrder'],
     ['p_a', 'o_a', 'aroita', 'Bucket A', 'Blue bucket', 'home', 'product', 'active', 900, 0],
     ['p_c', 'o_c', 'coco', 'Bucket C', 'Green bucket', 'home', 'product', 'active', 5, 0]],
@@ -124,6 +124,21 @@ const get = (q) => { try { return box.doGet({ parameter: q }).s; } catch (e) { r
   ok('a checked seller sees "Checked by Mwakete (New)" and the way to Verified',
     /Checked by Mwakete \(New\)/.test(await p.textContent('#dash-check').catch(() => '')) && /4\.5★ over 10\+ reviews/.test(await p.textContent('#dash-check').catch(() => '')),
     await p.textContent('#dash-check').catch(() => ''));
+  await ctx.close();
+
+  /* ---------- seller dashboard: an unchecked store (the new "call us" card + icon links) ---------- */
+  ({ ctx, p } = await open({ 'skiri_owner_token': 'tok-a', 'skiri_owner_profile': JSON.stringify({ storeName: 'Aroita Shop', storeSlug: 'aroita' }) }));
+  await p.goto(BASE + '/owner/dashboard.html', { waitUntil: 'load' });
+  await p.waitForSelector('#dash-check:not([hidden])', { timeout: 8000 }).catch(() => {});
+  const checkText = await p.textContent('#dash-check-text').catch(() => '');
+  ok('an unchecked seller is asked to call Mwakete, with the 21-day warning',
+    /Please call Mwakete/.test(checkText) && /21 days/.test(checkText), checkText);
+  ok('the card shows four check rows', (await p.locator('#dash-check-steps .dash-check-step').count()) === 4);
+  ok('Phone call links to tel:73052765', (await p.locator('#dash-check-steps a.dash-check-link[href="tel:73052765"]').count()) === 1);
+  ok('Email links to admin@mwakete.com', (await p.locator('#dash-check-steps a[href="mailto:admin@mwakete.com"]').count()) === 1);
+  ok('Messenger links to m.me/moote.nakau in a new tab', (await p.locator('#dash-check-steps a[href="https://m.me/moote.nakau"][target="_blank"]').count()) === 1);
+  ok('Shop visit is a status row, not a link', (await p.locator('#dash-check-steps li:has-text("Shop visit") a').count()) === 0);
+  ok('nothing is marked done yet (all purple, no green)', (await p.locator('#dash-check-steps .is-done').count()) === 0);
   await ctx.close();
 
   ok('no page errors', errors.length === 0, errors.join(' | ').slice(0, 300));

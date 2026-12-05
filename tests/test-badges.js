@@ -501,7 +501,7 @@ const msg = (o) => Object.assign({ ConversationId: 'c1', OwnerId: 'o1',
   ok('NO CUSTOMER EMAIL is written to the sheet either',
     JSON.stringify(rows).indexOf('@') === -1);
   ok('the override columns are ensured before writing, so an old sheet still works',
-    s.ensured.join(',') === 'BadgeVerified,BadgeRecommended,BadgeSuppressed,BadgeNew,CheckCall,CheckEmail,CheckVisit', s.ensured.join(','));
+    s.ensured.join(',') === 'BadgeVerified,BadgeRecommended,BadgeSuppressed,BadgeNew,CheckCall,CheckEmail,CheckVisit,CheckMessenger,ExpiryExtendUntil,ExpiryExempt,ExpiryWarn1Sent,ExpiryWarn2Sent,ExpiredAt', s.ensured.join(','));
   ok('and the caches are dropped, or an admin\'s change would not show for 10 minutes',
     s.invalidated.indexOf('v1:sellerBadges') !== -1
     && s.invalidated.indexOf('v1:badgeConfig') !== -1, s.invalidated.join(','));

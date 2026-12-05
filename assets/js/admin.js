@@ -406,7 +406,9 @@ async function setWholesaleVerified(ownerId, verified, btn) {
 /* ---------- Store checks: New & Verified (Admin.gs) ---------- */
 
 const TRUST_LABEL = { unchecked: 'Not yet checked', new: 'New', verified: 'Verified' };
-const TRUST_CHECKS = [['call', 'Call'], ['email', 'Email'], ['visit', 'Visit']];
+const TRUST_CHECKS = [['call', 'Call'], ['email', 'Email'], ['visit', 'Visit'], ['messenger', 'Messenger']];
+// Only these three earn "New"; Messenger is an extra check (stops the 21-day clock).
+const NEW_REQUIRED_TRUST_CHECKS = ['call', 'email', 'visit'];
 let storeTrustRows = [];
 // Stores the admin has opened (owner request, Oct 2026: one line each, details
 // on tap). Kept across re-draws so a store stays open after Give New etc.
@@ -444,7 +446,7 @@ function renderStoreTrust() {
 function storeTrustRowHtml(s) {
   const phoneHref = String(s.phone || '').replace(/[^0-9+]/g, '');
   const ticked = (k) => !!(s.checks && s.checks[k]);
-  const allTicked = TRUST_CHECKS.every(([k]) => ticked(k));
+  const allTicked = NEW_REQUIRED_TRUST_CHECKS.every((k) => ticked(k));
   const checks = TRUST_CHECKS.map(([k, label]) => {
     const c = s.checks && s.checks[k];
     const when = c && c.at ? ` title="${escapeAttr('Ticked ' + new Date(c.at).toLocaleString() + (c.by ? ' by ' + c.by : ''))}"` : '';
@@ -459,6 +461,17 @@ function storeTrustRowHtml(s) {
   if (s.trust !== 'verified') actions.push(btn('giveVerified', 'Give Verified'));
   else actions.push(btn('removeVerified', 'Remove Verified'));
   if (s.verifiedSetting === 'false') actions.push(btn('ratingsDecide', 'Let ratings decide again'));
+  // 21-day expiry: a line showing where the store stands, and Extend/Exempt
+  // controls for unchecked or already-expired stores.
+  const ex = s.expiry || {};
+  let expiryLine = '';
+  if (ex.expired) expiryLine = '<div class="helper-text trust-expired">Removed (expired) - hidden from shoppers. Extend or Exempt to restore.</div>';
+  else if (ex.exempt) expiryLine = '<div class="helper-text">Exempt from the 21-day auto-removal.</div>';
+  else if (ex.running && ex.daysLeft != null) expiryLine = `<div class="helper-text">${ex.daysLeft <= 0 ? 'Overdue' : ex.daysLeft + ' day(s)'} until auto-removal if still unchecked.</div>`;
+  if (ex.expired || s.trust === 'unchecked') {
+    actions.push(`<button type="button" class="btn btn-small btn-outline" data-trust-op="extendExpiry" data-days="21" data-owner-id="${escapeAttr(s.ownerId)}">${ex.expired ? 'Restore + 21 days' : 'Extend 21 days'}</button>`);
+    actions.push(btn('exemptExpiry', ex.exempt ? 'Remove exemption' : 'Exempt (never remove)'));
+  }
   // One line - name and status - that opens to the details and actions.
   return `
     <details class="trust-row is-${escapeAttr(s.trust)}" data-owner-id="${escapeAttr(s.ownerId)}"${trustOpen.has(s.ownerId) ? ' open' : ''}>
@@ -473,6 +486,7 @@ function storeTrustRowHtml(s) {
           ${s.phone ? `<a href="tel:${escapeAttr(phoneHref)}">${escapeHtml(s.phone)}</a> · ` : ''}${s.email ? `<a href="mailto:${escapeAttr(s.email)}">${escapeHtml(s.email)}</a> · ` : ''}${escapeHtml([s.village, s.island].filter(Boolean).join(', '))}
         </div>
         <div class="helper-text">Ratings: ${rating} (Verified at ${s.autoBar.minRating}&#9733; over ${s.autoBar.minReviews}+ for New stores)</div>
+        ${expiryLine}
         <div class="trust-checks" role="group" aria-label="Checks done for ${escapeAttr(s.storeName)}">${checks}</div>
       </div>
       <div class="trust-actions">${actions.join('')}</div>
@@ -490,7 +504,7 @@ async function onStoreTrust(btn) {
     if (!reason.trim()) return;
   }
   const busyDone = setButtonBusy(btn, 'Saving');
-  const res = await Api.post('setStoreTrust', { token: Auth.getToken(), ownerId: btn.dataset.ownerId, op, check: btn.dataset.check || '', reason });
+  const res = await Api.post('setStoreTrust', { token: Auth.getToken(), ownerId: btn.dataset.ownerId, op, check: btn.dataset.check || '', days: btn.dataset.days || '', reason });
   if (!res.ok) {
     busyDone();
     errorEl.textContent = res.error || 'Could not update that store.';

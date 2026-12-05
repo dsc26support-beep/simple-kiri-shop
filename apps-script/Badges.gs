@@ -48,8 +48,15 @@ var BADGE_IDS = ['recommended', 'top', 'verified', 'responsive',
  * Verified -> New -> unchecked is also the ranking order (storeTrustTier).
  * BadgeVerified 'false' means the owner removed Verified: it does not come
  * back from ratings until they allow it again ('').
+ *
+ * Messenger (CheckMessenger) is a FOURTH check (Dec 2026): it is shown on the
+ * seller dashboard and stops the 21-day expiry clock (StoreExpiry.gs), but it
+ * is NOT part of earning "New" - that still needs a call, an email and a visit
+ * (NEW_REQUIRED_CHECKS).
  */
-var STORE_CHECKS = { call: 'CheckCall', email: 'CheckEmail', visit: 'CheckVisit' };
+var STORE_CHECKS = { call: 'CheckCall', email: 'CheckEmail', visit: 'CheckVisit', messenger: 'CheckMessenger' };
+// Only these three earn "New". Messenger is extra (display + expiry clock only).
+var NEW_REQUIRED_CHECKS = ['call', 'email', 'visit'];
 
 /** 2 Verified, 1 New, 0 not yet checked - from a store's badge ids. */
 function storeTrustTier(ids) {
@@ -658,7 +665,7 @@ function recomputeSellerBadges() {
   return snapshots.length;
 }
 
-/** Adds the three override columns if this sheet predates them. */
+/** Adds the override, check and expiry columns if this sheet predates them. */
 function ensureBadgeColumns() {
   var sheet = getSheet('Owners');
   ensureColumn(sheet, 'BadgeVerified');
@@ -666,6 +673,9 @@ function ensureBadgeColumns() {
   ensureColumn(sheet, 'BadgeSuppressed');
   ensureColumn(sheet, 'BadgeNew');
   Object.keys(STORE_CHECKS).forEach(function (k) { ensureColumn(sheet, STORE_CHECKS[k]); });
+  // 21-day store-check expiry bookkeeping (StoreExpiry.gs).
+  ['ExpiryExtendUntil', 'ExpiryExempt', 'ExpiryWarn1Sent', 'ExpiryWarn2Sent', 'ExpiredAt']
+    .forEach(function (c) { ensureColumn(sheet, c); });
 }
 
 /**

@@ -116,9 +116,12 @@ function actionGetSellerDashboard(owner, body) {
   try { snapMetrics = JSON.parse(snap.MetricsJson || '{}'); } catch (e) { snapMetrics = {}; }
   var tier = storeTrustTier(snapIds);
   var cfg = badgeConfig();
+  var expiry = storeExpiryState(owner);
   var storeCheck = {
     status: tier === 2 ? 'verified' : (tier === 1 ? 'new' : 'unchecked'),
     call: !!owner.CheckCall, email: !!owner.CheckEmail, visit: !!owner.CheckVisit,
+    messenger: !!owner.CheckMessenger,
+    deadline: expiry.deadline, daysLeft: expiry.daysLeft,
     reviews: Number(snapMetrics.reviews) || 0,
     rating: snapMetrics.rating == null ? null : Number(snapMetrics.rating),
     minRating: badgeNum(cfg, 'verified.autoMinRating'), minReviews: badgeNum(cfg, 'verified.autoMinReviews')

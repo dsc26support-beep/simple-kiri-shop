@@ -187,9 +187,35 @@ function renderStoreCheck(c) {
     steps.innerHTML = '';
     return;
   }
-  text.textContent = 'Not yet checked. Mwakete will phone you, email you and visit your shop. Until then shoppers see "Not yet checked" and your store is listed after checked stores.';
-  steps.innerHTML = [['call', 'Phone call'], ['email', 'Email'], ['visit', 'Shop visit']]
-    .map(([k, label]) => `<li class="${c[k] ? 'is-done' : ''}">${c[k] ? '✓' : '○'} ${label}${c[k] ? ' - done' : ''}</li>`).join('');
+  let deadline;
+  if (c.daysLeft == null) {
+    deadline = 'You have 21 days to call, after which it will be deleted and you will have to create a new one later.';
+  } else if (c.daysLeft <= 0) {
+    deadline = 'Your 21 days are up - call Mwakete now to keep your store, or it will be removed.';
+  } else {
+    deadline = `You have about ${c.daysLeft} day${c.daysLeft === 1 ? '' : 's'} left to call, after which it will be deleted and you will have to create a new one later.`;
+  }
+  text.textContent = `Please call Mwakete to confirm your business is real and you have actual products. Until then shoppers see "Not yet checked" and your store is listed after checked stores. ${deadline}`;
+  // Phone / Email / Messenger are tap-to-contact links (purple until Mwakete
+  // marks that check done, then green). Shop visit is status only - a visit can
+  // be a Messenger video call, so only an admin turns it green.
+  const rows = [
+    { k: 'call', label: 'Phone call', icon: PHONE_ICON_SVG, href: 'tel:73052765' },
+    { k: 'email', label: 'Email', icon: MAIL_ICON_SVG, href: 'mailto:admin@mwakete.com' },
+    { k: 'messenger', label: 'Messenger', icon: MESSENGER_ICON_SVG, href: 'https://m.me/moote.nakau', ext: true },
+    { k: 'visit', label: 'Shop visit', icon: STOREFRONT_ICON_SVG }
+  ];
+  steps.innerHTML = rows.map((r) => {
+    const ico = `<span class="dash-check-ico" aria-hidden="true">${r.icon}</span>`;
+    if (c[r.k]) {
+      return `<li class="dash-check-step is-done"><span class="dash-check-link">${ico}<span>${r.label}</span></span> <span class="dash-check-mark">✓ done</span></li>`;
+    }
+    if (r.href) {
+      const attrs = r.ext ? ' target="_blank" rel="noopener"' : '';
+      return `<li class="dash-check-step"><a class="dash-check-link" href="${r.href}"${attrs}>${ico}<span>${r.label}</span></a></li>`;
+    }
+    return `<li class="dash-check-step"><span class="dash-check-link">${ico}<span>${r.label}</span></span></li>`;
+  }).join('');
 }
 
 function renderWholesale(type, w) {
