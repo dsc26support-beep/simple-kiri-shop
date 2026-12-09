@@ -121,7 +121,11 @@ function updateRowFromObject(sheet, rowNumber, obj) {
   var headers = getHeaders(sheet);
   var existing = sheet.getRange(rowNumber, 1, 1, headers.length).getValues()[0];
   var newRow = headers.map(function (h, i) {
-    return Object.prototype.hasOwnProperty.call(obj, h) ? sanitizeForSheetCell(obj[h]) : existing[i];
+    // The columns being kept are sanitized too: Sheets hands a cell that was
+    // stored as text ('=...) back as a plain "=..." string, and writing that
+    // back unchanged would turn it into a live formula (or strip the + from a
+    // phone number) the moment any other field on the row is updated.
+    return sanitizeForSheetCell(Object.prototype.hasOwnProperty.call(obj, h) ? obj[h] : existing[i]);
   });
   sheet.getRange(rowNumber, 1, 1, headers.length).setValues([newRow]);
 }
