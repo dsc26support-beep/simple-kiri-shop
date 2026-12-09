@@ -615,8 +615,19 @@ async function onSubmit(e) {
     return;
   }
   if (!res.ok) {
-    errorEl.textContent = `${res.error || 'Something went wrong.'} You can also send your order directly using the buttons below once you confirm your details.`;
-    showFallbackConfirmation(payload, cart);
+    // The send-it-yourself fallback is only right when the order never reached
+    // the store: a dead connection, or a backend still being updated. Any other
+    // failure (out of stock, below the minimum, delivery method no longer
+    // available...) is the store telling us what to fix, so keep the form on
+    // screen and show the reason - the fallback hides it, and the shopper would
+    // be told the system is unreachable and send an order that cannot be filled.
+    if (/^Network error/.test(res.error || '') || res.outdated) {
+      errorEl.textContent = `${res.error || 'Something went wrong.'} You can also send your order directly using the buttons below once you confirm your details.`;
+      showFallbackConfirmation(payload, cart);
+      return;
+    }
+    errorEl.textContent = res.error || 'Something went wrong. Please try again.';
+    errorEl.scrollIntoView({ block: 'center', behavior: 'smooth' });
     return;
   }
 
