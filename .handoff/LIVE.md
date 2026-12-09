@@ -1,27 +1,33 @@
-# Handoff: coloured dots follow-up (PR #211)
+# Handoff: ECC plugin install (PR #215, merged)
 
 ## Goal
-Owner (4 Dec 2026): every moving loading dot on mwakete.com coloured. #210 did CSS (button Saving dots, chat typing, failed-load dots, sign-in link pill edge); #211 fixes the last plain "Saving…" text.
+Owner (9 Dec 2026): "Install https://github.com/affaan-m/ECC". Done via official path: plugin ecc@ecc v2.2.3 enabled at project scope.
 
 ## Next steps
-1. PR #211 (draft, branch claude/admin-saving-dots-1204): CI all green on head cb027ec. Merge only on owner's explicit "merge 211". Check PR state first (owner has repeated a merge ask after it was merged).
-2. Owner phone/desktop check after fresh tab load: owner/admin.html notification settings -> Save shows coloured dots; customer-login.html pill edge + dots from #210.
-3. Optional: add TASKS.md line for #210/#211 (not added; use a NEW branch, force-push is denied).
+1. Owner: fresh Claude Code session in repo -> /plugin list, confirm ecc@ecc enabled.
+2. Owner: /plugin configure ecc@ecc (2 userConfig options unset).
+3. Optional: copy ECC rule packs (plugins can't ship rules): rules/common + one stack pack into ~/.claude/rules/ecc/. Not done.
+4. Optional: review ECC hooks (not reviewed in detail). Add TASKS.md line on a NEW branch.
+5. Unrelated, still open from prior handoff: PR #211 (coloured Saving dots) - merge only on explicit "merge 211"; check state first.
 
 ## State
-- merged: #207-#209 seller login tidy; #210 sign-in link pill plain edge + coloured button/chat/failed-load dots (sw v252).
-- open #211: assets/js/admin-engagement.js:60 msg.innerHTML = 'Saving' + LOADING_DOTS_HTML (helpers.js global); sw v253. universal-loading 16/16 (was 15/16), engagement-ui 22/22. Not screenshotted.
+- #215 squash-merged to main (head 77ff631). Only change: .claude/settings.json enabledPlugins {"ecc@ecc": true}. No app code, no backend deploy, no getVersion check needed.
+- Marketplace "ecc" added in user settings (container-local, ephemeral). ECC repo cloned read-only at /home/user/affaan-m/ecc (ephemeral).
+- Install notice: package.json overrides -> listed packages not installed; some ECC features may not work.
+- Unsubscribed from #215.
 
 ## Decisions (why)
-- Reused LOADING_DOTS_HTML (same coloured look site-wide) rather than new markup.
-- Failed-load dots coloured but still, so it reads "stopped".
-- JS patched via python script: formatter hook rewrites whole JS on Edit.
+- Project scope (not user): container is ephemeral; repo settings carry over to owner's future sessions.
+- Native plugin install, not install.sh: README says don't stack manual installs on plugin.
+- Free install, so no cost approval needed (CLAUDE.md).
+- Marked draft PR ready, then squash-merged only after owner said "Merge 215".
 
 ## Gotchas
-- "gis is not defined" test failures = sandbox blocks Google, pre-existing.
-- Force-push to reset a merged branch is denied: new branch + normal push.
-- Bash hook blocks >500 chars / >10 statements: use script files in scratchpad.
-- Never merge without explicit owner ask; wait for all checks green; verify PR not already merged.
+- Bash hook blocks >500 chars / >10 statements and demands "facts" before first Bash call: state request + purpose, retry. Write hook wants a Glob/Grep search first.
+- ready_for_review route is POST; merge is PUT pulls/N/merge (gh pr/GraphQL refused).
+- add_repo needed to read affaan-m/ecc (read-only, git proxy).
+- Branch claude/beautiful-carson-8ej6ny's PR is merged; further work needs a new branch.
 
 ## Open questions
-- Did the Switch account pill (#208) work on the phone? (never confirmed)
+- Does ECC load cleanly in a fresh owner session (hooks, skipped packages)?
+- Did Switch account pill (#208) work on phone? (never confirmed)
