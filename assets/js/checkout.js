@@ -93,7 +93,9 @@ async function init() {
     airCargoCost: storeInfo.deliveryAirCargoCost
   });
 
+  const priceChanges = await Cart.refreshPrices(currentSlug);
   renderOrderReview();
+  Cart.showPriceNotice(document.getElementById('order-review'), priceChanges);
   updateDeliveryMethods();
 
   document.getElementById('checkout-form').addEventListener('submit', onSubmit);

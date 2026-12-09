@@ -9397,3 +9397,6 @@ form.search-box.is-pinned::before {
   .fav-item, .notif-item { border-color: #3a3d42; }
   .notif-item.is-unread { background: rgba(109, 97, 184, 0.18); }
 }
+
+/* Cart / checkout: "prices updated since you added these items" (cart.js showPriceNotice) */
+.price-notice { margin: 0 0 var(--space-3); padding: var(--space-2) var(--space-3); border: 1px solid var(--color-purple-light); border-radius: var(--radius); background: var(--color-purple-soft); }
