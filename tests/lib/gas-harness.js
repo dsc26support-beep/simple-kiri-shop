@@ -55,8 +55,9 @@ class FakeSheet {
   }
 }
 
-function fakeSpreadsheet(sheets, name) {
+function fakeSpreadsheet(sheets, name, id) {
   return {
+    getId: () => id || '',
     getName: () => name || 'Mwakete',
     getSheetByName: (n) => sheets[n] || null,
     insertSheet: (n) => (sheets[n] = new FakeSheet(n)),
@@ -72,7 +73,9 @@ function fakeSpreadsheet(sheets, name) {
 function makeBox(tabs, opts) {
   const sheets = {};
   Object.keys(tabs || {}).forEach((name) => { sheets[name] = new FakeSheet(name, tabs[name]); });
-  const ss = fakeSpreadsheet(sheets);
+  // The script account can always open the bound spreadsheet by its ID, as in Google.
+  const MASTER_ID = 'MwaketeMasterSpreadsheetId000000001';
+  const ss = fakeSpreadsheet(sheets, undefined, MASTER_ID);
   const external = {};
   Object.entries((opts && opts.external) || {}).forEach(([id, def]) => {
     const t = {};
@@ -86,7 +89,7 @@ function makeBox(tabs, opts) {
   const box = {
     console, JSON, Math, Date, Number, String, Object, Array, Boolean, RegExp, Error, parseInt, parseFloat, isNaN, encodeURIComponent, decodeURIComponent,
     SpreadsheetApp: { getActive: () => ss, getActiveSpreadsheet: () => ss,
-      openById: (id) => { if (external[id]) return external[id]; throw new Error('You do not have permission to access the requested document.'); } },
+      openById: (id) => { if (id === MASTER_ID) return ss; if (external[id]) return external[id]; throw new Error('You do not have permission to access the requested document.'); } },
     CacheService: { getScriptCache: () => ({
       get: (k) => (k in cache ? cache[k] : null), put: (k, v) => { cache[k] = v; },
       remove: (k) => { delete cache[k]; }, removeAll: (ks) => ks.forEach((k) => delete cache[k]),
@@ -129,7 +132,7 @@ function makeBox(tabs, opts) {
         Access: { ANYONE_WITH_LINK: 'ANYONE_WITH_LINK' }, Permission: { VIEW: 'VIEW' }
       };
     })(),
-    __sheets: sheets, __props: props, __mail: mail, __cache: cache, __external: external, __drive: drive
+    __masterId: MASTER_ID, __sheets: sheets, __props: props, __mail: mail, __cache: cache, __external: external, __drive: drive
   };
   vm.createContext(box);
   fs.readdirSync(DIR).filter((f) => f.endsWith('.gs')).sort().forEach((f) => {
