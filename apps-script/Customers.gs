@@ -821,10 +821,12 @@ function bookingIsArchivable(b) {
   return !!end && !isNaN(end) && end < startOfToday;
 }
 
-function customerOwnsBooking(b, email, phone) {
-  var byEmail = b.CustomerEmail && normalizeEmail(b.CustomerEmail) === email;
-  var byPhone = phone && digitsOnly(b.CustomerPhone) === phone;
-  return !!(byEmail || byPhone);
+// Ownership is by the verified account email only. The profile phone is
+// self-reported and never verified, so matching on it would let anyone type a
+// victim's number into their own profile and read, edit or cancel that
+// person's bookings.
+function customerOwnsBooking(b, email) {
+  return !!(email && b.CustomerEmail && normalizeEmail(b.CustomerEmail) === email);
 }
 
 /**
@@ -842,13 +844,12 @@ function findOwnRow(body, sheetName, idField, idValue) {
 
   var sheet = getSheet(sheetName);
   var email = normalizeEmail(customer.Email);
-  var phone = digitsOnly(customer.Phone);
   var rows = sheetToObjects(sheet);
   var row = null;
   for (var i = 0; i < rows.length; i++) {
     if (String(rows[i][idField]) !== String(idValue)) continue;
     var mine = sheetName === 'Bookings'
-      ? customerOwnsBooking(rows[i], email, phone)
+      ? customerOwnsBooking(rows[i], email)
       : normalizeEmail(rows[i].CustomerEmail) === email;
     if (!mine) break;
     row = rows[i];
@@ -1120,11 +1121,10 @@ function actionListCustomerBookings(body) {
 
 function buildCustomerBookings(customer, body) {
   var email = normalizeEmail(customer.Email);
-  var phone = digitsOnly(customer.Phone);
   var storeName = makeStoreNameResolver();
   var includeArchived = body.includeArchived === true;
   var rows = sheetToObjects(getSheet('Bookings')).filter(function (b) {
-    if (!customerOwnsBooking(b, email, phone)) return false;
+    if (!customerOwnsBooking(b, email)) return false;
     return includeArchived || !isCustomerArchived(b);
   });
   rows.sort(function (a, b) { return new Date(b.CreatedAt) - new Date(a.CreatedAt); });
