@@ -71,7 +71,9 @@ async function init() {
   document.getElementById('cart-items').addEventListener('input', onCartInput);
   document.getElementById('cart-items').addEventListener('change', onCartChange);
 
+  const priceChanges = await Cart.refreshPrices(currentSlug);
   render();
+  Cart.showPriceNotice(document.getElementById('cart-items'), priceChanges);
 }
 
 function render() {

@@ -162,5 +162,59 @@ const Cart = (function () {
     return `<span class="${c} cart-thumb--empty" aria-hidden="true">${escapeHtml(typeof initials === 'function' ? initials(name) : name.charAt(0))}</span>`;
   }
 
-  return { getCart, addItem, updateQty, removeItem, clearCart, getTotal, getItemCount, getDistinctProductCount, unitPriceOf, lineTotal, minQtyOf, nextTierOf, photoFor, fillPhotos, thumbHtml };
+  // A cart lives on the phone, so a price can change in the store after an item
+  // was added. The server always charges the store's CURRENT price, so a stale
+  // line would show one price and charge another. This re-reads the store's
+  // listing and refreshes each line's price, bulk prices and minimum order.
+  // Resolves to [{ label, from, to }] for lines whose price moved - [] when
+  // nothing moved or the listing could not be read (offline: keep what the
+  // shopper has; the server still prices the order itself).
+  function refreshPrices(storeSlug) {
+    if (typeof Api === 'undefined') return Promise.resolve([]);
+    return Api.get('listProducts', { storeSlug })
+      .then((res) => {
+        if (!res || !res.ok) return [];
+        const products = res.products || [];
+        const cart = getCart(storeSlug);
+        const changes = [];
+        let touched = false;
+        cart.forEach((line) => {
+          const p = products.filter((x) => x.productId === line.productId)[0];
+          const v = p && (p.variants || []).filter((x) => x.variantId === line.variantId)[0];
+          if (!v || !(Number(v.price) >= 0)) return;
+          const before = unitPriceOf(line);
+          line.unitPrice = v.price;
+          line.tiers = v.tiers;
+          line.minQty = v.minQty;
+          line.qty = Math.max(line.qty, minQtyOf(line));
+          touched = true;
+          const after = unitPriceOf(line);
+          if (after !== before) changes.push({ label: line.label, from: before, to: after });
+        });
+        if (touched) saveCart(storeSlug, cart);
+        return changes;
+      })
+      .catch(() => []);
+  }
+
+  // Shows (or clears) the "prices changed" message just above anchorEl.
+  function showPriceNotice(anchorEl, changes) {
+    if (!anchorEl) return;
+    let el = document.getElementById('cart-price-notice');
+    if (!changes || !changes.length) {
+      if (el) el.remove();
+      return;
+    }
+    if (!el) {
+      el = document.createElement('p');
+      el.id = 'cart-price-notice';
+      el.className = 'price-notice';
+      el.setAttribute('role', 'status');
+      anchorEl.parentNode.insertBefore(el, anchorEl);
+    }
+    const lines = changes.map((c) => `${c.label}: ${formatMoney(c.from)} \u2192 ${formatMoney(c.to)}`);
+    el.textContent = 'Prices updated since you added these items. ' + lines.join('; ') + '.';
+  }
+
+  return { getCart, addItem, updateQty, removeItem, clearCart, getTotal, getItemCount, getDistinctProductCount, unitPriceOf, lineTotal, minQtyOf, nextTierOf, photoFor, fillPhotos, thumbHtml, refreshPrices, showPriceNotice };
 })();
