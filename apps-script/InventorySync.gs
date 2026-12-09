@@ -146,16 +146,34 @@ function spreadsheetIdFrom(raw) {
   return /^[a-zA-Z0-9_-]{20,}$/.test(s) ? s : '';
 }
 
+/**
+ * True when `id` is the Mwakete spreadsheet itself (Sessions, Owners, login
+ * codes...). The script account can always open it, so a seller who pasted its
+ * ID would otherwise get its tabs read - and stock written - through the
+ * connector. If the check itself cannot run, refuse (fail closed).
+ */
+function isMasterSpreadsheetId(id) {
+  try {
+    return id === SpreadsheetApp.getActive().getId();
+  } catch (e) {
+    return true;
+  }
+}
+
 /** Opens a seller's sheet + tab, turning Google's errors into ones a seller can act on. */
 function openSellerSheet(settings) {
   var id = spreadsheetIdFrom(settings.spreadsheetId || settings.url);
   if (!id) return { error: 'That doesn\'t look like a Google Sheets link. Open your sheet and copy the address from the browser.' };
+  // The same wording as a sheet that has not been shared: it must not confirm
+  // to a seller that a guessed ID is Mwakete's own sheet.
+  var cantOpen = { error: 'Mwakete can\'t open that sheet yet. In the sheet, press Share and add ' + mwaketeShareEmail() +
+    ' (Editor if Mwakete should write stock back, Viewer to only read). Your Mwakete stock has not been changed.' };
+  if (isMasterSpreadsheetId(id)) return cantOpen;
   var ss;
   try {
     ss = SpreadsheetApp.openById(id);
   } catch (e) {
-    return { error: 'Mwakete can\'t open that sheet yet. In the sheet, press Share and add ' + mwaketeShareEmail() +
-      ' (Editor if Mwakete should write stock back, Viewer to only read). Your Mwakete stock has not been changed.' };
+    return cantOpen;
   }
   var tab = settings.sheetName ? ss.getSheetByName(String(settings.sheetName)) : ss.getSheets()[0];
   if (!tab) return { error: 'There is no tab called "' + settings.sheetName + '" in that sheet any more. Choose the tab again.' };
