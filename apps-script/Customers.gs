@@ -38,6 +38,8 @@
 
 var CUSTOMER_CODE_SEND_MAX = 5;                // code emails allowed per address...
 var CUSTOMER_CODE_SEND_WINDOW_SECONDS = 900;   // ...per 15 minutes (anti email-bomb)
+var CUSTOMER_CODE_GLOBAL_MAX = 60;             // code/notice emails allowed across ALL addresses...
+var CUSTOMER_CODE_GLOBAL_WINDOW_SECONDS = 3600; // ...per hour (protects the shared mail quota)
 var CUSTOMER_RESEND_COOLDOWN_SECONDS = 60;     // between two sends to one pending sign-up
 var CUSTOMER_LINK_EXPIRY_MINUTES = 30;         // sign-up, verify-email and reset codes/links
 var TOKEN_HASH_PREFIX = 'h1:';
@@ -145,6 +147,7 @@ function customerLinkUrl(param, linkToken) {
 }
 
 function sendCustomerCodeEmail(email, purpose, code, linkToken, name, minutes, nextPage) {
+  name = safeGreetingName(name);
   var what = {
     signup: { subject: 'Confirm your Mwakete account', doing: 'finish creating your account', param: 'verify' },
     verify: { subject: 'Confirm your email for Mwakete', doing: 'confirm this email address', param: 'verify' },
@@ -321,7 +324,25 @@ function signInRequiredFail(what) {
 }
 
 function customerCodeRateLimited(email) {
-  return rateLimitHit('ratelimit:custcode:' + normalizeEmail(email), CUSTOMER_CODE_SEND_MAX, CUSTOMER_CODE_SEND_WINDOW_SECONDS);
+  if (rateLimitHit('ratelimit:custcode:' + normalizeEmail(email), CUSTOMER_CODE_SEND_MAX, CUSTOMER_CODE_SEND_WINDOW_SECONDS)) return true;
+  // The per-address cap alone does nothing against someone cycling through many
+  // different addresses: every one gets its own counter, and the mail quota
+  // (which login codes and order emails also depend on) is shared. This second
+  // counter caps all code/notice emails together. Best effort (no lock, since
+  // some callers already hold the script lock), so it is approximate.
+  return rateLimitHit('ratelimit:custcode:global', CUSTOMER_CODE_GLOBAL_MAX, CUSTOMER_CODE_GLOBAL_WINDOW_SECONDS);
+}
+
+/**
+ * A name a customer typed, made safe to put after "Hi " in an email we send to
+ * an address that may not be theirs: one line, no links or addresses, short.
+ * Otherwise anyone could register somebody else's email with a "name" that is a
+ * phishing message and have Mwakete deliver it.
+ */
+function safeGreetingName(name) {
+  var s = String(name || '').replace(/[\u0000-\u001f\u007f]/g, ' ').replace(/\s+/g, ' ').trim();
+  if (/:\/\/|www\.|@|\.[a-z]{2,}\b/i.test(s)) return '';
+  return s.length > 30 ? s.slice(0, 30).trim() : s;
 }
 
 /** The browser's handle for a request that must look the same when nothing was sent. */
