@@ -3,5 +3,8 @@
     "allow": [
       "Bash(gh api:*)"
     ]
+  },
+  "enabledPlugins": {
+    "ecc@ecc": true
   }
 }
