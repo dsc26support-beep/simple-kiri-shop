@@ -1,0 +1,120 @@
+# Deploys apps-script/ to the live Apps Script web app with clasp, then checks
+# that the live URL reports the APP_VERSION in Code.gs.
+#
+# Manual only. Two modes:
+#   check  (default) - runs the backend tests, then compares the files in the
+#                      repo with the live project and reports what a deploy
+#                      would add / change / DELETE. Changes nothing.
+#   deploy           - same checks, then pushes the files, publishes a new
+#                      version to the EXISTING web app deployment (same URL),
+#                      and confirms ?action=getVersion.
+#
+# The job uses the "appscript-production" environment: add required reviewers
+# to it in GitHub (Settings -> Environments) so every run waits for an explicit
+# approval click.
+#
+# Secret (Settings -> Environments -> appscript-production -> Secrets):
+#   CLASPRC_JSON  the contents of ~/.clasprc.json after `npx @google/clasp login`.
+#                 It grants access to your Apps Script projects: never commit it.
+name: Deploy Apps Script
+
+on:
+  workflow_dispatch:
+    inputs:
+      mode:
+        description: 'check = compare only, deploy = push and publish'
+        type: choice
+        options: [check, deploy]
+        default: check
+
+permissions:
+  contents: read
+
+concurrency:
+  group: deploy-appscript
+  cancel-in-progress: false
+
+env:
+  # The deployment behind assets/js/config.js APPS_SCRIPT_URL (public, not a secret).
+  DEPLOYMENT_ID: AKfycby70Y4gCJtA5g2-4hKjdKoAxSJG22T0Tm_9bgup4fmPyid8YVdoYr23BbkB6Nh-kaSn
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    environment: appscript-production
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+
+      - name: Backend tests
+        run: |
+          fail=0
+          for f in $(grep -l "gas-harness" tests/test-*.js) tests/test-myorders.js; do
+            node "$f" >/dev/null 2>&1 || { echo "FAIL $f"; fail=1; }
+          done
+          exit $fail
+
+      - name: Manifest present
+        run: |
+          test -f apps-script/appsscript.json || {
+            echo "::error::apps-script/appsscript.json is missing. Copy it from the live project (Project Settings -> show appsscript.json) and commit it; clasp needs it."
+            exit 1
+          }
+
+      - name: Sign in to clasp
+        env:
+          CLASPRC_JSON: ${{ secrets.CLASPRC_JSON }}
+        run: |
+          test -n "$CLASPRC_JSON" || { echo "::error::Secret CLASPRC_JSON is not set."; exit 1; }
+          umask 077
+          printf '%s' "$CLASPRC_JSON" > "$HOME/.clasprc.json"
+
+      - name: Compare repo with the live project
+        run: |
+          rm -rf /tmp/live && mkdir /tmp/live
+          cp .clasp.json /tmp/live/.clasp.json
+          sed -i 's#"rootDir": *"apps-script"#"rootDir": "."#' /tmp/live/.clasp.json
+          (cd /tmp/live && npx --yes @google/clasp@2 pull)
+          live=$(cd /tmp/live && ls | grep -E '\.(gs|json)$' | grep -v '^\.clasp' | sort)
+          repo=$(cd apps-script && ls | grep -E '\.(gs|json)$' | sort)
+          echo "Only in the LIVE project (a deploy would DELETE these):"
+          comm -23 <(echo "$live") <(echo "$repo") | tee /tmp/remote_only.txt
+          echo "Only in the repo (a deploy would ADD these):"
+          comm -13 <(echo "$live") <(echo "$repo")
+          echo "Changed:"
+          for f in $(comm -12 <(echo "$live") <(echo "$repo")); do
+            cmp -s "/tmp/live/$f" "apps-script/$f" || echo "$f"
+          done
+          if [ -s /tmp/remote_only.txt ]; then
+            echo "::error::The live project has files the repo does not. Deploying would delete them. Add them to apps-script/ first."
+            exit 1
+          fi
+
+      - name: Push and publish
+        if: ${{ inputs.mode == 'deploy' }}
+        run: |
+          want=$(sed -n "s/^var APP_VERSION = '\\(.*\\)';/\\1/p" apps-script/Code.gs)
+          test -n "$want" || { echo "::error::Could not read APP_VERSION."; exit 1; }
+          npx --yes @google/clasp@2 push --force
+          npx --yes @google/clasp@2 deploy --deploymentId "$DEPLOYMENT_ID" --description "$want ($GITHUB_SHA)"
+          echo "WANT_VERSION=$want" >> "$GITHUB_ENV"
+
+      - name: Confirm the live version
+        if: ${{ inputs.mode == 'deploy' }}
+        run: |
+          url="https://script.google.com/macros/s/${DEPLOYMENT_ID}/exec?action=getVersion"
+          for i in 1 2 3 4 5 6; do
+            got=$(curl -sL "$url" | sed -n 's/.*"version" *: *"\([^"]*\)".*/\1/p')
+            echo "attempt $i: live=$got want=$WANT_VERSION"
+            [ "$got" = "$WANT_VERSION" ] && { echo "Deploy confirmed."; exit 0; }
+            sleep 10
+          done
+          echo "::error::Live version does not match after deploy."
+          exit 1
+
+      - name: Remove credentials
+        if: always()
+        run: rm -f "$HOME/.clasprc.json"
