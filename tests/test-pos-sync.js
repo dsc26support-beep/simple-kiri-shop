@@ -106,7 +106,8 @@ ok('...while a till already past the gap carries on', box.actionPosChanges(A, { 
 
 /* ---------- offline sales ---------- */
 const before = stock('v2');
-const offTime = new Date(Date.now() - 3 * 3600000).toISOString();
+const tarawaDayStart = Math.floor((Date.now() + 12 * 3600000) / 86400000) * 86400000 - 12 * 3600000; // report "today" is Tarawa (UTC+12)
+const offTime = new Date(Math.min(Math.max(Date.now() - 3 * 3600000, tarawaDayStart), Date.now())).toISOString(); // hours old, but never yesterday
 const offTxn = tx();
 const offBody = { clientTxnId: offTxn, offline: true, completedAt: offTime, receiptNo: 'R-20261028-TILL1-0001', lines: [{ variantId: 'v2', qty: 1, unitPrice: 9.99 }],
   payment: { method: 'cash', amountTendered: 10 }, clientTotal: 9.99 };
