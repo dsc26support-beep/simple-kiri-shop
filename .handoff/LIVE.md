@@ -17,6 +17,9 @@ goal: owner wants Claude able to deploy Apps Script ("Option B"). why: deploys w
 5. Claude: trigger workflow check (try `gh api -X POST repos/.../actions/workflows/deploy-appscript.yml/dispatches -f ref=main -f inputs[mode]=check`; unverified if allowed, else owner clicks Run workflow). Show add/change/DELETE lists.
 6. then deploy mode, owner approves in GitHub, report getVersion result. Never claim deploy landed without it.
 
+## latest
+owner asked how to find CLASPRC_JSON: told them it is created by `npx @google/clasp@2 login` (writes ~/.clasprc.json; Windows %USERPROFILE%), pasted whole into GitHub env secret on appscript-production, never into chat. Waiting on owner: secret saved + manifest pasted.
+
 ## decisions
 - deploy always needs owner approval (CLAUDE.md: deploys are approval-gated). merge of #222 was explicitly asked by owner.
 - standing merge permission only for audit-fix PRs (CI green, clean, non-draft); other PRs ask first.
