@@ -9,6 +9,35 @@ this page is the short version you actually follow.
 merging a PR ships every HTML/CSS/JS change. Only `apps-script/*.gs` changes
 need the steps below.
 
+## Automated deploy (optional): GitHub Actions + clasp
+
+Instead of pasting files by hand, run **Actions → Deploy Apps Script → Run workflow**
+(`.github/workflows/deploy-appscript.yml`).
+
+- **`check`** (default): runs the backend tests and lists what a deploy would add, change or
+  **delete** in the live project. Changes nothing.
+- **`deploy`**: the same checks, then pushes `apps-script/`, publishes a new version to the
+  existing web app deployment (the URL in `assets/js/config.js` does not change) and confirms
+  `?action=getVersion` equals `APP_VERSION` in `Code.gs`. The run fails if it does not.
+
+One-time setup (owner only, because it needs your Google login):
+
+1. Turn on the Apps Script API: https://script.google.com/home/usersettings
+2. On your own computer: `npx @google/clasp@2 login`. This writes `~/.clasprc.json`.
+3. GitHub → Settings → Environments → New environment `appscript-production`. Tick
+   **Required reviewers** and add yourself, so every run waits for your approval click.
+4. In that environment add the secret `CLASPRC_JSON` = the full contents of `~/.clasprc.json`.
+   Treat it like a password: it can edit your Apps Script projects. To revoke it, remove the
+   app at https://myaccount.google.com/permissions.
+5. Commit `apps-script/appsscript.json` (the manifest). Apps Script editor → Project Settings →
+   tick *Show "appsscript.json" manifest file in editor*, then copy its contents into that file.
+   It holds no secrets, and clasp refuses to push without it.
+
+Run `check` first. If it lists files "only in the LIVE project", add them to `apps-script/`
+before running `deploy`, because a deploy replaces the live project with exactly what is in
+`apps-script/`.
+
+
 ---
 
 ## 1. Which files changed?
