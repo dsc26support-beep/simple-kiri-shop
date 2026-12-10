@@ -9363,6 +9363,40 @@ form.search-box.is-pinned::before {
 .sp-offers { display: flex; align-items: center; gap: 8px; font-size: 0.9rem; color: var(--color-ink); margin: 2px 0 6px; cursor: pointer; }
 .sp-offers input { width: 18px; height: 18px; accent-color: var(--color-purple); flex: none; }
 
+/* Store header on phones and tablets (owner, 10 Dec 2026): Follow and Like sit
+   on the banner's lower right as soft white pills; the round buttons are a third
+   smaller; About shows with "More..." and the rest (Products, Photos, Share)
+   appear when it is pressed. Computers keep the header layout (profile hidden). */
+@media (max-width: 1023px) {
+  .sp-cover .sp-engage {
+    position: absolute; right: var(--space-2); bottom: var(--space-2); z-index: 2;
+    flex-wrap: nowrap; gap: 6px; margin: 0;
+  }
+  .sp-cover .sp-follow, .sp-cover .sp-like {
+    gap: 4px; padding: 5px 9px; font-size: 0.62rem; border: 1px solid rgba(255, 255, 255, 0.7);
+    background: rgba(255, 255, 255, 0.92); color: var(--color-purple);
+    box-shadow: 0 2px 8px rgba(30, 10, 60, 0.28);
+  }
+  .sp-cover .sp-follow svg, .sp-cover .sp-like svg { width: 12px; height: 12px; }
+  .sp-cover .sp-like { border-color: rgba(255, 255, 255, 0.7); }
+  .sp-cover .sp-follow[aria-pressed="true"] { background: var(--color-purple); border-color: #fff; color: #fff; }
+  .sp-cover .sp-like[aria-pressed="true"] { background: #e8607a; border-color: #fff; color: #fff; }
+  .sp-cover .sp-like:not([aria-pressed="true"]) svg { color: #e8607a; }
+  /* The seller's own "Change banner" moves left so the pills have the corner. */
+  .sp-cam-cover { right: auto; left: var(--space-2); }
+
+  .sp-actions { gap: 3px; align-items: flex-start; }
+  .sp-act { min-width: 36px; gap: 2px; padding: 0 1px; }
+  .sp-act-icon { width: 31px; height: 31px; }
+  .sp-act-icon svg { width: 15px; height: 15px; }
+  .sp-act-label { font-size: 0.6rem; }
+  .sp-act-badge { top: -3px; right: -3px; min-width: 12px; height: 12px; padding: 0 3px; font-size: 0.5rem; line-height: 12px; box-shadow: 0 0 0 1.5px var(--color-bg); }
+  .sp-act[hidden] { display: none; }
+}
+@media (min-width: 640px) and (max-width: 1023px) {
+  .sp-actions { gap: 10px; }
+}
+
 /* Customer dashboard: Favourite stores. */
 .fav-list, .notif-list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 8px; }
 .fav-item { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap;

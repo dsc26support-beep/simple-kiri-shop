@@ -447,6 +447,14 @@ function renderStoreProfile(res) {
   const openSheet = () => { if (typeof sheet.showModal === 'function') sheet.showModal(); else sheet.setAttribute('open', ''); };
   const closeSheet = () => { if (typeof sheet.close === 'function') sheet.close(); else sheet.removeAttribute('open'); };
   $p('sp-more').addEventListener('click', openSheet);
+  // About stays on show; "More..." reveals Products, Photos and Share (owner, 10 Dec 2026).
+  const expandBtn = $p('sp-expand');
+  expandBtn.addEventListener('click', () => {
+    const open = expandBtn.getAttribute('aria-expanded') !== 'true';
+    expandBtn.setAttribute('aria-expanded', open ? 'true' : 'false');
+    $p('sp-expand-label').textContent = open ? 'Less' : 'More...';
+    document.querySelectorAll('.sp-extra').forEach((b) => { b.hidden = !open; });
+  });
   bioEl.addEventListener('click', openSheet);   // the two-line bio leads to the whole of it
   $p('sp-sheet-close').addEventListener('click', closeSheet);
   sheet.addEventListener('click', (e) => { if (e.target === sheet) closeSheet(); });   // the dimmed area outside the panel
