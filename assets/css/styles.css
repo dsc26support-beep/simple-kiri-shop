@@ -9434,3 +9434,75 @@ form.search-box.is-pinned::before {
 
 /* Cart / checkout: "prices updated since you added these items" (cart.js showPriceNotice) */
 .price-notice { margin: 0 0 var(--space-3); padding: var(--space-2) var(--space-3); border: 1px solid var(--color-purple-light); border-radius: var(--radius); background: var(--color-purple-soft); }
+
+/* ==================== Free POS landing page (free-pos.html) ==================== */
+.free-pos { padding-bottom: var(--space-6); }
+.free-pos h2 { text-align: center; }
+
+.free-pos-hero {
+  background:
+    radial-gradient(900px 500px at 85% 15%, var(--color-purple-soft), rgba(232, 229, 242, 0) 60%),
+    linear-gradient(180deg, var(--color-purple-soft), #fff);
+  padding: var(--space-5) 0 var(--space-6);
+}
+.free-pos-hero-inner {
+  display: grid;
+  grid-template-columns: 1.1fr 0.9fr;
+  gap: var(--space-5);
+  align-items: center;
+}
+.free-pos-eyebrow {
+  display: inline-block;
+  margin: 0 0 var(--space-2);
+  padding: 4px 12px;
+  border-radius: 999px;
+  background: #fcd116;
+  color: #241f44;
+  font-weight: 700;
+  font-size: 0.85rem;
+}
+.free-pos-hero-copy h1 { margin: 0 0 var(--space-2); font-size: clamp(1.9rem, 5vw, 2.8rem); line-height: 1.1; }
+.free-pos-lead { font-size: 1.1rem; max-width: 34ch; }
+.free-pos-cta { display: flex; flex-wrap: wrap; gap: var(--space-2); margin: var(--space-3) 0 var(--space-2); }
+.free-pos-cta-center { justify-content: center; margin-top: var(--space-4); }
+.free-pos-btn { min-height: 48px; display: inline-flex; align-items: center; font-size: 1.05rem; }
+.free-pos-note { max-width: 40ch; }
+.free-pos-hero-art img { width: 100%; height: auto; border-radius: var(--radius-lg, 16px); box-shadow: 0 18px 44px rgba(51, 45, 99, 0.22); display: block; }
+
+.free-pos-band { padding: var(--space-5) 0 0; }
+.free-pos-feature { width: 100%; max-width: 760px; height: auto; display: block; margin: 0 auto; border-radius: var(--radius-lg, 16px); box-shadow: 0 12px 32px rgba(51, 45, 99, 0.16); }
+
+.free-pos-benefits { padding: var(--space-6) 0 var(--space-4); }
+.free-pos-grid {
+  list-style: none; margin: var(--space-4) 0 0; padding: 0;
+  display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: var(--space-3);
+}
+.free-pos-grid li { padding: var(--space-3); border: 1px solid var(--color-border); border-radius: var(--radius); background: #fff; }
+.free-pos-grid h3 { margin: 0 0 var(--space-1); color: var(--color-purple); }
+.free-pos-grid p { margin: 0; }
+
+.free-pos-how { padding: var(--space-5) 0 var(--space-4); background: var(--color-purple-soft); }
+.free-pos-steps { list-style: none; margin: var(--space-4) 0 0; padding: 0; display: grid; gap: var(--space-3); max-width: 640px; margin-left: auto; margin-right: auto; }
+.free-pos-steps li { display: flex; gap: var(--space-3); align-items: flex-start; }
+.free-pos-step-n { flex: 0 0 auto; width: 40px; height: 40px; border-radius: 50%; background: var(--color-purple); color: #fff; font-weight: 700; display: inline-flex; align-items: center; justify-content: center; }
+.free-pos-steps h3 { margin: 4px 0 2px; }
+.free-pos-steps p { margin: 0; }
+
+.free-pos-foot-link { text-align: center; margin-top: var(--space-5); }
+
+@media (max-width: 720px) {
+  .free-pos-hero-inner { grid-template-columns: 1fr; }
+  .free-pos-hero-art { order: -1; }
+  .free-pos-lead, .free-pos-note { max-width: none; }
+}
+
+/* Home page: a compact banner pointing sellers at the free POS (free-pos.html). */
+.home-pos-promo { margin: var(--space-5) 0 var(--space-4); }
+.home-pos-promo-inner {
+  display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between;
+  gap: var(--space-3); padding: var(--space-4);
+  border: 1px solid var(--color-purple-light); border-radius: var(--radius-lg, 16px);
+  background: linear-gradient(135deg, var(--color-purple-soft), #fff);
+}
+.home-pos-promo-inner h2 { margin: 0 0 4px; text-align: left; }
+.home-pos-promo-inner p { margin: 0; max-width: 52ch; }

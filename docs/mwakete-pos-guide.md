@@ -1,5 +1,9 @@
 # Mwakete POS — deploy, install and recovery guide
 
+> **Historical (13 Dec 2026).** This covers the in-site POS, which has been **removed**. The one
+> Mwakete POS is now the standalone app at **mwakete-pos.web.app** (its own repo/backend), marketed
+> from `free-pos.html`. Kept for the record.
+
 The till has two faces that run the same code (`assets/js/pos-app.js` and the
 shared price rules `pos-core.js`) against the same Apps Script backend:
 

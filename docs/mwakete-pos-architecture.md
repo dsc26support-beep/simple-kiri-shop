@@ -1,5 +1,12 @@
 # Mwakete POS — Stage Zero architecture report
 
+> **Historical (13 Dec 2026).** The in-site POS described here (the `pos/` till and the
+> `Pos.gs`/`PosCore.gs`/`PosStaff.gs`/`PosSync.gs` backend) has been **removed**. Mwakete now
+> has one POS — the standalone app at **mwakete-pos.web.app** — marketed from `free-pos.html`.
+> The in-site `pos/` and `owner/pos*.html` pages are kept only as redirects to it. The separate
+> **POS & Integrations Hub** (`IntegrationHub.gs`, connect an external till → stock sync) is
+> unaffected. Kept for the record.
+
 Owner brief: "MASTER BUILD PROMPT — MWAKETE POS" (28 Oct 2026). This report is
 the inspection the brief asks for before any code changes. It records what
 already exists, what is missing, the risks, and the plan.

@@ -10,8 +10,6 @@
 
 var PUBLIC_POST_ACTIONS = [
   'registerOwner', 'loginOwner', 'ownerFromCustomer', 'createOrder', 'createBookingRequest',
-  // Mwakete POS tills (PosStaff.gs): the till's own secret is the credential.
-  'posDeviceInfo', 'posStaffLogin',
   // Mwakete SMS app (SmsDevices.gs): the one-time pairing code, then the
   // phone's own id + secret, are the credential. smsOptOut is the public
   // "stop messaging me" page; geoPlaces the public island/village list.
@@ -116,8 +114,6 @@ var PROTECTED_POST_ACTIONS = [
   'posHubStatus', 'createPosConnection', 'rotatePosSecret', 'updatePosConnection', 'setPosConnectionState', 'testPosWebhook',
   'listIntegrationMappings', 'saveIntegrationMapping', 'retireIntegrationMapping', 'listIntegrationEvents', 'resolveIntegrationEvent', 'listExternalSales',
   'listIntegrationOutbox', 'retryIntegrationOutbox', 'sendIntegrationOutboxNow',
-  // Mwakete POS actions (posSearch, posCheckout, ...) are routed by doPost's POS gate
-  // (POS_ACTION_PERMS in PosStaff.gs), which checks the role for owner and staff alike.
   // Marketing engine - every one checks isOwnerAdmin inside (Marketing.gs).
   'getMarketingOverview', 'createMarketingCampaign', 'setMarketingCampaignStatus', 'setMarketingPaused',
   'getInvoiceSettings', 'saveInvoiceSettings', 'previewInvoiceDesign', 'sendInvoice', 'listOrderDocuments', 'getCampaignStudio', 'setStoreBrandColor', 'getStoreLogoData', 'saveCampaignDraft', 'startCampaignPayment', 'submitCampaignPayment', 'campaignAction',
@@ -166,7 +162,7 @@ var CHAT_SUSTAINED_WINDOW_SECONDS = 60;
 // /exec?action=getVersion answers that in one click. Bump this whenever the
 // apps-script/ files change, then confirm the live URL echoes the new value
 // after redeploying (see README.md).
-var APP_VERSION = 'mailguard1-2026-12-09';
+var APP_VERSION = 'onepos1-2026-12-13';
 
 /**
  * Identity for chat rate limiting: a vendor calling with a session token is
@@ -340,7 +336,6 @@ function actionCheckSetup() {
   if (typeof walletBalance !== 'function') missingFiles.push('DriverWallet.gs');
   if (typeof actionPosPush !== 'function') missingFiles.push('IntegrationHub.gs');
   if (typeof runPosOutbox !== 'function') missingFiles.push('IntegrationOutbox.gs');
-  if (typeof actionPosCheckout !== 'function') missingFiles.push('Pos.gs');
   // Storefront / checkout / messaging files whose absence takes a whole public
   // flow down. Inventory.gs joined after a deploy that omitted it threw
   // "availableOf is not defined" on every product list and blanked the whole
@@ -635,8 +630,6 @@ function doPost(e) {
         case 'txCancelDriverJob': return jsonOut(actionTxCancelDriverJob(body));
         case 'txMarkDriverPaid': return jsonOut(actionTxMarkDriverPaid(body));
         case 'posPush': return jsonOut(actionPosPush(body));
-        case 'posDeviceInfo': return jsonOut(actionPosDeviceInfo(body));
-        case 'posStaffLogin': return jsonOut(actionPosStaffLogin(body));
         case 'smsPairDevice': return jsonOut(actionSmsPairDevice(body));
         case 'smsDeviceSync': return jsonOut(actionSmsDeviceSync(body));
         case 'smsDeviceRotate': return jsonOut(actionSmsDeviceRotate(body));
@@ -660,19 +653,6 @@ function doPost(e) {
     // Google Sheets add-on key, and admins - see SMS_ACTIONS for who may call what.
     if (typeof SMS_ACTIONS !== 'undefined' && Object.prototype.hasOwnProperty.call(SMS_ACTIONS, action)) {
       return jsonOut(dispatchSmsAction(action, body));
-    }
-
-    // Mwakete POS (PosStaff.gs): every POS action goes through one role check,
-    // for the owner (owner session) and for staff (a till session + the till's secret).
-    if (typeof POS_ACTION_PERMS !== 'undefined' && action in POS_ACTION_PERMS) {
-      if (body.posToken) {
-        var posSession;
-        try { posSession = requirePosSession(body.posToken, body.deviceSecret); } catch (posErr) { return jsonOut(posFail(publicErrorMessage(posErr, 'auth'), 'auth')); }
-        return jsonOut(dispatchPosAction(action, posSession.owner, posSession.actor, body));
-      }
-      var posOwner;
-      try { posOwner = requireAuth(body.token); } catch (ownerErr) { return jsonOut(posFail(publicErrorMessage(ownerErr, 'auth'), 'auth')); }
-      return jsonOut(dispatchPosAction(action, posOwner, posOwnerActor(posOwner), body));
     }
 
     if (PROTECTED_POST_ACTIONS.indexOf(action) !== -1) {
