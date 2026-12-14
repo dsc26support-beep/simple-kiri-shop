@@ -1,31 +1,32 @@
 # LIVE handoff (telegraphic)
-updated: 2026-12-10
-goal: owner: store page (store.html) phone+tablet only: Follow/Like to banner lower-right, calm pronounced theme, About + "More..." (rest on tap), header buttons 33% smaller. Frontend only, no backend deploy.
+updated: 2026-12-14
+goal: owner: "check mwakete.com + POS code/layout, update Guides, privacy, terms etc". Owner decisions: POS operator = MainKT Enterprise; POS sales + customer records kept INDEFINITELY; plain language; flag lawyer review; POS repo pages updated too; audit-first then "go ahead" (given).
 
 ## state
-- PR #227 DRAFT, branch claude/store-header-mobile-1796874213, sw v257, subscribed to PR activity.
-- store.html: .sp-engage moved into .sp-cover; Products/Photos/Share = .sp-extra hidden; new #sp-expand (More.../Less). store.js: toggle. styles.css: new @media max-width:1023 block after .sp-offers. tests/verify-store-profile.js rewritten for collapsed/expanded rows. TASKS.md line added.
-- tests: store-profile 43/43, engagement-ui 22/22, footer 114/114, build:check green. Phone+tablet screenshots checked (tablet pills hidden in mock, same CSS).
+- #227 (store header) merged earlier. Footer test verify-footer times out on Terms click: fails on clean main too, not fixed.
+- DRAFT PR simple-kiri-shop #231 (branch claude/policy-pages-update-1214, sw v259): privacy.html (follow/like, per-store offers, push/FCM, seller audience view, Firebase, new #pos section), terms.html (#follow, #pos, fees), data-deletion.html (steps 4-5), help-content.js (+4 FAQs, account-data updated; help.html built), test-wallet-wording date regex loosened (was already failing on main). build:check, test-help 50/50, privacy 28, terms 37, signin 54, wallet 24 green. CSP line changes on all pages = new JSON-LD hash, expected.
+- DRAFT PR mwakete-pos #4 (branch claude/policy-guides-1214, base = default branch claude/pensive-curie-l1iir1; also a separate `main` exists): guides g-privacy + g-terms in js/guides.js, sw cache v36, CHANGELOG. npm test 385/385.
+- Subscribed to both PRs. Clone at /home/user/mwakete-pos.
 
 ## next-steps
-1. Wait checks green; merge only on owner "Merge 227" (check PR state first).
-2. Owner: fresh-tab check phone+tablet (pills in banner corner, tap More...).
-3. Still unconfirmed: Switch account pill (#208) opens Google chooser on real phone.
-4. Older thread, unchanged: Apps Script deploy via workflow deploy-appscript.yml (#222 merged); #223 (appsscript.json manifest) was open draft; owner must create env appscript-production + secret CLASPRC_JSON; backend deploy of #217-#220 NOT confirmed (needs ?action=getVersion). Verify PR states, they may have moved.
+1. Watch CI on #231 and POS #4; fix real failures.
+2. Owner reads wording, then says "Merge 231" / "Merge 4" (check state + green first; never merge unasked).
+3. Owner to confirm: lawyer review of indefinite retention; manual deletion routine clears StoreFollows/StoreLikes/StoreMarketingConsents/PushSubscriptions (backend only marks removed/disabled); OK to offer email help removing POS customer name/phone; "MainKT can see records" wording; which POS branch is live (default vs main).
+4. Unconfirmed from earlier: Switch account pill (#208) on real phone; store header on phone/tablet (#227).
+5. Older thread: Apps Script deploy workflow (#222), backend deploy #217-#220 unconfirmed (needs ?action=getVersion).
 
 ## decisions (why)
-- Soft white pills: readable on any cover photo, calm. Following=purple fill, liked=coral.
-- Only buttons moved; follower count + offers tickbox stay under logo.
-- Seller "Change banner" moved bottom-left to free the corner.
-- Labels 0.6rem (~9.6px), not full 33%: smaller unreadable. Scope = header buttons only (owner choice).
-- New branch: ccr-d3214b0a-auhf97 on remote holds old squash-merged #207 work, merging conflicts; no force-push.
+- POS text says records are permanent/cannot be deleted because rules are append-only (customers editable, not deletable): do NOT promise deletion on request.
+- Notification caps described without numbers (code defaults 3/day, 10/week, configurable).
+- Skipped a Help entry for Switch account pill: behaviour unconfirmed on phone.
+- Help is generated: edit assets/js/help-content.js then npm run build.
 
 ## gotchas
-- Bash hook: <=500 chars, <=10 separators: use script files in scratchpad. Formatter rewrites JS on Edit: patch JS/tests via python. Ruff warning on scratch .py is harmless.
-- Browser tests need http.server on 127.0.0.1:8099. "Sheet tab not found: StoreFollows" noise pre-existing.
-- Never merge without explicit owner ask; owner repeats merge asks. PRs created draft.
-- Backend deploys manual; never claim landed without getVersion.
+- Bash hook <=500 chars/10 separators incl pipes: use scripts in scratchpad; formatter rewrites JS on Edit: patch via python. ruff warning on scratch .py harmless.
+- Browser tests need http.server 127.0.0.1:8099.
+- Never force-push; branch ccr-d3214b0a-auhf97 on remote is stale (old squash-merged work).
+- POS SECURITY.md says not production-ready for real money: user-facing text must not promise more.
 
 ## open-questions
-- Is 31px tap target OK on a real phone?
-- flaky tests/test-pos-sync.js fix offered earlier, unanswered.
+- 31px tap targets OK on real phone?
+- flaky tests/test-pos-sync.js fix offered, unanswered.
