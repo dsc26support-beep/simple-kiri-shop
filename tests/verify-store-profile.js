@@ -102,17 +102,25 @@ const PNG = Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR
   ok('...cover across the top, logo circle over its bottom edge', g.cover.w >= 389 && g.avatar.top < g.cover.bottom && g.avatar.bottom > g.cover.bottom && Math.abs(g.avatar.w - g.avatar.h) < 1, g);
   ok('...the cover is the seller’s photo', await p.evaluate(() => { const i = document.getElementById('sp-cover-img'); return !i.hidden && /cover\.jpg/.test(i.src); }));
   ok('...the name over the cover, with the verified tick; no counts there any more (they are on the buttons)', (await p.textContent('#sp-cover-name')) === 'Bong Store' && !(await p.$('#sp-cover-stats')) && await p.isVisible('#sp-verified'));
-  const acts = await p.evaluate(() => {
+  const readActs = () => p.evaluate(() => {
     const av = document.getElementById('sp-avatar').getBoundingClientRect();
-    return Array.from(document.querySelectorAll('.sp-actions .sp-act')).map((b) => { const r = b.getBoundingClientRect(); const i = b.querySelector('.sp-act-icon').getBoundingClientRect();
+    return Array.from(document.querySelectorAll('.sp-actions .sp-act')).filter((b) => b.getClientRects().length > 0).map((b) => { const r = b.getBoundingClientRect(); const i = b.querySelector('.sp-act-icon').getBoundingClientRect();
       const badge = b.querySelector('.sp-act-badge');
       return { id: b.id, label: b.querySelector('.sp-act-label').textContent.trim(), count: badge ? badge.textContent.trim() : null, left: r.left, right: r.right, top: r.top, bottom: r.bottom, round: getComputedStyle(b.querySelector('.sp-act-icon')).borderRadius, iw: i.width, ih: i.height, besideLogo: r.left > av.right - 1 && r.top < av.bottom + 4 }; });
   });
-  ok('...Products, Photos, About and Share as round buttons with a word under each, in a row beside the logo', acts.map((a) => a.id).join() === 'sp-tab-products,sp-tab-photos,sp-more,sp-share'
-    && acts.every((a) => a.round === '50%' && a.iw >= 44 && Math.abs(a.iw - a.ih) < 1 && a.besideLogo && a.right <= 390) && acts.every((a, i) => i === 0 || (a.left >= acts[i - 1].right - 1 && Math.abs(a.top - acts[0].top) < 2)), acts);
+  let acts = await readActs();
+  ok('...at first only About and More... show, as round buttons a third smaller (31px) beside the logo', acts.map((a) => a.id).join() === 'sp-more,sp-expand'
+    && acts.every((a) => a.round === '50%' && Math.abs(a.iw - 31) < 1.5 && Math.abs(a.iw - a.ih) < 1 && a.besideLogo && a.right <= 390), acts);
+  await p.click('#sp-expand');
+  acts = await readActs();
+  ok('...More... reveals Products, Photos and Share in the same row, still one row beside the logo', acts.map((a) => a.id).join() === 'sp-tab-products,sp-tab-photos,sp-share,sp-more,sp-expand'
+    && acts.every((a) => a.besideLogo && a.right <= 390) && acts.every((a, i) => i === 0 || (a.left >= acts[i - 1].right - 1 && Math.abs(a.top - acts[0].top) < 2)), acts);
   ok('...Products and Photos carry their counts in a corner badge; labels are the plain word; Info is now About',
-    acts[0].label === 'Products' && acts[1].label === 'Photos' && acts[2].label === 'About' && acts[3].label === 'Share'
+    acts[0].label === 'Products' && acts[1].label === 'Photos' && acts[2].label === 'Share' && acts[3].label === 'About' && acts[4].label === 'Less'
     && acts[0].count === '3' && acts[1].count === '3', acts.map((a) => a.id + ':' + a.label + '/' + a.count));
+  await p.click('#sp-expand');
+  ok('...pressing it again tucks them away', (await readActs()).map((a) => a.id).join() === 'sp-more,sp-expand' && (await p.getAttribute('#sp-expand', 'aria-expanded')) === 'false');
+  await p.click('#sp-expand');
   ok('...the old tab bar and "More info" link are gone', !(await p.$('.sp-tabs')) && !(await p.$('button.sp-more')));
   ok('...no name / place / "Open now" lines under the logo (owner, 1 Nov): the green dot says open', await p.isHidden('#sp-meta') && await p.evaluate(() => document.getElementById('sp-name').classList.contains('sr-only')) && await p.evaluate(() => !document.getElementById('sp-dot').classList.contains('is-closed')));
   ok('...the verified tick sits by the name on the cover', await p.evaluate(() => !!document.getElementById('sp-verified').closest('#sp-cover') && !document.getElementById('sp-verified').hidden));
