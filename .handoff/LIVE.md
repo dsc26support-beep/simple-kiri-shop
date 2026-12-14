@@ -1,32 +1,34 @@
 # LIVE handoff (telegraphic)
 updated: 2026-12-14
-goal: owner: "check mwakete.com + POS code/layout, update Guides, privacy, terms etc". Owner decisions: POS operator = MainKT Enterprise; POS sales + customer records kept INDEFINITELY; plain language; flag lawyer review; POS repo pages updated too; audit-first then "go ahead" (given).
+goal: owner asked: mid-screen "install the POS?" pop-up (PWA install) whenever someone reaches the POS page and has not installed it. Owner answers: both pages (free-pos.html + POS app), "Not now" = asks again EVERY visit, iPhone gets same pop-up with steps.
 
 ## state
-- #227 (store header) merged earlier. Footer test verify-footer times out on Terms click: fails on clean main too, not fixed.
-- DRAFT PR simple-kiri-shop #231 (branch claude/policy-pages-update-1214, sw v259): privacy.html (follow/like, per-store offers, push/FCM, seller audience view, Firebase, new #pos section), terms.html (#follow, #pos, fees), data-deletion.html (steps 4-5), help-content.js (+4 FAQs, account-data updated; help.html built), test-wallet-wording date regex loosened (was already failing on main). build:check, test-help 50/50, privacy 28, terms 37, signin 54, wallet 24 green. CSP line changes on all pages = new JSON-LD hash, expected.
-- DRAFT PR mwakete-pos #4 (branch claude/policy-guides-1214, base = default branch claude/pensive-curie-l1iir1; also a separate `main` exists): guides g-privacy + g-terms in js/guides.js, sw cache v36, CHANGELOG. npm test 385/385.
-- Subscribed to both PRs. Clone at /home/user/mwakete-pos.
+- MERGED today: #231 policy/Help/privacy/terms, POS #4 guides, #232 TASKS line, #233 verify-footer fix (cookie banner covered Terms link + Free POS link expected on index only).
+- POS repo mwakete-pos: main = default branch (owner switched), fast-forwarded earlier. test-pos-sync flake: nothing to do (fixed #225, test removed #229).
+- DRAFT mwakete-pos PR #5 (branch claude/pwa-install-popup-1214): PwaCore.installPopup (js/pwa.js), #installPopup modal (index.html), logic in js/pwa-ui.js, sw cache v37, CHANGELOG. unit 386/386, e2e pwa 31 checks. Real beforeinstallprompt -> Install button; iPhone/Android w/o prompt -> steps + Got it after 2.5s; desktop w/o install support -> nothing.
+- DRAFT simple-kiri-shop PR #234 (branch claude/free-pos-install-popup-1214, sw v260): free-pos.html #pos-install-pop, assets/js/free-pos-install.js(+min), styles.css, tests/verify-free-pos-install.js 17/17, TASKS line. Install = link to https://mwakete-pos.web.app (new tab).
+- CI on #234 / POS #5 not yet read at handoff time (subscribed to both).
 
 ## next-steps
-1. Watch CI on #231 and POS #4; fix real failures.
-2. Owner reads wording, then says "Merge 231" / "Merge 4" (check state + green first; never merge unasked).
-3. Owner to confirm: lawyer review of indefinite retention; manual deletion routine clears StoreFollows/StoreLikes/StoreMarketingConsents/PushSubscriptions (backend only marks removed/disabled); OK to offer email help removing POS customer name/phone; "MainKT can see records" wording; which POS branch is live (default vs main).
-4. Unconfirmed from earlier: Switch account pill (#208) on real phone; store header on phone/tablet (#227).
-5. Older thread: Apps Script deploy workflow (#222), backend deploy #217-#220 unconfirmed (needs ?action=getVersion).
+1. Check CI on #234 and POS #5; fix real failures.
+2. Owner says "Merge 234" / "Merge 5" -> verify green + clean, ready_for_review, squash at head sha. Never merge unasked.
+3. Owner: confirm live POS deploys from main; real Android + iPhone check after deploy.
+4. Owner items still open: lawyer review of indefinite-retention clauses; deletion routine covers StoreFollows/StoreLikes/StoreMarketingConsents/PushSubscriptions; "MainKT can see records" wording; #227 store header phone check (31px taps); Switch-account pill (#208) unconfirmed.
+5. Older: Apps Script deploy workflow (#222), backend deploy #217-#220 unconfirmed (?action=getVersion). Not re-verified.
 
 ## decisions (why)
-- POS text says records are permanent/cannot be deleted because rules are append-only (customers editable, not deletable): do NOT promise deletion on request.
-- Notification caps described without numbers (code defaults 3/day, 10/week, configurable).
-- Skipped a Help entry for Switch account pill: behaviour unconfirmed on phone.
-- Help is generated: edit assets/js/help-content.js then npm run build.
+- mwakete.com cannot raise the POS install prompt (own manifest would install the marketplace) -> landing pop-up Install opens the POS app, which shows its own pop-up.
+- Page cannot detect an installed POS on another origin -> landing pop-up shows every visit (matches owner's "every visit").
+- No pop-up on desktop browsers that cannot install (no steps exist).
+- POS e2e drops trusted beforeinstallprompt and sends its own (Chromium fires real one; made test racy).
+- Wait for ALL checks green before merging even if owner repeats "Merge N".
 
 ## gotchas
-- Bash hook <=500 chars/10 separators incl pipes: use scripts in scratchpad; formatter rewrites JS on Edit: patch via python. ruff warning on scratch .py harmless.
-- Browser tests need http.server 127.0.0.1:8099.
-- Never force-push; branch ccr-d3214b0a-auhf97 on remote is stale (old squash-merged work).
-- POS SECURITY.md says not production-ready for real money: user-facing text must not promise more.
+- POS id installPanel already exists (settings) -> pop-up uses installPopup*.
+- Local POS clone: refresh origin/main with git fetch origin main:refs/remotes/origin/main (stale ref bit me); clone was shallow, now unshallowed.
+- Bash hook: <=500 chars/10 separators: use scratchpad scripts. Formatter rewrites JS on Edit: patch via python.
+- Browser tests need http.server 8099 (marketplace) / run from repo root. API cannot write refs/settings; never force-push.
+- Help is generated: edit assets/js/help-content.js then npm run build.
 
 ## open-questions
-- 31px tap targets OK on real phone?
-- flaky tests/test-pos-sync.js fix offered, unanswered.
+- Does the live POS deploy from main (trigger unverified)?
