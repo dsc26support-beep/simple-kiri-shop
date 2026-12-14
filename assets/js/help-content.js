@@ -228,6 +228,16 @@ const HELP_FAQS = [
     related: ['account-need']
   },
 
+  {
+    id: 'buying-follow', category: 'buying',
+    title: 'What do Follow and Like do?',
+    subtitle: 'Follow a store to keep up with it; Like adds to its count',
+    description: 'On a store page you can tap Follow or Like (you need to be signed in). Follow adds the store to your Favourite stores. Like adds one to the store’s like count. Neither is a purchase, and other shoppers see only the totals, not your name.\n\nOn a phone or tablet, Follow and Like are in the lower right corner of the store banner. Under the logo, About is always shown; tap More... to show Products, Photos and Share, and tap Less to tuck them away.\n\nYou can unfollow or unlike at any time. Tick “Get offers & new arrivals from this store” if you also want its sales and deals.',
+    keywords: ['follow', 'like', 'favourite', 'favorite', 'store', 'heart', 'more', 'about', 'offers', 'unfollow'],
+    action: { label: 'Browse stores', href: 'stores.html' },
+    related: ['account-notifications', 'buying-contact']
+  },
+
   /* ---------- Selling ---------- */
   {
     id: 'selling-how', category: 'selling',
@@ -418,6 +428,25 @@ const HELP_FAQS = [
     related: ['guide-connect-stock']
   },
 
+  {
+    id: 'business-pos', category: 'business',
+    title: 'Is there a free POS for my shop?',
+    subtitle: 'Yes - Mwakete POS, a free till for your phone',
+    description: 'Yes. Mwakete POS is a free till that runs in your browser on a phone or tablet. Ring up sales, scan barcodes with the camera, record cash and other payments, print or share receipts, and keep selling with no signal; it syncs when you are back online. Choose Counter, Retail or Wholesale mode.\n\nIt is a separate app from your Mwakete store, with its own sign-in. Sales you ring up in the POS do not appear as Mwakete orders.\n\nA recorded card, mobile-money or bank payment is only a record - Mwakete does not check it. Check your totals, which are worked out on the device.',
+    keywords: ['pos', 'till', 'point of sale', 'cash register', 'barcode', 'receipt', 'offline', 'free', 'shop', 'counter'],
+    action: { label: 'About the free POS', href: 'free-pos.html' },
+    related: ['business-pos-data', 'business-inventory']
+  },
+  {
+    id: 'business-pos-data', category: 'business',
+    title: 'What does the POS do with my data?',
+    subtitle: 'Kept on your device and, if you choose, in your cloud account',
+    description: 'The POS keeps your products, sales, payments, refunds, customers and stock on your device first, so it works offline. That copy is not encrypted, so use a screen lock and sign out on a phone you lose or sell.\n\nIf the owner creates a cloud account, records are also stored with Google (Firebase) under your business, and only the owner and the staff you add can read them, by role. Sales, payments and refunds are permanent and cannot be deleted; fix a mistake with a refund. Customer details can be edited out.\n\nMwakete does not sell your information or share it for advertising. The Privacy Policy has the full details.',
+    keywords: ['pos', 'data', 'privacy', 'customers', 'staff', 'backup', 'delete', 'device', 'firebase'],
+    action: { label: 'POS privacy', href: 'privacy.html#pos' },
+    related: ['business-pos', 'account-data']
+  },
+
   /* ---------- Delivery ---------- */
   {
     id: 'delivery-islands', category: 'delivery',
@@ -491,10 +520,20 @@ const HELP_FAQS = [
     id: 'account-data', category: 'account',
     title: 'How is my information handled?',
     subtitle: 'Sellers see only their own orders',
-    description: 'When you order, that seller sees your name, phone, island and village and what you ordered - nothing from other stores. Mwakete does not sell your information or share it for advertising, and does not run advertising or tracking tools. The Privacy Policy explains everything, including how to have your data deleted.',
+    description: 'When you order, that seller sees your name, phone, island and village and what you ordered - nothing from other stores. If you follow or like a store, that store can see your name in its followers list, but not your phone or email. Mwakete does not sell your information or share it for advertising, and does not run advertising or tracking tools. The Privacy Policy explains everything, including how to have your data deleted.',
     keywords: ['privacy', 'data', 'information', 'personal', 'delete', 'gdpr'],
     action: { label: 'Read the Privacy Policy', href: 'privacy.html' },
     related: ['account-need']
+  },
+
+  {
+    id: 'account-notifications', category: 'account',
+    title: 'How do I control store notifications?',
+    subtitle: 'Per store, from your account page',
+    description: 'Open your account page. Under Favourite stores you can switch notifications on or off for each store you follow, or unfollow it. Under Notifications you can read what stores sent you, and tap Turn on notifications to get them on your phone too.\n\nA store can only notify people who follow or like it and, for sales and deals, people who ticked its offers box on the store page. Mwakete limits how many promotional notifications you get each day and week. Emails about your orders and signing in are not promotional and always arrive.',
+    keywords: ['notification', 'notifications', 'push', 'alerts', 'turn off', 'unfollow', 'offers', 'stop', 'follow'],
+    action: { label: 'Go to my account', href: 'customer-dashboard.html' },
+    related: ['buying-follow', 'account-data']
   },
 
   /* ---------- Support ---------- */
