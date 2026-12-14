@@ -9506,3 +9506,52 @@ form.search-box.is-pinned::before {
 }
 .home-pos-promo-inner h2 { margin: 0 0 4px; text-align: left; }
 .home-pos-promo-inner p { margin: 0; max-width: 52ch; }
+
+/* ==================== Free POS install pop-up (free-pos.html) ==================== */
+/* Mid-screen and modal. Above the cookie notice (1003) so it is not half-hidden by it, below the
+   blocking loading/login overlays (1005/1006). */
+.pos-install-pop {
+  position: fixed;
+  inset: 0;
+  z-index: 1004;
+  display: grid;
+  place-items: center;
+  padding: var(--space-3);
+  background: rgba(20, 12, 40, 0.55);
+}
+.pos-install-pop[hidden] { display: none; }
+.pos-install-card {
+  width: 100%;
+  max-width: 380px;
+  padding: var(--space-4);
+  background: #fff;
+  border-radius: 14px;
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
+}
+.pos-install-card h2 { margin: 0 0 var(--space-2); text-align: left; font-size: 1.25rem; }
+.pos-install-card p { margin: 0 0 var(--space-2); }
+.pos-install-note { font-size: 0.85rem; color: var(--color-text-muted, #5a5470); }
+/* Own button styles: this page restyles .btn-primary / .btn-light-purple for its hero, so reusing them
+   made Install look secondary. Install is the solid one; Not now is the quiet one. */
+.pos-install-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 44px;
+  padding: 0 var(--space-4);
+  font: inherit;
+  font-weight: 600;
+  text-decoration: none;
+  border-radius: 999px;
+  cursor: pointer;
+}
+.pos-install-go { background: var(--color-purple); color: #fff; border: 2px solid var(--color-purple); }
+.pos-install-later { background: #fff; color: var(--color-purple); border: 2px solid var(--color-purple-soft); }
+.pos-install-later:hover { background: var(--color-purple-soft); }
+.pos-install-actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: var(--space-2);
+  margin-top: var(--space-3);
+}

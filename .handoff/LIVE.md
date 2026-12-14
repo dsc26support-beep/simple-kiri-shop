@@ -1,30 +1,32 @@
 # LIVE handoff (telegraphic)
 updated: 2026-12-14
-goal: owner asked: update Guides/privacy/terms (done+merged), then tidy tests. Now: land PR #233 (verify-footer fix).
+goal: owner asked: mid-screen "install the POS?" pop-up (PWA install) whenever someone reaches the POS page and has not installed it. Owner answers: both pages (free-pos.html + POS app), "Not now" = asks again EVERY visit, iPhone gets same pop-up with steps.
 
 ## state
-- MERGED: #231 policy/Help/privacy/terms/data-deletion (sw v259); POS #4 (guides g-privacy, g-terms, sw v36); #232 TASKS.md line.
-- POS repo mwakete-pos: main fast-forwarded to 34af3a5 (= old default claude/pensive-curie-l1iir1); owner set main as default; old branch identical, owner may delete.
-- OPEN: draft PR #233 (branch claude/fix-pos-sync-flaky-1214, test-only tests/verify-footer.js): cookie consent pre-set in desktop ctx (banner covered Terms link -> click timeout) + expects Free POS link on index.html only (#228). verify-footer 114/114 local.
-- CI on #233 at last check: test, gitleaks, CodeQL green; Analyze JavaScript in_progress. Owner said "Merge 233" (twice, last "when green"). This handoff commit adds a push, so CI reruns on new head.
-- test-pos-sync flake: nothing to fix; fixed in #225, test deleted in #229.
+- MERGED today: #231 policy/Help/privacy/terms, POS #4 guides, #232 TASKS line, #233 verify-footer fix. POS repo main = default branch (owner switched).
+- DRAFT mwakete-pos PR #5 (branch claude/pwa-install-popup-1214, head 218c562): PwaCore.installPopup, #installPopup modal, js/pwa-ui.js, sw cache v37, CHANGELOG. unit 386/386, e2e pwa 31 checks. Mergeable_state clean; repo has no CI.
+- DRAFT simple-kiri-shop PR #234 (branch claude/free-pos-install-popup-1214, sw v260): free-pos.html pop-up, assets/js/free-pos-install.js(+min), styles, tests/verify-free-pos-install.js 17/17. Had conflict only in .handoff/LIVE.md after #233 squash; resolved by merging main in (kept our LIVE.md). At head cdfe1b8 all checks were green + clean. This handoff push makes a new head -> CI reruns.
+- Owner was told both PRs are ready; waiting for "Merge 234" / "Merge 5". Owner declined session handoff offer ("Keep going").
 
 ## next-steps
-1. Wait for all checks green + mergeable_state clean on #233 head, then ready_for_review (POST pulls/233/ccr/ready_for_review) and squash merge with sha=<current head>. Owner already authorised.
-2. Owner items: lawyer review of indefinite-retention clauses; confirm deletion routine clears StoreFollows/StoreLikes/StoreMarketingConsents/PushSubscriptions; OK on "MainKT can see records" wording + email-help offer for POS customer removal; phone/tablet check of #227 store header (31px taps); Switch-account pill (#208) unconfirmed on real phone.
-3. Older: Apps Script deploy workflow (#222), backend deploy #217-#220 unconfirmed (needs ?action=getVersion). Not re-verified.
+1. On "Merge 234": confirm all checks green + clean on CURRENT head, ready_for_review (POST pulls/234/ccr/ready_for_review), squash merge with sha=head. Same for POS #5 ("Merge 5", base main).
+2. After POS #5 merge: owner confirms live POS deploys from main; real Android + iPhone check of both pop-ups.
+3. Owner items open: lawyer review of indefinite-retention clauses; deletion routine covers StoreFollows/StoreLikes/StoreMarketingConsents/PushSubscriptions; "MainKT can see records" wording; #227 store header phone check (31px taps); Switch-account pill (#208) unconfirmed.
+4. Older: Apps Script deploy workflow (#222), backend deploy #217-#220 unconfirmed (?action=getVersion). Not re-verified.
 
 ## decisions (why)
-- Never merge unasked; wait for all checks green even when owner repeats "Merge N".
-- POS text: records permanent (append-only ledger), no deletion promise; plain language; no secrets.
-- Never force-push; new branch names for new work (ccr-d3214b0a-auhf97 on remote is stale).
-- Test-only fix for footer: did not change site code.
+- mwakete.com cannot raise the POS install prompt (own manifest installs the marketplace) -> landing pop-up Install opens mwakete-pos.web.app, which shows its own pop-up.
+- Page cannot detect POS installed on another origin -> landing pop-up every visit (owner chose every visit).
+- No pop-up on desktop browsers that cannot install (no steps exist).
+- Never merge unasked; wait for ALL checks green even if owner repeats "Merge N".
+- Never force-push; merge base into head on conflicts.
 
 ## gotchas
-- Bash hook: <=500 chars, <=10 separators: put commands in scratchpad scripts. Formatter rewrites JS on Edit: patch via python.
-- Browser tests need python3 -m http.server 8099 --bind 127.0.0.1 from repo root (server may still be running).
-- API cannot write refs/settings; direct fast-forward git push needed owner permission.
-- Help is generated: edit assets/js/help-content.js then npm run build.
+- POS id installPanel exists in settings -> pop-up uses installPopup*.
+- Local POS clone: refresh with git fetch origin main:refs/remotes/origin/main (stale ref bit me).
+- Bash hook: <=500 chars/10 separators: use scratchpad scripts. Formatter rewrites JS on Edit: patch via python.
+- Browser tests need http.server 8099 from repo root. API cannot write refs/settings.
+- Handoff squash from a merged PR can conflict .handoff/LIVE.md on later branches: keep ours.
 
 ## open-questions
-- Does live POS deploy from main? (owner moved default to main; deploy trigger unverified)
+- Does the live POS deploy from main (trigger unverified)?
