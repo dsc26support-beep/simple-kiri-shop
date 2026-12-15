@@ -24,14 +24,26 @@ Two repos: **marketplace** = `dsc26support-beep/simple-kiri-shop` (Apps Script +
 - **POS product shape:** `{ id, name, price, stock, sku/barcode, qtyBreaks, category, unit, image }`
   (`js/catalogue*.js`).
 
-## Decisions to confirm before building
-1. **Vendor-2FA (Milestone C only).** Existing store owners are deliberately not signed into their
-   store via Google (takeover risk, `CustomerOAuth.gs`). For "Vendor → POS", confirm Firebase sign-in
-   → `ownerFromCustomer` is acceptable (the POS is a trusted-device model), or require a step-up code.
-2. **Firebase config as Script Properties** on the marketplace: `FIREBASE_PROJECT_ID=mwakete-pos`,
-   `FIREBASE_API_KEY=…` (Phase 0 — the bridge fails closed without them).
-3. **Idempotency key for products:** match by `barcode`/`sku` when present, else store a POS↔marketplace
-   id map (POS: a `mwaketeProductId` field; marketplace: nothing new needed).
+## Decisions (confirmed by owner, 15 Dec)
+1. **Vendor-2FA: YES — a step-up code gates the migration.** After Firebase sign-in, and before any
+   catalogue pull or push, the vendor confirms an **emailed verification code** (reuse the
+   marketplace's existing code flow: `requestCustomerEmailVerification` / `verifyLoginCode`). A
+   Firebase/Google account alone can't migrate or open a store without proving the emailed code. This
+   gates the **first link** in both directions.
+2. **Firebase Script Properties: DONE** (owner-reported 15 Dec; not verifiable from the build sandbox).
+   `FIREBASE_PROJECT_ID=mwakete-pos` + `FIREBASE_API_KEY` set. **NB:** the bridge only works once the
+   Phase 0 code (PR #239, `FirebaseAuth.gs`) is **merged and the backend redeployed** — the properties
+   do nothing on their own until then.
+3. **Product idempotency: YES — match by `barcode`/`sku`** (re-runs update, never duplicate); products
+   with no barcode use a stored POS↔marketplace id map (POS: a `mwaketeProductId` field).
+
+## New requirement (owner, 15 Dec): automated ongoing sync
+The owner wants the catalogue/stock **kept in sync automatically** between the two interfaces, not just
+a one-time copy. This is **Milestone E** below — the old Phase 3. It is the largest and riskiest piece
+(it creates two writers for the same stock, which the POS architecture explicitly warns against), so
+its design is gated on three model questions being answered first (what syncs, who's authoritative,
+how often — see Milestone E). Milestones A–D still ship first and stand on their own; sync layers on
+top of a linked POS business + its store.
 
 ## Milestone A — shared identity (marketplace, Apps Script) · small
 - **A1** `FirebaseAuth.gs`: add `actionFirebaseSignIn(body)` = `verifyFirebaseIdToken` →
@@ -59,7 +71,9 @@ Two repos: **marketplace** = `dsc26support-beep/simple-kiri-shop` (Apps Script +
 
 ## Milestone C — Phase 1: Vendor → POS · medium
 - **C1** POS Setup screen (`js/integrations/mwakete-ui.js`): **"Sign in with Mwakete"** → Firebase
-  Google sign-in → `signIn()` → `ownerFromCustomer()`. `{noStore:true}` → offer Milestone D instead.
+  Google sign-in → `signIn()` → **emailed step-up code** (decision 1:
+  `requestCustomerEmailVerification` → `verifyLoginCode`) → `ownerFromCustomer()`. `{noStore:true}` →
+  offer Milestone D instead.
 - **C2** Pull: `listOwnerProducts()` → map → write to Firestore `businesses/{uid}/products`. Photos:
   copy each listing's Cloudinary image URL onto the POS product.
 - **C3** Idempotent: match by barcode/sku; update rather than duplicate on re-run.
@@ -69,14 +83,37 @@ Two repos: **marketplace** = `dsc26support-beep/simple-kiri-shop` (Apps Script +
 - **D1** POS Setup: **"Create my free Mwakete online store"** → short prefilled confirm (name + phone
   from the POS business profile, plus the two required marketplace fields: Messenger handle + store
   type).
-- **D2** Firebase sign-in → `signIn()` → `registerStore(form)` (→ `registerOwner`) → owner session via
-  `ownerFromCustomer()`. One-store-per-account is enforced server-side; if a store already exists,
-  **link** and offer to push updates instead of erroring.
+- **D2** Firebase sign-in → `signIn()` → **emailed step-up code** (decision 1) → `registerStore(form)`
+  (→ `registerOwner`) → owner session via `ownerFromCustomer()`. One-store-per-account is enforced
+  server-side; if a store already exists, **link** and offer to push updates instead of erroring.
 - **D3** Seed each POS product: `createProduct(mapped)` then, when `product.image` is present,
   `uploadProductPhoto(newProductId, product.image)` (the base64 data-URL). This is the heaviest part —
   it's the photo export path out of the POS's on-device rule.
 - **D4** Idempotent, batched with a progress bar; skip/replace on re-run by the id map.
 - **D5** Deep-link into the new mwakete.com store; done summary.
+
+## Milestone E — automated ongoing sync (owner's new requirement) · large, gated
+Builds on a linked POS business ↔ store (A–D). **Design is gated on three model decisions** (below);
+captured here so the plan is complete. It is the largest, riskiest piece — it makes two systems writers
+of the same stock, which the POS architecture explicitly warns against.
+
+Recommended shape once decided:
+- **Scope:** stock + price + product add/edit (not cost).
+- **Authority:** the **POS is the source of truth for stock** — a physical sale is the real inventory
+  event; the marketplace mirrors it. Price/product edits flow from whichever side made the change.
+- **Cadence:** **periodic / eventual**, not real-time. The POS already batches and works offline
+  (Kiribati connectivity), so "push on reconnect + a short interval" is robust and cheap.
+- **Mechanism:** POS → marketplace reuses the Milestone-B adapter + the POS's existing change queue;
+  marketplace → POS adds a `listOwnerProductChanges(since)` action the POS polls on open/interval. No
+  marketplace time-trigger needed for POS-origin changes (the POS pushes).
+- **Conflict rule:** stock = POS wins; a field edited on both sides since the last sync = last-write-wins
+  with the loser logged for review.
+- **Cost:** heavier Firestore + Apps Script use; reaches paid tiers as it scales ("when bigger") —
+  flagged, no spend without asking.
+
+**Three questions to answer before designing E** (asked 15 Dec): (1) what syncs — stock only vs full
+catalogue; (2) who's authoritative for stock — POS (rec.) / marketplace / two-way; (3) how fresh —
+periodic (rec.) vs near-real-time.
 
 ## Data mapping (both directions)
 | POS field | Marketplace field | Notes |
