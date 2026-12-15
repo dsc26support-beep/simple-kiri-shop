@@ -12,8 +12,8 @@ One shared account across **mwakete.com** (the marketplace) and the **Mwakete PO
 - **POS user → marketplace:** a new POS user can create a mwakete.com online **store** with that
   same account — a short, mostly-prefilled setup.
 
-On first crossing, **copy the catalogue once** (products, prices, stock, barcodes, bulk breaks — not
-photos or cost prices, which the POS keeps on-device). **No ongoing live sync** in v1.
+On first crossing, **copy the catalogue once** (products, prices, stock, barcodes, bulk breaks **and
+product photos** — owner decision, 15 Dec; not cost prices). **No ongoing live sync** in v1.
 
 ## Decision: Firebase is the shared identity (adopted additively)
 The owner's direction is to migrate to **Firebase** over time, keeping Apps Script / Google
@@ -51,9 +51,18 @@ eventual full migration, not throwaway work.
 - POS product → marketplace: `createProduct` / `actionCreateOrUpdateProduct` (name, price, stock →
   `Variants`, barcode, bulk breaks, category).
 - Marketplace product → POS: write into Firestore `businesses/{uid}/products`.
-- **Excluded:** photos and cost prices (POS keeps them on-device by design). The marketplace has
-  Cloudinary images; copying those *references* into the POS is a later option. New-store users get a
-  "now add photos" nudge.
+- **Product photos ARE carried over (owner decision, 15 Dec).** This takes real work, because the POS
+  keeps product photos on the device, never in the cloud:
+  - **POS → marketplace:** the import runs inside the POS app, which *can* read the on-device photos,
+    so it uploads each product's photo to the marketplace's image store (Cloudinary, via the
+    marketplace's existing image-upload flow) and attaches the returned URL to the created listing.
+    This is the bigger lift — it opens an export path out of the POS's "photos stay on device" rule
+    (photos still stay on-device for normal POS use; the import copies them out only when the vendor
+    asks). Needs the marketplace's authenticated image-upload endpoint wired into the POS adapter.
+  - **Marketplace → POS:** the marketplace already stores Cloudinary image URLs, so the copy just
+    writes those URLs onto the POS product (the POS shows the cloud image). Lighter.
+- **Still excluded:** cost prices (vendor-internal, not part of a public listing). One-time copy, not
+  ongoing sync.
 
 ## Phases
 | Phase | What | Status |
@@ -61,7 +70,7 @@ eventual full migration, not throwaway work.
 | **0 — identity bridge** | Marketplace verifies a Firebase ID token → `{uid, email, emailVerified, name}` | **Prototype shipped** (this PR) |
 | **1 — Vendor → POS** | "Sign in with Mwakete" in the POS → resolve the account → one-time copy the vendor's catalogue into the POS | planned |
 | **2 — POS → marketplace** | "Create my free Mwakete online store" → short prefilled form → create account (email already verified) + store (pre-approved, live) → one-time copy POS catalogue | planned |
-| **3 — later ("when bigger")** | Ongoing sync, full marketplace-data → Firestore migration, image bridge | not now |
+| **3 — later ("when bigger")** | Ongoing sync, full marketplace-data → Firestore migration | not now |
 
 ## Phase 0 prototype (in this PR)
 New `apps-script/FirebaseAuth.gs`:
@@ -113,5 +122,7 @@ flagged for the owner at that point (never crossed into paid without asking).
 
 ## Open decisions for the owner
 1. Vendor-2FA stance for the "Vendor → POS" direction (above).
-2. Images: nudge users to add on mwakete.com after (recommended) vs. build an image bridge in v1.
+2. Images: **DECIDED (owner, 15 Dec)** — include product photos in the import both ways (see
+   Catalogue copy). The POS→marketplace direction uploads on-device photos to Cloudinary, so it needs
+   the marketplace's authenticated image-upload endpoint wired into the POS adapter.
 3. Confirm v1 = one-time copy (recommended), not live sync.
