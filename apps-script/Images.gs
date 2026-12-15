@@ -283,9 +283,12 @@ function actionUploadStoreLogo(owner, body) {
   var uploaded = uploadImage(bytes, mimeType, 'logo_' + owner.OwnerId + '_' + Date.now(), getImageFolder);
   var oldFileId = ownerRow.LogoFileId;
 
+  // Stamped so the POS can tell whose change is newer (StoreBrandSync.gs). Appended past the last header.
+  ensureColumn(ownersSheet, 'LogoUpdatedAt');
   updateRowFromObject(ownersSheet, ownerRow.__row, {
     LogoUrl: uploaded.imageUrl,
-    LogoFileId: uploaded.imageFileId
+    LogoFileId: uploaded.imageFileId,
+    LogoUpdatedAt: Date.now()
   });
 
   if (oldFileId) deleteStoredImage(oldFileId);

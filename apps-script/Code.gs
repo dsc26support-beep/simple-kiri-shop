@@ -76,6 +76,8 @@ var PUBLIC_POST_ACTIONS = [
   'txRequestDriver', 'txCancelDriverJob', 'txMarkDriverPaid',
   // The signed push API for POS systems (IntegrationHub.gs). No owner session: it verifies an HMAC signature, a timestamp window and replays itself.
   'posPush',
+  // Store name and logo kept in step with the POS (StoreBrandSync.gs). Same signed-connection proof as posPush; no seller session.
+  'posBrandSync',
   // Job chat and fee agreement (Deliveries.gs, driver wallet phase 2). Off unless the wallet covers the driver.
   'txJobMessage', 'txProposeFee', 'txAgreeFee', 'driverJobMessage', 'driverProposeFee', 'driverAgreeFee',
   // The seller's payment to Mwakete for a wallet job (phase 3). The admin steps are in the admin list below.
@@ -162,7 +164,7 @@ var CHAT_SUSTAINED_WINDOW_SECONDS = 60;
 // /exec?action=getVersion answers that in one click. Bump this whenever the
 // apps-script/ files change, then confirm the live URL echoes the new value
 // after redeploying (see README.md).
-var APP_VERSION = 'onepos1b-2026-12-15';
+var APP_VERSION = 'brandsync1-2026-12-15';
 
 /**
  * Identity for chat rate limiting: a vendor calling with a session token is
@@ -630,6 +632,7 @@ function doPost(e) {
         case 'txCancelDriverJob': return jsonOut(actionTxCancelDriverJob(body));
         case 'txMarkDriverPaid': return jsonOut(actionTxMarkDriverPaid(body));
         case 'posPush': return jsonOut(actionPosPush(body));
+        case 'posBrandSync': return jsonOut(actionPosBrandSync(body));
         case 'smsPairDevice': return jsonOut(actionSmsPairDevice(body));
         case 'smsDeviceSync': return jsonOut(actionSmsDeviceSync(body));
         case 'smsDeviceRotate': return jsonOut(actionSmsDeviceRotate(body));

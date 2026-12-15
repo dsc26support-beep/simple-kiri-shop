@@ -19,26 +19,26 @@
 // PREVIOUS stylesheet and only refreshes it in the background - the change
 // appears one load late, which reads as "my fix didn't ship". Renaming the
 // cache makes activate() drop the old one, so the next load fetches fresh.
-var CACHE = 'mwakete-v260';
+var CACHE = "mwakete-v261";
 
 // Separate cache for cross-origin product/logo photos. Cache-first is safe here
 // because every uploaded image has a unique URL (Drive file id / Cloudinary
 // public id both include a timestamp - see apps-script/Images.gs), so a replaced
 // photo gets a brand-new URL and this never serves a stale image. Kept apart
 // from the shell cache so it can be size-capped independently.
-var IMG_CACHE = 'mwakete-img-v1';
+var IMG_CACHE = "mwakete-img-v1";
 var IMG_CACHE_MAX = 80;
-var IMAGE_HOSTS = ['res.cloudinary.com', 'lh3.googleusercontent.com'];
+var IMAGE_HOSTS = ["res.cloudinary.com", "lh3.googleusercontent.com"];
 
 // The app shell we pre-cache on install so the very first offline load still
 // has something to show. Paths are relative to the SW's scope (site root),
 // which works whether the site is served from a domain root or a project
 // subpath like /simple-kiri-shop/.
 var PRECACHE = [
-  './',
-  'offline.html',
-  'assets/css/styles.min.css',
-  'assets/img/favicon.svg',
+  "./",
+  "offline.html",
+  "assets/css/styles.min.css",
+  "assets/img/favicon.svg",
 
   // Every customer-facing page and the scripts it needs. The whole set is
   // ~150KB and fetched once, on install, while the shopper is reading the
@@ -50,95 +50,105 @@ var PRECACHE = [
   // Owner pages are deliberately left out. There are a handful of vendors on
   // better connections, and precaching their bundle would make every shopper
   // pay for it.
-  'index.html',
-  'store.html',
-  'product.html',
-  'stores.html',
-  'categories.html',
-  'my-carts.html',
-  'cart.html',
-  'checkout.html',
-  'customer-tips.html',
-  'customer-login.html',
-  'customer-dashboard.html',
-  'customer-messages.html',
-  'privacy.html',
-  'terms.html',
-  'help.html',
-  'recent.html',
-  'free-pos.html',
+  "index.html",
+  "store.html",
+  "product.html",
+  "stores.html",
+  "categories.html",
+  "my-carts.html",
+  "cart.html",
+  "checkout.html",
+  "customer-tips.html",
+  "customer-login.html",
+  "customer-dashboard.html",
+  "customer-messages.html",
+  "privacy.html",
+  "terms.html",
+  "help.html",
+  "recent.html",
+  "free-pos.html",
 
-  'assets/js/config.min.js',
-  'assets/js/api.min.js',
-  'assets/js/helpers.min.js',
-  'assets/js/auth.min.js',
-  'assets/js/customer-auth.min.js',
-  'assets/js/cookie-consent.min.js',
-  'assets/js/bottom-nav.min.js',
-  'assets/js/header-cart.min.js',
-  'assets/js/register-sw.min.js',
-  'assets/js/cart.min.js',
-  'assets/js/card-cart.min.js',
-  'assets/js/product-card.min.js',
-  'assets/js/badges.min.js',
-  'assets/js/chat-window.min.js',
-  'assets/js/kiribati-locations.min.js',
-  'assets/js/home.min.js',
-  'assets/js/sticky-search.min.js',
-  'assets/js/header-menu.min.js',
-  'assets/js/store.min.js',
-  'assets/js/product-page.min.js',
-  'assets/js/directory.min.js',
-  'assets/js/categories.min.js',
-  'assets/js/my-carts.min.js',
-  'assets/js/fab-drag.min.js',
-  'assets/js/search-intent.min.js',
-  'assets/js/cart-page.min.js',
-  'assets/js/checkout.min.js',
-  'assets/js/customer-login.min.js',
-  'assets/js/welcome.min.js',
-  'assets/js/google-signin.min.js',
-  'assets/js/facebook-signin.min.js',
-  'assets/js/unsaved-guard.min.js',
-  'assets/js/customer-dashboard.min.js',
-  'assets/js/customer-security.min.js',
-  'assets/js/customer-messages.min.js',
-  'assets/js/customer-tips.min.js',
-  'assets/js/help-content.min.js',
-  'assets/js/help-icons.min.js',
-  'assets/js/help-search.min.js',
-  'assets/js/help.min.js',
-  'assets/js/recent-views.min.js',
-  'assets/js/recent.min.js'
+  "assets/js/config.min.js",
+  "assets/js/api.min.js",
+  "assets/js/helpers.min.js",
+  "assets/js/auth.min.js",
+  "assets/js/customer-auth.min.js",
+  "assets/js/cookie-consent.min.js",
+  "assets/js/bottom-nav.min.js",
+  "assets/js/header-cart.min.js",
+  "assets/js/register-sw.min.js",
+  "assets/js/cart.min.js",
+  "assets/js/card-cart.min.js",
+  "assets/js/product-card.min.js",
+  "assets/js/badges.min.js",
+  "assets/js/chat-window.min.js",
+  "assets/js/kiribati-locations.min.js",
+  "assets/js/home.min.js",
+  "assets/js/sticky-search.min.js",
+  "assets/js/header-menu.min.js",
+  "assets/js/store.min.js",
+  "assets/js/product-page.min.js",
+  "assets/js/directory.min.js",
+  "assets/js/categories.min.js",
+  "assets/js/my-carts.min.js",
+  "assets/js/fab-drag.min.js",
+  "assets/js/search-intent.min.js",
+  "assets/js/cart-page.min.js",
+  "assets/js/checkout.min.js",
+  "assets/js/customer-login.min.js",
+  "assets/js/welcome.min.js",
+  "assets/js/google-signin.min.js",
+  "assets/js/facebook-signin.min.js",
+  "assets/js/unsaved-guard.min.js",
+  "assets/js/customer-dashboard.min.js",
+  "assets/js/customer-security.min.js",
+  "assets/js/customer-messages.min.js",
+  "assets/js/customer-tips.min.js",
+  "assets/js/help-content.min.js",
+  "assets/js/help-icons.min.js",
+  "assets/js/help-search.min.js",
+  "assets/js/help.min.js",
+  "assets/js/recent-views.min.js",
+  "assets/js/recent.min.js",
 ];
 
-self.addEventListener('install', function (event) {
+self.addEventListener("install", function (event) {
   event.waitUntil(
-    caches.open(CACHE).then(function (cache) {
-      // Don't let one missing/renamed asset abort the whole install.
-      return Promise.all(
-        PRECACHE.map(function (url) {
-          return cache.add(url).catch(function () {});
-        })
-      );
-    }).then(function () {
-      return self.skipWaiting();
-    })
+    caches
+      .open(CACHE)
+      .then(function (cache) {
+        // Don't let one missing/renamed asset abort the whole install.
+        return Promise.all(
+          PRECACHE.map(function (url) {
+            return cache.add(url).catch(function () {});
+          }),
+        );
+      })
+      .then(function () {
+        return self.skipWaiting();
+      }),
   );
 });
 
-self.addEventListener('activate', function (event) {
+self.addEventListener("activate", function (event) {
   event.waitUntil(
-    caches.keys().then(function (keys) {
-      return Promise.all(
-        keys.map(function (key) {
-          // mwakete-pos-* belongs to the standalone till's own worker (pos/sw.js): never ours to delete.
-          return (key === CACHE || key === IMG_CACHE || key.indexOf('mwakete-pos-') === 0) ? null : caches.delete(key);
-        })
-      );
-    }).then(function () {
-      return self.clients.claim();
-    })
+    caches
+      .keys()
+      .then(function (keys) {
+        return Promise.all(
+          keys.map(function (key) {
+            // mwakete-pos-* belongs to the standalone till's own worker (pos/sw.js): never ours to delete.
+            return key === CACHE ||
+              key === IMG_CACHE ||
+              key.indexOf("mwakete-pos-") === 0
+              ? null
+              : caches.delete(key);
+          }),
+        );
+      })
+      .then(function () {
+        return self.clients.claim();
+      }),
   );
 });
 
@@ -149,7 +159,9 @@ function trimImageCache() {
     return cache.keys().then(function (keys) {
       if (keys.length <= IMG_CACHE_MAX) return;
       return Promise.all(
-        keys.slice(0, keys.length - IMG_CACHE_MAX).map(function (k) { return cache.delete(k); })
+        keys.slice(0, keys.length - IMG_CACHE_MAX).map(function (k) {
+          return cache.delete(k);
+        }),
       );
     });
   });
@@ -164,17 +176,17 @@ function trimImageCache() {
  * problem is in. Asking the page would report what the newest build says it is;
  * asking the worker reports what the phone in their hand is actually running.
  */
-self.addEventListener('message', function (event) {
-  if (!event.data || event.data.type !== 'MWAKETE_GET_VERSION') return;
-  var reply = { type: 'MWAKETE_VERSION', version: CACHE };
+self.addEventListener("message", function (event) {
+  if (!event.data || event.data.type !== "MWAKETE_GET_VERSION") return;
+  var reply = { type: "MWAKETE_VERSION", version: CACHE };
   if (event.ports && event.ports[0]) event.ports[0].postMessage(reply);
   else if (event.source) event.source.postMessage(reply);
 });
 
-self.addEventListener('fetch', function (event) {
+self.addEventListener("fetch", function (event) {
   var req = event.request;
 
-  if (req.method !== 'GET') return;
+  if (req.method !== "GET") return;
 
   // Cross-origin product/logo photos: cache-first (see IMG_CACHE note above).
   // The Apps Script backend is a different host and is NOT in IMAGE_HOSTS, so it
@@ -187,14 +199,14 @@ self.addEventListener('fetch', function (event) {
           if (cached) return cached;
           return fetch(req).then(function (res) {
             // Cache successful and opaque (no-cors <img>) responses alike.
-            if (res && (res.ok || res.type === 'opaque')) {
+            if (res && (res.ok || res.type === "opaque")) {
               cache.put(req, res.clone());
               trimImageCache();
             }
             return res;
           });
         });
-      })
+      }),
     );
     return;
   }
@@ -207,7 +219,12 @@ self.addEventListener('fetch', function (event) {
   // Videos (the sign-in welcome video) go straight to the network: browsers
   // fetch them in byte ranges, which the cache below would answer with the
   // whole file and break playback in Safari.
-  if (req.destination === 'video' || req.headers.has('range') || /\.(mp4|webm)$/i.test(new URL(req.url).pathname)) return;
+  if (
+    req.destination === "video" ||
+    req.headers.has("range") ||
+    /\.(mp4|webm)$/i.test(new URL(req.url).pathname)
+  )
+    return;
 
   // HTML navigations: stale-while-revalidate, the same strategy the CSS/JS
   // below already use, because these pages are the same kind of thing - a
@@ -225,22 +242,24 @@ self.addEventListener('fetch', function (event) {
   // it is bounded the same way: bump CACHE on release, and activate() drops
   // the old one (skipWaiting + clients.claim are already in place above), so
   // the load after that is fresh.
-  if (req.mode === 'navigate') {
+  if (req.mode === "navigate") {
     event.respondWith(
       caches.match(req).then(function (cached) {
         var network = fetch(req)
           .then(function (res) {
             if (res && res.status === 200) {
               var copy = res.clone();
-              caches.open(CACHE).then(function (cache) { cache.put(req, copy); });
+              caches.open(CACHE).then(function (cache) {
+                cache.put(req, copy);
+              });
             }
             return res;
           })
           .catch(function () {
-            return cached || caches.match('offline.html');
+            return cached || caches.match("offline.html");
           });
         return cached || network;
-      })
+      }),
     );
     return;
   }
@@ -253,12 +272,16 @@ self.addEventListener('fetch', function (event) {
         .then(function (res) {
           if (res && res.status === 200) {
             var copy = res.clone();
-            caches.open(CACHE).then(function (cache) { cache.put(req, copy); });
+            caches.open(CACHE).then(function (cache) {
+              cache.put(req, copy);
+            });
           }
           return res;
         })
-        .catch(function () { return cached; });
+        .catch(function () {
+          return cached;
+        });
       return cached || network;
-    })
+    }),
   );
 });
