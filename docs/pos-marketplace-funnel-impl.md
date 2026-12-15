@@ -41,9 +41,9 @@ Two repos: **marketplace** = `dsc26support-beep/simple-kiri-shop` (Apps Script +
 The owner wants the catalogue/stock **kept in sync automatically** between the two interfaces, not just
 a one-time copy. This is **Milestone E** below — the old Phase 3. It is the largest and riskiest piece
 (it creates two writers for the same stock, which the POS architecture explicitly warns against), so
-its design is gated on three model questions being answered first (what syncs, who's authoritative,
-how often — see Milestone E). Milestones A–D still ship first and stand on their own; sync layers on
-top of a linked POS business + its store.
+its design is now specified from the owner's answers (full catalogue · POS authoritative for stock ·
+periodic/eventual cadence — see Milestone E). Milestones A–D still ship first and stand on their own;
+sync layers on top of a linked POS business + its store.
 
 ## Milestone A — shared identity (marketplace, Apps Script) · small
 - **A1** `FirebaseAuth.gs`: add `actionFirebaseSignIn(body)` = `verifyFirebaseIdToken` →
@@ -92,13 +92,14 @@ top of a linked POS business + its store.
 - **D4** Idempotent, batched with a progress bar; skip/replace on re-run by the id map.
 - **D5** Deep-link into the new mwakete.com store; done summary.
 
-## Milestone E — automated ongoing sync (owner's new requirement) · large, gated
-Builds on a linked POS business ↔ store (A–D). **Design is gated on three model decisions** (below);
-captured here so the plan is complete. It is the largest, riskiest piece — it makes two systems writers
-of the same stock, which the POS architecture explicitly warns against.
+## Milestone E — automated ongoing sync (owner's new requirement) · large
+Builds on a linked POS business ↔ store (A–D). **Design confirmed by the owner, 15 Dec.** It is the
+largest, most careful piece — it makes two systems writers of the same stock — so the authority rule
+below is what keeps them from drifting.
 
-Recommended shape once decided:
-- **Scope:** stock + price + product add/edit (not cost).
+Confirmed design:
+- **Scope:** **FULL catalogue** — stock + prices + new/edited products (not cost prices). A product
+  added or re-priced on either side appears on the other.
 - **Authority:** the **POS is the source of truth for stock** — a physical sale is the real inventory
   event; the marketplace mirrors it. Price/product edits flow from whichever side made the change.
 - **Cadence:** **periodic / eventual**, not real-time. The POS already batches and works offline
@@ -111,9 +112,7 @@ Recommended shape once decided:
 - **Cost:** heavier Firestore + Apps Script use; reaches paid tiers as it scales ("when bigger") —
   flagged, no spend without asking.
 
-**Three questions to answer before designing E** (asked 15 Dec): (1) what syncs — stock only vs full
-catalogue; (2) who's authoritative for stock — POS (rec.) / marketplace / two-way; (3) how fresh —
-periodic (rec.) vs near-real-time.
+Owner decisions (15 Dec): full catalogue · POS authoritative for stock · periodic/eventual cadence.
 
 ## Data mapping (both directions)
 | POS field | Marketplace field | Notes |
