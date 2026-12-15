@@ -1,31 +1,30 @@
 # LIVE handoff (telegraphic)
 updated: 2026-12-15
-goal: owner asked: vendors change store name + logo on mwakete.com OR POS, syncs automatically (1-2 min), POS shows own logo instead of M mark. DONE in code, both repos merged.
+goal: store name + logo sync mwakete.com <-> POS. Code merged both repos; BACKEND DEPLOY BLOCKED.
 
 ## state
-- MERGED on owner "Merge 241 then Merge 7": simple-kiri-shop #241 (squash 030d69e; backend posBrandSync, APP_VERSION brandsync1-2026-12-15, privacy sentence, docs/pos-brand-sync.md, sw v261) and mwakete-pos #7 (squash 89cde26; Link to mwakete.com panel, sw v39). POS #6 (Phase 1) merged earlier.
-- CI on #241 was 6/6 green on head 4ed52e4. POS repo has no CI.
-- CodeQL flagged pre-existing sw.js postMessage handler (not my change); alert left for owner.
-- BACKEND NOT DEPLOYED / UNCONFIRMED. Until deployed the POS link shows "could not sync".
+- MERGED: simple-kiri-shop #241 (030d69e; posBrandSync, APP_VERSION brandsync1-2026-12-15) and mwakete-pos #7 (89cde26). POS #6 earlier.
+- Owner said "Deploy using workflow". I dispatched Deploy Apps Script (mode=deploy) on main, run 49653592748: FAILED at "Sign in to clasp": secret CLASPRC_JSON not set. Earlier run (02:23 UTC) also failed. Nothing pushed to Apps Script. Backend NOT deployed.
+- Until deployed the POS "Link to mwakete.com" shows "could not sync".
 
 ## next-steps
-1. Owner: deploy Apps Script (paste .gs or run Deploy workflow, new version of existing web app); send ?action=getVersion result, expect brandsync1-2026-12-15. Never claim deployed before that.
-2. Owner: Script Property POS_HUB=on; create connection in owner POS & Integrations; paste ID+Secret+address in POS Settings > Business setup > Link.
-3. Owner: change name/logo on one side, confirm it appears on the other in 1-2 min; confirm Phase 1 logo live at mwakete-pos.web.app (hard refresh).
-4. Owner: review privacy.html wording; decide on CodeQL sw.js alert.
-5. After owner confirms live: update .claude/TASKS.md line (still says PR open).
-6. Older open: lawyer review of retention clauses; deletion routine coverage; "MainKT can see records" wording; #227 phone check; #208 pill; #217-#220/#222 deploys unconfirmed.
+1. Owner picks: (A) add GitHub secret CLASPRC_JSON in Settings > Environments > appscript-production (from `npx @google/clasp login`, contents of ~/.clasprc.json), then tell me to re-run workflow (dispatch mode=deploy on main, approve if reviewers set); or (B) manual paste of StoreBrandSync.gs (new) + Code.gs, Products.gs, Images.gs and New version on existing web app.
+2. Owner sends ?action=getVersion result; expect brandsync1-2026-12-15. Never claim deployed before that.
+3. Then: POS_HUB=on in Script Properties; create connection in owner POS & Integrations; link in POS Settings > Business setup; test sync both ways.
+4. After confirmed live: update .claude/TASKS.md line (says PR open).
+5. Owner: review privacy.html wording; decide on CodeQL sw.js alert (pre-existing handler).
+6. Older open: lawyer review retention clauses; deletion routine coverage; "MainKT can see records" wording; #227 phone check; #208 pill; #217-#220/#222 deploys unconfirmed.
 
 ## decisions (why)
-- Last-changed-wins via NameUpdatedAt/LogoUpdatedAt; ties keep store value; first link store logo wins.
-- Reused signed POS hub connection (HMAC, 5 min); secret signed in browser, never sent.
-- Name cap 22; logo 256px PNG/JPEG/WebP.
-- Merged only on explicit owner "Merge N". Owner declined session-handoff offer earlier: do not re-ask.
+- Never handle Google login/secrets myself: CLASPRC_JSON is owner-only.
+- Merge only on explicit owner "Merge N". Owner declined session-handoff offer earlier: do not re-ask.
+- Last-changed-wins stamps; store logo wins first-link tie; name cap 22.
 
 ## gotchas
-- Bash hook: <=500 chars/10 separators, no inline python: use scratchpad scripts / Edit tool.
-- Formatter rewrites JS on write (quote style): after editing sw.js check git diff is 1 line.
-- Branch claude/store-brand-sync-1215 is squash-merged; start new work from main.
+- Bash hook: <=500 chars/10 separators, no inline python: scratchpad scripts / Edit tool.
+- Formatter rewrites JS quote style: check sw.js diff stays 1 line.
+- Branch claude/store-brand-sync-1215 is squash-merged; new work from main.
+- Workflow dispatch via gh api works (POST actions/workflows/deploy-appscript.yml/dispatches).
 
 ## open-questions
-- Does owner want TASKS.md line moved to merged-awaiting-deploy now?
+- Which option (A/B) will owner take?
