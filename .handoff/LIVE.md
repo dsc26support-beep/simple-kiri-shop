@@ -4,11 +4,12 @@ goal: owner asked: mid-screen "install the POS?" pop-up (PWA install) when someo
 
 ## state
 - MERGED: #231 policy/Help/privacy/terms, POS #4 guides, #232, #233 verify-footer fix, #234 (free-pos.html install pop-up, sw v260), mwakete-pos #5 (POS install pop-up, sw cache v37), #238 (TASKS.md: install pop-up merged). POS repo main = default branch.
-- No open PRs from this session. Branch claude/tasks-install-popup-merged-1215 is merged (this handoff commit pushes to it, no PR).
-- Owner answers that shaped it: both pages; "Not now" = asks again EVERY visit; iPhone gets same pop-up with steps.
+- Owner CONFIRMED 15 Dec: the POS deploys from main -> POS #5 ships on its next deploy. Saved as memory note project-pos-deploys-from-main (save was "not yet saved"/being checked).
+- No open PRs from this session. Branch claude/tasks-install-popup-merged-1215 is merged (handoff commits push to it, no PR).
+- Owner answers that shaped the pop-up: both pages; "Not now" = asks again EVERY visit; iPhone gets same pop-up with steps.
 
 ## next-steps
-1. Owner: confirm live POS (mwakete-pos.web.app) redeploys from main; test both pop-ups on a real Android phone + iPhone and report (only desktop-browser tested).
+1. Owner: test both pop-ups on a real Android phone + iPhone and report (only desktop-browser tested). POS may need one hard refresh (cache v37).
 2. Owner items open: lawyer review of indefinite-retention clauses; deletion routine covers StoreFollows/StoreLikes/StoreMarketingConsents/PushSubscriptions; "MainKT can see records" wording + email-help offer for POS customer removal; #227 store header phone/tablet check (31px taps); Switch-account pill (#208) unconfirmed on real phone.
 3. Older: Apps Script deploy workflow (#222), backend deploy #217-#220 unconfirmed (?action=getVersion). Not re-verified.
 4. Do nothing new without owner asking. Never merge unasked.
@@ -28,4 +29,4 @@ goal: owner asked: mid-screen "install the POS?" pop-up (PWA install) when someo
 - A merged PR's squashed handoff can conflict .handoff/LIVE.md on later branches: keep ours.
 
 ## open-questions
-- Does the live POS deploy from main (trigger unverified)?
+- None blocking. Live deploy not verifiable from sandbox (no network path to the live site).
