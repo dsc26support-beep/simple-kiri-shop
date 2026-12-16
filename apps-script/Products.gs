@@ -899,6 +899,12 @@ function actionListProducts(params) {
     var result = products
       .sort(function (a, b) { return (Number(a.SortOrder) || 0) - (Number(b.SortOrder) || 0); })
       .map(function (p) {
+        // A single malformed product row (bad photos/options/details JSON, a
+        // variant that cannot be shaped) must not take down the whole store
+        // page: store.js builds the entire page from this one response, so a
+        // throw here blanks the products AND leaves the header, About/More and
+        // Follow/Like unwired. Skip the bad row and serve the rest.
+        try {
         var productVariants = variants
           .filter(function (v) { return v.ProductId === p.ProductId; })
           .map(function (v) { return publicVariantFields(v, owner); });
@@ -923,7 +929,14 @@ function actionListProducts(params) {
         };
         if (isBookingRow(p)) product.available = !unavailableIds[p.ProductId];
         return product;
+        } catch (err) {
+          try { Logger.log('actionListProducts skipped product ' + (p && p.ProductId) + ': ' + err); } catch (ignored) {}
+          return null;
+        }
       })
+      // Drop any row the builder above had to skip, so one bad product cannot
+      // blank a whole store page.
+      .filter(function (p) { return p; })
       .filter(function (p) { return p.variants.length > 0; });
 
     // ONCE for the response, not once per product. Every product on this page
