@@ -438,6 +438,12 @@ function getTopProductsCached() {
     return sheetToObjects(getSheet('Products'))
       .filter(function (p) { return p.Status === 'active' && ownersById[p.OwnerId] && !foodListingHidden(ownersById[p.OwnerId], p); })
       .map(function (p) {
+        // One malformed product row (bad photos/options/details JSON, a
+        // variant that cannot be shaped, a missing field) must not blank an
+        // entire all-stores product listing for everyone. Unlike a single
+        // store's page, these builders span every store, so one bad row
+        // anywhere would take the whole response down. Skip it instead.
+        try {
         var owner = ownersById[p.OwnerId];
         var productVariants = variants
           .filter(function (v) { return v.ProductId === p.ProductId; })
@@ -480,7 +486,14 @@ function getTopProductsCached() {
         product.storeDeliveryShipCost = deliveryCostOf(owner.DeliveryShipCost);
         product.storeDeliveryAirCargoCost = deliveryCostOf(owner.DeliveryAirCargoCost);
         return attachSellerBadges(product, badges, owner.OwnerId);
+        } catch (err) {
+          try { Logger.log('getTopProductsCached skipped product ' + (p && p.ProductId) + ': ' + err); } catch (ignored) {}
+          return null;
+        }
       })
+      // Drop any rows the builder above had to skip, so one bad product cannot
+      // blank the whole carousel.
+      .filter(function (p) { return p; })
       // Booking listings have no add-to-cart affordance, which this
       // "trending products" carousel assumes every card has - excluded here
       // rather than given a broken card.
@@ -768,6 +781,12 @@ function actionSearchProducts(params) {
 
     return matched
       .map(function (p) {
+        // One malformed product row (bad photos/options/details JSON, a
+        // variant that cannot be shaped, a missing field) must not blank an
+        // entire all-stores product listing for everyone. Unlike a single
+        // store's page, these builders span every store, so one bad row
+        // anywhere would take the whole response down. Skip it instead.
+        try {
         var owner = ownersById[p.OwnerId];
         var productVariants = variants
           .filter(function (v) { return v.ProductId === p.ProductId; })
@@ -819,7 +838,14 @@ function actionSearchProducts(params) {
         product.storeDeliveryShipCost = deliveryCostOf(owner.DeliveryShipCost);
         product.storeDeliveryAirCargoCost = deliveryCostOf(owner.DeliveryAirCargoCost);
         return attachSellerBadges(product, badges, owner.OwnerId);
+        } catch (err) {
+          try { Logger.log('actionSearchProducts skipped product ' + (p && p.ProductId) + ': ' + err); } catch (ignored) {}
+          return null;
+        }
       })
+      // Drop any rows the builder above had to skip, so one bad product cannot
+      // blank the whole result set.
+      .filter(function (p) { return p; })
       .filter(function (p) { return p.variants.length > 0; })
       .sort(byStoreTrust);
   });
