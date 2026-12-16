@@ -550,6 +550,59 @@ function actionGetHomePageData() {
 }
 
 /**
+ * Admin diagnostic (read-only, no writes): find active products that throw in
+ * the public mapping helpers, so a single corrupt row - the kind the three
+ * listing builders now skip and log - can be located and repaired. For each
+ * failing product it reports the id, name, store, and which specific field
+ * threw, plus the error. Returns { count, failures: [...] }. Temporary; safe
+ * to remove once the bad row is fixed.
+ */
+function actionDiagnoseProductErrors() {
+  var ownersById = {};
+  sheetToObjects(getSheet('Owners')).forEach(function (o) { ownersById[o.OwnerId] = o; });
+  var variants = sheetToObjects(getSheet('Variants'));
+
+  // Each probe exercises one helper in isolation, so a throw names the exact
+  // field rather than just "somewhere in this row".
+  var probes = [
+    ['variants', function (p, owner) {
+      variants
+        .filter(function (v) { return v.ProductId === p.ProductId; })
+        .forEach(function (v) { publicVariantFields(v, owner); });
+    }],
+    ['category', function (p) { categoryIdOf(p.Category); }],
+    ['listingType', function (p) { listingTypeOfRow(p); }],
+    ['productType', function (p) { productTypeOfRow(p); }],
+    ['options', function (p) { if (productTypeOfRow(p) === 'options') productOptionsOf(p); }],
+    ['images', function (p) { productPhotoUrls(p); }],
+    ['details', function (p) { productDetailsListOf(p); }]
+  ];
+
+  var failures = [];
+  sheetToObjects(getSheet('Products'))
+    .filter(function (p) { return p.Status === 'active'; })
+    .forEach(function (p) {
+      var owner = ownersById[p.OwnerId];
+      probes.forEach(function (probe) {
+        try {
+          probe[1](p, owner);
+        } catch (err) {
+          failures.push({
+            productId: p.ProductId,
+            name: p.Name,
+            ownerId: p.OwnerId,
+            storeSlug: owner ? owner.StoreSlug : '',
+            field: probe[0],
+            error: String(err)
+          });
+        }
+      });
+    });
+
+  return ok({ count: failures.length, failures: failures });
+}
+
+/**
  * Records one view per productId, deduped client-side (once per visitor per
  * product via localStorage) before this is ever called - so this just
  * increments whatever it's given. Batched into one request per page load
