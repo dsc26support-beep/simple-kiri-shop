@@ -1343,6 +1343,11 @@ function actionUpdateOwnerProfile(owner, body) {
     var storeNameErr = storeNameTooLong(body.storeName);
     if (storeNameErr) return storeNameErr;
     update.StoreName = body.storeName;
+    // When the name really changed, stamp it so the POS can tell whose change is newer (StoreBrandSync.gs).
+    if (String(body.storeName == null ? '' : body.storeName).trim() !== String(owner.StoreName || '').trim()) {
+      ensureColumn(sheet, 'NameUpdatedAt');
+      update.NameUpdatedAt = Date.now();
+    }
   }
   if (body.phone !== undefined) {
     var phoneErr = capLength(body.phone, 30, 'Phone number');

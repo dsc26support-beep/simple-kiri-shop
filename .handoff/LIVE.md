@@ -1,32 +1,30 @@
 # LIVE handoff (telegraphic)
-updated: 2026-12-14
-goal: owner asked: mid-screen "install the POS?" pop-up (PWA install) whenever someone reaches the POS page and has not installed it. Owner answers: both pages (free-pos.html + POS app), "Not now" = asks again EVERY visit, iPhone gets same pop-up with steps.
+updated: 2026-12-15
+goal: owner asked: vendors change store name + logo on mwakete.com OR POS, syncs automatically (1-2 min), POS shows own logo instead of M mark. Owner said "Merge 6 then do Phase 2".
 
 ## state
-- MERGED today: #231 policy/Help/privacy/terms, POS #4 guides, #232 TASKS line, #233 verify-footer fix. POS repo main = default branch (owner switched).
-- DRAFT mwakete-pos PR #5 (branch claude/pwa-install-popup-1214, head 218c562): PwaCore.installPopup, #installPopup modal, js/pwa-ui.js, sw cache v37, CHANGELOG. unit 386/386, e2e pwa 31 checks. Mergeable_state clean; repo has no CI.
-- DRAFT simple-kiri-shop PR #234 (branch claude/free-pos-install-popup-1214, sw v260): free-pos.html pop-up, assets/js/free-pos-install.js(+min), styles, tests/verify-free-pos-install.js 17/17. Had conflict only in .handoff/LIVE.md after #233 squash; resolved by merging main in (kept our LIVE.md). At head cdfe1b8 all checks were green + clean. This handoff push makes a new head -> CI reruns.
-- Owner was told both PRs are ready; waiting for "Merge 234" / "Merge 5". Owner declined session handoff offer ("Keep going").
+- MERGED: POS #6 (Phase 1: logo/initials in header, receipts, sign-in). Earlier: #231-#238, POS #4/#5.
+- DRAFT simple-kiri-shop #241 (branch claude/store-brand-sync-1215): backend action posBrandSync (apps-script/StoreBrandSync.gs), APP_VERSION brandsync1-2026-12-15, privacy.html sentence, docs/pos-brand-sync.md, sw v261, TASKS line. All tests/test-*.js + build:check green. Subscribed.
+- DRAFT mwakete-pos #7 (same branch name): "Link to mwakete.com" panel, brand-sync.js/brand-sync-ui.js, sw v39. npm test 411 pass, all e2e pass (firebase-cloud needs emulator, not run). Subscribed.
+- Real POS vs real .gs harness check: 14 pass.
 
 ## next-steps
-1. On "Merge 234": confirm all checks green + clean on CURRENT head, ready_for_review (POST pulls/234/ccr/ready_for_review), squash merge with sha=head. Same for POS #5 ("Merge 5", base main).
-2. After POS #5 merge: owner confirms live POS deploys from main; real Android + iPhone check of both pop-ups.
-3. Owner items open: lawyer review of indefinite-retention clauses; deletion routine covers StoreFollows/StoreLikes/StoreMarketingConsents/PushSubscriptions; "MainKT can see records" wording; #227 store header phone check (31px taps); Switch-account pill (#208) unconfirmed.
-4. Older: Apps Script deploy workflow (#222), backend deploy #217-#220 unconfirmed (?action=getVersion). Not re-verified.
+1. Owner: deploy backend manually, confirm ?action=getVersion = brandsync1-2026-12-15; set POS_HUB=on; link a store (POS & Integrations -> POS Business setup).
+2. On "Merge 241" then "Merge 7": check checks green on CURRENT head, ready_for_review, squash merge with sha. Never merge unasked. Backend first.
+3. Owner to review privacy wording.
+4. Older open: lawyer review of retention clauses; deletion routine coverage; "MainKT can see records" wording; #227 phone check; #208 pill; #217-#220/#222 deploys unconfirmed.
 
 ## decisions (why)
-- mwakete.com cannot raise the POS install prompt (own manifest installs the marketplace) -> landing pop-up Install opens mwakete-pos.web.app, which shows its own pop-up.
-- Page cannot detect POS installed on another origin -> landing pop-up every visit (owner chose every visit).
-- No pop-up on desktop browsers that cannot install (no steps exist).
-- Never merge unasked; wait for ALL checks green even if owner repeats "Merge N".
-- Never force-push; merge base into head on conflicts.
+- Last-changed-wins via NameUpdatedAt/LogoUpdatedAt stamps; ties keep store value; first link: store logo wins.
+- Reuse signed POS hub connection (HMAC, 5 min) - no new secret type; secret never sent, signed in browser.
+- Name cap 22 (site rule); longer stays POS-only. Logo 256px, PNG/JPEG/WebP only.
+- Treated "then do Phase 2" as build approval (costs nothing). Never merge unasked.
+- Owner declined session-handoff offer earlier: do not re-ask.
 
 ## gotchas
-- POS id installPanel exists in settings -> pop-up uses installPopup*.
-- Local POS clone: refresh with git fetch origin main:refs/remotes/origin/main (stale ref bit me).
-- Bash hook: <=500 chars/10 separators: use scratchpad scripts. Formatter rewrites JS on Edit: patch via python.
-- Browser tests need http.server 8099 from repo root. API cannot write refs/settings.
-- Handoff squash from a merged PR can conflict .handoff/LIVE.md on later branches: keep ours.
+- Bash hook: <=500 chars/10 separators, no inline python: use scratchpad scripts / Edit tool.
+- Formatter rewrites JS on write (double quotes).
+- Never claim backend deploy landed without owner getVersion confirmation.
 
 ## open-questions
-- Does the live POS deploy from main (trigger unverified)?
+- Owner has not seen Phase 1 live at mwakete-pos.web.app (hard refresh may be needed).
