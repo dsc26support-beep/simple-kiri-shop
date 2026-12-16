@@ -25,6 +25,20 @@ async function init() {
   backLink.href = storeHref;
   viewStore.href = storeHref;
 
+  // Phones/tablets: the same store banner the store page shows. The cover photo
+  // and verified badge are not in getProduct, so fill the banner from
+  // getStorePublicInfo (same call store-cover.js uses); it runs in parallel and
+  // never blocks the product paint. Follow / Like come from StoreEngage.
+  if (typeof StoreCover !== 'undefined') {
+    StoreCover.setBack(storeHref);
+    if (typeof Api !== 'undefined') {
+      Api.get('getStorePublicInfo', { storeSlug: slug })
+        .then((r) => { if (r && r.ok && r.store) StoreCover.fill(r.store); })
+        .catch(() => {});
+    }
+  }
+  if (typeof StoreEngage !== 'undefined') StoreEngage.init(slug);
+
   // Just this product and its store's details (getProduct, Nov 2026), not the
   // whole store's list. When the answer does not have it - a backend from
   // before getProduct (the site can go live a few minutes before a deploy),
@@ -127,6 +141,13 @@ function paintProduct(res, productId, statusEl, first) {
   const payLine = document.getElementById('store-payment-line');
   payLine.innerHTML = renderPaymentOptions(res.storePaymentOptions);
   payLine.hidden = !payLine.innerHTML;
+
+  // Mirror the phone + delivery into the mobile banner strip: the red header
+  // that normally shows them is hidden at <=1023px by body.page-store.
+  const spPhone = document.getElementById('sp-store-phone');
+  if (spPhone && res.storePhone) { spPhone.textContent = res.storePhone; spPhone.classList.remove('hidden'); }
+  const spDelivery = document.getElementById('sp-delivery-icons');
+  if (spDelivery) spDelivery.innerHTML = document.getElementById('store-delivery-icons').innerHTML;
 
   // Product detail (reuses the store-page product card markup)
   renderShippingNote('product-shipping-note', res);

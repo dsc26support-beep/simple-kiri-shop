@@ -87,6 +87,7 @@ var PRECACHE = [
   'assets/js/sticky-search.min.js',
   'assets/js/header-menu.min.js',
   'assets/js/store.min.js',
+  'assets/js/store-engage.min.js',
   'assets/js/product-page.min.js',
   'assets/js/directory.min.js',
   'assets/js/categories.min.js',

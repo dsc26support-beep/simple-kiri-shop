@@ -47,7 +47,7 @@
   <meta name="apple-mobile-web-app-title" content="Mwakete">
   <link rel="apple-touch-icon" href="assets/img/apple-touch-icon-180.png">
 </head>
-<body class="has-bottom-nav has-header-menu">
+<body class="has-bottom-nav has-header-menu page-store">
   <a class="skip-link" href="#main">Skip to content</a>
 
   <header class="site-header">
@@ -133,6 +133,46 @@
   </div>
 
   <main id="main" class="page-products">
+    <!-- Phones and tablets: the same store banner the store page shows (owner,
+         15 Dec 2026) - cover, logo, name + verified tick, Follow / Like. The red
+         header above carries the store name, phone and delivery on a computer;
+         at <=1023px that header is hidden (body.page-store) and this shows
+         instead, so the phone + delivery sit in .sp-contact here too.
+         store-cover.js / store-engage.js fill it; heights reserved in CSS. -->
+    <section id="store-profile" class="store-profile" aria-label="About this store">
+      <div class="sp-cover" id="sp-cover">
+        <img id="sp-cover-img" class="sp-cover-img" alt="" hidden>
+        <div class="sp-cover-bar">
+          <a class="sp-back" href="stores.html" id="sp-back" aria-label="Back to store">
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 12H5"></path><path d="m12 19-7-7 7-7"></path></svg>
+          </a>
+          <div class="sp-cover-text">
+            <p class="sp-cover-name"><span id="sp-cover-name"></span><span id="sp-verified" class="sp-verified" hidden></span></p>
+          </div>
+        </div>
+        <div class="sp-engage" id="sp-engage" hidden>
+          <button type="button" class="sp-follow" id="sp-follow" aria-pressed="false">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14M5 12h14"></path></svg>
+            <span class="sp-follow-label" id="sp-follow-label">Follow</span>
+          </button>
+          <button type="button" class="sp-like" id="sp-like" aria-pressed="false" aria-label="Like this store">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20.8 4.6a5.5 5.5 0 0 0-7.8 0L12 5.6l-1-1a5.5 5.5 0 0 0-7.8 7.8l9 8.9 9-8.9a5.5 5.5 0 0 0 0-7.8z"></path></svg>
+            <span class="sp-like-count" id="sp-like-count">0</span>
+          </button>
+        </div>
+      </div>
+      <div class="sp-head">
+        <div class="sp-avatar" id="sp-avatar"><img id="sp-avatar-img" alt="" hidden><span id="sp-avatar-initials" aria-hidden="true"></span><span class="sp-dot" id="sp-dot" hidden></span></div>
+      </div>
+      <div class="sp-body">
+        <span class="sp-engage-meta" id="sp-follow-count" aria-live="polite"></span>
+        <!-- Phone + delivery kept visible on phones/tablets (owner request). -->
+        <div class="sp-contact" id="sp-contact">
+          <p class="store-phone hidden" id="sp-store-phone"></p>
+          <span id="sp-delivery-icons"></span>
+        </div>
+      </div>
+    </section>
     <div class="container">
       <p id="product-status" class="helper-text" role="status" aria-live="polite"></p>
       <!-- Once for the page, and only when true - see renderShippingNote in
@@ -219,6 +259,8 @@
   <script defer src="assets/js/header-menu.min.js"></script>
   <script defer src="assets/js/bottom-nav.min.js"></script>
   <script defer src="assets/js/recent-views.min.js"></script>
+  <script defer src="assets/js/store-cover.min.js"></script>
+  <script defer src="assets/js/store-engage.min.js"></script>
   <script defer src="assets/js/product-page.min.js"></script>
   <script defer src="assets/js/register-sw.min.js"></script>
 </body>
