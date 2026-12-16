@@ -147,3 +147,38 @@ function actionFirebaseVerify(body) {
     name: String(claims.name || '')
   });
 }
+
+/**
+ * PHASE 1 (Milestone A). Sign in (or sign up, or link from the account page) a
+ * CUSTOMER with a Firebase ID token. Customer-level only, exactly like
+ * actionGoogleSignIn (CustomerOAuth.gs) - it never signs a vendor into an
+ * existing store, which would bypass vendor 2FA. The account rules (an identity
+ * seen before signs in to its own account; a new identity whose email matches
+ * an existing account is NOT merged automatically - the shopper proves that
+ * account first) live in resolveProviderSignIn (CustomerIdentities.gs). A
+ * Firebase-verified email counts as confirmed (verifyFirebaseIdToken has
+ * already refused any token whose emailVerified is not true), so no emailed
+ * code is needed to create the account. The migration's own 2FA step-up
+ * (owner decision, 15 Dec) is layered on top of this in the POS flow, not here.
+ * body: { idToken, customerToken? }
+ */
+function actionFirebaseSignIn(body) {
+  body = body || {};
+  var verified = verifyFirebaseIdToken(body.idToken);
+  if (!verified.ok) return verified;
+
+  var claims = verified.claims;
+  var email = normalizeEmail(claims.email);
+
+  if (rateLimitHit('ratelimit:firebasesignin:' + email, FIREBASE_SIGNIN_MAX, FIREBASE_SIGNIN_WINDOW_SECONDS)) {
+    return fail('Too many sign-in attempts. Please wait a few minutes and try again.');
+  }
+
+  return resolveProviderSignIn({
+    provider: 'firebase',
+    providerUserId: String(claims.sub),
+    email: email,
+    emailVerified: true,
+    name: String(claims.name || '')
+  }, body);
+}

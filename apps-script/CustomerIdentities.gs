@@ -36,7 +36,7 @@
  */
 
 var PROVIDER_LINK_TTL_SECONDS = 15 * 60;
-var PROVIDER_LABELS = { google: 'Google', facebook: 'Facebook' };
+var PROVIDER_LABELS = { google: 'Google', facebook: 'Facebook', firebase: 'Mwakete POS' };
 
 function providerIdentitiesSheet_() {
   var ss = SpreadsheetApp.getActive();
@@ -74,7 +74,8 @@ function customerSignInMethods(customer) {
     password: !!String(customer.PasswordHash || ''),
     emailCode: customerEmailVerified(customer),
     google: has('google'),
-    facebook: has('facebook')
+    facebook: has('facebook'),
+    firebase: has('firebase')
   };
 }
 

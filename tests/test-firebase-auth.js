@@ -73,6 +73,7 @@ function makeCtx(opts) {
     },
     normalizeEmail: (e) => String(e || '').trim().toLowerCase(),
     rateLimitHit: () => !!opts.rateLimited,
+    resolveProviderSignIn: (profile, body) => { calls.resolved = { profile, body }; return { ok: true, signedIn: true, customer: { CustomerId: 'c1' } }; },
     fail: (msg) => ({ ok: false, error: msg }),
     ok: (data) => Object.assign({ ok: true }, data),
     __calls: calls,
@@ -197,11 +198,38 @@ function makeCtx(opts) {
   ok('the probe is rate-limited', ctx.actionFirebaseVerify({ idToken: ctx.__token }).ok === false);
 }
 
-// ---------------- Phase 0 writes no account, issues no session --------------
+// ---------------- actionFirebaseSignIn feeds resolveProviderSignIn (Phase 1) --
 {
-  ok('FirebaseAuth.gs never issues a session (Phase 0)', !/issueSession\s*\(/.test(src));
-  ok('and never resolves/creates an account yet (that is Phase 1)', !/resolveProviderSignIn\s*\(/.test(src));
-  ok('and never touches the Owners sheet', !/['"]Owners['"]/.test(src));
+  const ctx = makeCtx({});
+  const res = ctx.actionFirebaseSignIn({ idToken: ctx.__token });
+  const p = ctx.__calls.resolved && ctx.__calls.resolved.profile;
+  ok('a valid token reaches resolveProviderSignIn as a firebase identity',
+    !!p && p.provider === 'firebase' && p.providerUserId === 'fb-uid-1' && p.emailVerified === true, JSON.stringify(p));
+  ok('with the normalised email', !!p && p.email === 'aroita@example.com', JSON.stringify(p));
+  ok('and returns resolveProviderSignIn\'s result', res.ok === true, JSON.stringify(res));
+}
+{
+  const ctx = makeCtx({ user: goodUser({ emailVerified: false }) });
+  const res = ctx.actionFirebaseSignIn({ idToken: ctx.__token });
+  ok('an UNVERIFIED token is refused and never reaches resolveProviderSignIn',
+    res.ok === false && !ctx.__calls.resolved, JSON.stringify(res));
+}
+{
+  const ctx = makeCtx({ projectId: null });
+  const res = ctx.actionFirebaseSignIn({ idToken: ctx.__token });
+  ok('firebaseSignIn fails closed when unconfigured, before resolving', res.ok === false && !ctx.__calls.resolved);
+}
+{
+  const ctx = makeCtx({ rateLimited: true });
+  const res = ctx.actionFirebaseSignIn({ idToken: ctx.__token });
+  ok('firebaseSignIn is rate-limited before resolving', res.ok === false && !ctx.__calls.resolved);
+}
+
+// ---------------- the probe is unchanged; no direct session/Owners access ----
+{
+  ok('FirebaseAuth.gs never issues a session directly (resolveProviderSignIn does)', !/issueSession\s*\(/.test(src));
+  ok('and firebaseSignIn now wires resolveProviderSignIn (Milestone A)', /resolveProviderSignIn\s*\(/.test(src));
+  ok('and never touches the Owners sheet (customer-level only)', !/['"]Owners['"]/.test(src));
 }
 
 let pass = 0;
