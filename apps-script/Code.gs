@@ -169,7 +169,7 @@ var CHAT_SUSTAINED_WINDOW_SECONDS = 60;
 // /exec?action=getVersion answers that in one click. Bump this whenever the
 // apps-script/ files change, then confirm the live URL echoes the new value
 // after redeploying (see README.md).
-var APP_VERSION = 'diag1-2026-12-16';
+var APP_VERSION = 'nodiag1-2026-12-16';
 
 /**
  * Identity for chat rate limiting: a vendor calling with a session token is
@@ -517,7 +517,6 @@ function doGet(e) {
       case 'listTopProducts': return jsonOut(markPaidFeatured(actionListTopProducts()));
       case 'listTopStores': return jsonOut(actionListTopStores());
       case 'getHomePageData': return jsonOut(markPaidFeatured(actionGetHomePageData()));
-      case 'diagnoseProductErrors': return jsonOut(actionDiagnoseProductErrors());
       case 'getTips': return jsonOut(markPaidFeatured(actionGetTips(params)));
       case 'listProductReviews': return jsonOut(actionListProductReviews(params));
       case 'listCategories': return jsonOut(actionListCategories());
