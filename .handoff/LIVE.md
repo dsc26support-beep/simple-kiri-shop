@@ -6,6 +6,7 @@ goal: store name + logo sync mwakete.com <-> POS. Code merged both repos; BACKEN
 - MERGED: simple-kiri-shop #241 (030d69e; posBrandSync, APP_VERSION brandsync1-2026-12-15) and mwakete-pos #7 (89cde26). POS #6 earlier.
 - Owner said "Deploy using workflow". I dispatched Deploy Apps Script (mode=deploy) on main, run 49653592748: FAILED at "Sign in to clasp": secret CLASPRC_JSON not set. Earlier run (02:23 UTC) also failed. Nothing pushed to Apps Script. Backend NOT deployed.
 - Until deployed the POS "Link to mwakete.com" shows "could not sync".
+- 16 Dec: owner asked for the files; sent Code.gs, Products.gs, Images.gs + new StoreBrandSync.gs (from origin/main, copies in scratchpad deploy/) with manual paste steps (option B). Owner has not yet reported getVersion.
 
 ## next-steps
 1. Owner picks: (A) add GitHub secret CLASPRC_JSON in Settings > Environments > appscript-production (from `npx @google/clasp login`, contents of ~/.clasprc.json), then tell me to re-run workflow (dispatch mode=deploy on main, approve if reviewers set); or (B) manual paste of StoreBrandSync.gs (new) + Code.gs, Products.gs, Images.gs and New version on existing web app.
