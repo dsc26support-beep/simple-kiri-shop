@@ -192,21 +192,65 @@ async function loadHomePageData() {
   const request = Api.get('getHomePageData', {});
   // The request this page paints from; whenIdle() waits for it (helpers.js).
   window.__criticalReady = request;
-  const res = await request;
+  let res = await request;
+
+  // The homepage is the only page that asks for both trending-products AND
+  // popular-stores in a single combined request. That makes the combined call
+  // a single point of failure the rest of the site doesn't share: if one bad
+  // product row throws inside the products builder, or the merged payload
+  // trips Apps Script's response-size ceiling that the two smaller standalone
+  // calls each stay under, the WHOLE homepage goes dark - stores included -
+  // even though every other page (which calls the smaller actions) is fine.
+  // So when the combined call fails, fall back to the independent
+  // listTopStores / listTopProducts actions and paint each half that can load.
+  if (!res.ok) {
+    const [storesRes, productsRes] = await Promise.all([
+      Api.get('listTopStores', {}),
+      Api.get('listTopProducts', {})
+    ]);
+    res = {
+      ok: !!(storesRes && storesRes.ok) || !!(productsRes && productsRes.ok),
+      stores: storesRes && storesRes.ok ? storesRes.stores : undefined,
+      products: productsRes && productsRes.ok ? productsRes.products : undefined
+    };
+  }
+
   stopProductsLoading();
   stopStoresLoading();
+
   if (!res.ok) {
-    // What was shown from the last visit stays; only an empty page says so.
+    // Both halves failed. What was shown from the last visit stays; only an
+    // otherwise-empty page says so.
     if (!kept) {
       showLoadFailedMessage(productsStatusEl);
       showLoadFailedMessage(storesStatusEl);
     }
     return;
   }
-  const fresh = { products: res.products, stores: res.stores };
-  if (Api.remember('home', fresh) || !kept) {
+
+  // Remember only a complete pair, so a returning shopper is never served a
+  // half-empty homepage from a partial fallback as if it were the whole thing.
+  if (res.products !== undefined && res.stores !== undefined) {
+    const fresh = { products: res.products, stores: res.stores };
+    if (Api.remember('home', fresh) || !kept) {
+      renderTrendingProducts(res.products);
+      renderTrendingStores(res.stores);
+    }
+    return;
+  }
+
+  // Partial success: the combined call failed and only one standalone half
+  // came back. Paint what loaded; mark the half that didn't (unless the last
+  // visit already filled it).
+  if (res.products !== undefined) {
     renderTrendingProducts(res.products);
+  } else if (!kept) {
+    showLoadFailedMessage(productsStatusEl);
+  }
+  if (res.stores !== undefined) {
     renderTrendingStores(res.stores);
+  } else if (!kept) {
+    showLoadFailedMessage(storesStatusEl);
   }
 }
 
