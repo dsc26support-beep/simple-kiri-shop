@@ -70,18 +70,20 @@ jobs:
           path: pos-twa/app/build/outputs/apk/release/*.apk
           if-no-files-found: error
 
-      # Direct-install distribution: publish the signed APK to a single rolling
-      # release (tag "pos-android") so the download link is always the same:
-      # https://github.com/dsc26support-beep/simple-kiri-shop/releases/download/pos-android/mwakete-pos.apk
-      - name: Publish the APK to the rolling GitHub Release
+      # Direct-install distribution. This repo has immutable releases, so a
+      # release's assets can't be changed after it's created. We therefore cut a
+      # NEW release per build with the APK attached at creation and mark it
+      # latest. The download link is always the latest release's asset:
+      # https://github.com/dsc26support-beep/simple-kiri-shop/releases/latest/download/mwakete-pos.apk
+      - name: Publish the APK to a GitHub Release (direct download)
         if: github.event_name == 'push' && github.ref == 'refs/heads/main' && env.KEYSTORE_B64 != ''
         working-directory: ${{ github.workspace }}
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
           cp pos-twa/app/build/outputs/apk/release/app-release.apk mwakete-pos.apk
-          gh release view pos-android >/dev/null 2>&1 || gh release create pos-android \
-            --title "Mwakete POS for Android" \
-            --notes "Direct-install Android app for https://mwakete-pos.web.app — download the .apk below. Updated automatically." \
+          gh release create "android-${GITHUB_RUN_NUMBER}" mwakete-pos.apk \
+            --title "Mwakete POS for Android (build ${GITHUB_RUN_NUMBER})" \
+            --notes "Direct-install Android app for https://mwakete-pos.web.app. Always-current link: https://github.com/dsc26support-beep/simple-kiri-shop/releases/latest/download/mwakete-pos.apk" \
+            --latest \
             --target "$GITHUB_SHA"
-          gh release upload pos-android mwakete-pos.apk --clobber
