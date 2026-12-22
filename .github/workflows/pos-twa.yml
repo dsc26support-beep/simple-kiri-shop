@@ -13,7 +13,7 @@ on:
   workflow_dispatch:
 
 permissions:
-  contents: read
+  contents: write
 
 jobs:
   build:
@@ -39,7 +39,7 @@ jobs:
       - name: Build debug bundle (compile check)
         run: ./gradlew --no-daemon :app:bundleDebug
 
-      - name: Build signed release bundle
+      - name: Build signed release bundle + APK, print signing fingerprint
         if: env.KEYSTORE_B64 != ''
         env:
           MWAKETE_POS_KEYSTORE_PASSWORD: ${{ secrets.MWAKETE_POS_KEYSTORE_PASSWORD }}
@@ -47,12 +47,41 @@ jobs:
           MWAKETE_POS_KEY_PASSWORD: ${{ secrets.MWAKETE_POS_KEY_PASSWORD }}
         run: |
           echo "$KEYSTORE_B64" | base64 -d > "$RUNNER_TEMP/pos-release.jks"
-          MWAKETE_POS_KEYSTORE="$RUNNER_TEMP/pos-release.jks" ./gradlew --no-daemon :app:bundleRelease
-          rm -f "$RUNNER_TEMP/pos-release.jks"
+          export MWAKETE_POS_KEYSTORE="$RUNNER_TEMP/pos-release.jks"
+          # .aab (Play, later) + a universal .apk for direct install.
+          ./gradlew --no-daemon :app:bundleRelease :app:assembleRelease
+          echo "::group::Signing certificate SHA-256 — paste this into the POS assetlinks.json"
+          keytool -list -v -keystore "$MWAKETE_POS_KEYSTORE" -alias "$MWAKETE_POS_KEY_ALIAS" -storepass "$MWAKETE_POS_KEYSTORE_PASSWORD" | grep -i "SHA256:" || true
+          echo "::endgroup::"
+          rm -f "$MWAKETE_POS_KEYSTORE"
 
-      - name: Upload AAB artifact(s)
+      - name: Upload AAB artifact (debug always; release when signed)
         uses: actions/upload-artifact@v4
         with:
           name: mwakete-pos-aab
           path: pos-twa/app/build/outputs/bundle/**/*.aab
           if-no-files-found: error
+
+      - name: Upload signed APK artifact
+        if: env.KEYSTORE_B64 != ''
+        uses: actions/upload-artifact@v4
+        with:
+          name: mwakete-pos-apk
+          path: pos-twa/app/build/outputs/apk/release/*.apk
+          if-no-files-found: error
+
+      # Direct-install distribution: publish the signed APK to a single rolling
+      # release (tag "pos-android") so the download link is always the same:
+      # https://github.com/dsc26support-beep/simple-kiri-shop/releases/download/pos-android/mwakete-pos.apk
+      - name: Publish the APK to the rolling GitHub Release
+        if: github.event_name == 'push' && github.ref == 'refs/heads/main' && env.KEYSTORE_B64 != ''
+        working-directory: ${{ github.workspace }}
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          cp pos-twa/app/build/outputs/apk/release/app-release.apk mwakete-pos.apk
+          gh release view pos-android >/dev/null 2>&1 || gh release create pos-android \
+            --title "Mwakete POS for Android" \
+            --notes "Direct-install Android app for https://mwakete-pos.web.app — download the .apk below. Updated automatically." \
+            --target "$GITHUB_SHA"
+          gh release upload pos-android mwakete-pos.apk --clobber

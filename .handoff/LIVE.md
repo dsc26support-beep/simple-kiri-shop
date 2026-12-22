@@ -1,30 +1,54 @@
 # LIVE handoff (telegraphic)
-updated: 2026-12-15
-goal: owner asked: vendors change store name + logo on mwakete.com OR POS, syncs automatically (1-2 min), POS shows own logo instead of M mark. Owner said "Merge 6 then do Phase 2".
+updated: 2026-12-22 (gave owner full keytool/base64/secrets steps+links + how to download/back up pos-upload.jks from Cloud Shell; still awaiting them)
 
-## state
-- MERGED: POS #6 (Phase 1: logo/initials in header, receipts, sign-in). Earlier: #231-#238, POS #4/#5.
-- DRAFT simple-kiri-shop #241 (branch claude/store-brand-sync-1215): backend action posBrandSync (apps-script/StoreBrandSync.gs), APP_VERSION brandsync1-2026-12-15, privacy.html sentence, docs/pos-brand-sync.md, sw v261, TASKS line. All tests/test-*.js + build:check green. Subscribed.
-- DRAFT mwakete-pos #7 (same branch name): "Link to mwakete.com" panel, brand-sync.js/brand-sync-ui.js, sw v39. npm test 411 pass, all e2e pass (firebase-cloud needs emulator, not run). Subscribed.
-- Real POS vs real .gs harness check: 14 pass.
+## goal
+Owner wants POS (mwakete-pos.web.app) installable DIRECTLY as a real Android
+app (APK download), NOT Add-to-Home-Screen, "like mwakete.com". Chose: direct
+APK signed with owner's OWN release key. Earlier this session: full POS blue
+redesign (layers 1-3) + keyless GitHub->Firebase deploy funnel, all LIVE.
+
+## state (all deployed live unless noted)
+- mwakete-pos: layer1 reskin(#14), layer2 sidebar+a11y(#15), layer3 hamburger
+  toggle + phone bottom-nav + slide-up cart sheet(#17), checkbox-align fix(#18).
+  All merged + auto-deployed via funnel. SW v42.
+- mwakete-pos funnel (#16, merged): deploy-pos.yml keyless WIF. PR->preview,
+  push main->live. WORKS.
+- simple-kiri-shop DRAFT #250 (branch claude/kiribati-shoppers-landing-bpvk5q):
+  pos-twa.yml builds signed universal APK + prints cert SHA-256 + publishes to
+  rolling Release tag `pos-android` (stable URL
+  .../releases/download/pos-android/mwakete-pos.apk). CI GREEN (earlier red was
+  transient Maven 429, rerun passed). Subscribed.
 
 ## next-steps
-1. Owner: deploy backend manually, confirm ?action=getVersion = brandsync1-2026-12-15; set POS_HUB=on; link a store (POS & Integrations -> POS Business setup).
-2. On "Merge 241" then "Merge 7": check checks green on CURRENT head, ready_for_review, squash merge with sha. Never merge unasked. Backend first.
-3. Owner to review privacy wording.
-4. Older open: lawyer review of retention clauses; deletion routine coverage; "MainKT can see records" wording; #227 phone check; #208 pill; #217-#220/#222 deploys unconfirmed.
+1. OWNER (gates APK): generate keystore (keytool, alias mwakete-pos), add 4
+   secrets MWAKETE_POS_KEYSTORE_B64/_PASSWORD/KEY_ALIAS/KEY_PASSWORD, merge #250
+   -> CI publishes APK + prints SHA-256 -> send me it. Gave full keytool/Cloud
+   Shell steps in chat.
+2. ME (follow-up PR, mwakete-pos, after APK live): .well-known assetlinks.json
+   w/ fingerprint (full-screen) + "Download the Android app" button on
+   free-pos.html AND in POS.
+3. CLASP ROTATION reminder FIRED 12-21 (owner-requested). Surfaced to owner:
+   revoke old clasp key at myaccount.google.com/connections (admin@mwakete.com),
+   `npx @google/clasp@2 login`, paste fresh ~/.clasprc.json into GitHub env
+   appscript-production secret CLASPRC_JSON, then I run a deploy to confirm.
+   NOT done yet - awaiting owner go-ahead.
 
 ## decisions (why)
-- Last-changed-wins via NameUpdatedAt/LogoUpdatedAt stamps; ties keep store value; first link: store logo wins.
-- Reuse signed POS hub connection (HMAC, 5 min) - no new secret type; secret never sent, signed in browser.
-- Name cap 22 (site rule); longer stays POS-only. Logo 256px, PNG/JPEG/WebP only.
-- Treated "then do Phase 2" as build approval (costs nothing). Never merge unasked.
-- Owner declined session-handoff offer earlier: do not re-ask.
+- Direct APK (not Play, not A2HS): owner answered clarifying Qs.
+- Owner's PRIVATE release key (not committed): security; same key enables Play.
+- Phased: pipeline first, user buttons after APK live (no dead links).
+- assetlinks fingerprint = owner's UPLOAD key (self-distributed), NOT Play App
+  Signing.
+- WIF funnel because org policy blocks SA key creation.
 
 ## gotchas
-- Bash hook: <=500 chars/10 separators, no inline python: use scratchpad scripts / Edit tool.
-- Formatter rewrites JS on write (double quotes).
-- Never claim backend deploy landed without owner getVersion confirmation.
+- POS/GCP owned by Workspace admin@mwakete.com (NOT gmail); deploy/console as it.
+- Android build CI-only (no SDK in sandbox); first CI run after secrets = proof.
+- simple-kiri-shop designated branch; PR #239 merged, restarted from main via
+  force-with-lease (allowed).
+- Bash hook <=10 separators, no inline python; use scratchpad scripts.
+- Merges/deploys trip auto-mode classifier -> surface for owner permission.
+- Never echo the pasted clasp credential; it rotates via the steps above.
 
 ## open-questions
-- Owner has not seen Phase 1 live at mwakete-pos.web.app (hard refresh may be needed).
+- Owner choice: do clasp rotation now, continue Android keystore, or both later.
