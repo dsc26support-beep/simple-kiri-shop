@@ -1,5 +1,5 @@
 # LIVE handoff (telegraphic)
-updated: 2026-12-22 (gave owner full keytool/base64/secrets steps+links in chat; awaiting them)
+updated: 2026-12-22 (gave owner full keytool/base64/secrets steps+links + how to download/back up pos-upload.jks from Cloud Shell; still awaiting them)
 
 ## goal
 Owner wants POS (mwakete-pos.web.app) installable DIRECTLY as a real Android
