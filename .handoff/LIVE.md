@@ -1,54 +1,50 @@
 # LIVE handoff (telegraphic)
-updated: 2026-12-22 (gave owner full keytool/base64/secrets steps+links + how to download/back up pos-upload.jks from Cloud Shell; still awaiting them)
+updated: 2026-12-22 (APK signed+built OK; publish fix #251 awaiting owner merge approval)
 
 ## goal
-Owner wants POS (mwakete-pos.web.app) installable DIRECTLY as a real Android
-app (APK download), NOT Add-to-Home-Screen, "like mwakete.com". Chose: direct
-APK signed with owner's OWN release key. Earlier this session: full POS blue
-redesign (layers 1-3) + keyless GitHub->Firebase deploy funnel, all LIVE.
+POS (mwakete-pos.web.app) installable DIRECTLY as a real Android app (APK
+download), NOT Add-to-Home-Screen. Direct APK signed with owner's OWN release
+key. (Earlier: full POS redesign layers 1-3 + keyless Firebase funnel, LIVE.)
 
-## state (all deployed live unless noted)
-- mwakete-pos: layer1 reskin(#14), layer2 sidebar+a11y(#15), layer3 hamburger
-  toggle + phone bottom-nav + slide-up cart sheet(#17), checkbox-align fix(#18).
-  All merged + auto-deployed via funnel. SW v42.
-- mwakete-pos funnel (#16, merged): deploy-pos.yml keyless WIF. PR->preview,
-  push main->live. WORKS.
-- simple-kiri-shop DRAFT #250 (branch claude/kiribati-shoppers-landing-bpvk5q):
-  pos-twa.yml builds signed universal APK + prints cert SHA-256 + publishes to
-  rolling Release tag `pos-android` (stable URL
-  .../releases/download/pos-android/mwakete-pos.apk). CI GREEN (earlier red was
-  transient Maven 429, rerun passed). Subscribed.
+## state
+- APK PIPELINE: #250 MERGED. Owner added the 4 keystore secrets. First main
+  run (51193670631) BUILT + SIGNED the APK fine and PRINTED the fingerprint;
+  only the "Publish to Release" step FAILED: repo has IMMUTABLE RELEASES, so
+  rolling-tag re-upload -> HTTP 422.
+- SIGNING FINGERPRINT (SHA256, for assetlinks):
+  A5:78:AE:56:0C:39:6B:56:BF:63:C8:C7:0B:41:C3:99:D8:23:48:38:7C:EF:D2:41:07:7D:A9:EC:92:04:AF:2A
+- FIX PR #251 (branch claude/kiribati-shoppers-landing-bpvk5q): publish step now
+  cuts a NEW release per build (tag android-<run>) w/ APK attached + --latest;
+  stable URL .../releases/latest/download/mwakete-pos.apk. MERGE BLOCKED by
+  auto-mode classifier -> surfaced to owner for approval (NOT merged yet).
+- Stray empty `pos-android` release exists (publish half-ran); can't delete from
+  here (CI only); harmless, won't be --latest.
+- Earlier LIVE: redesign #14/#15/#17/#18, funnel #16. SW v42.
 
 ## next-steps
-1. OWNER (gates APK): generate keystore (keytool, alias mwakete-pos), add 4
-   secrets MWAKETE_POS_KEYSTORE_B64/_PASSWORD/KEY_ALIAS/KEY_PASSWORD, merge #250
-   -> CI publishes APK + prints SHA-256 -> send me it. Gave full keytool/Cloud
-   Shell steps in chat.
-2. ME (follow-up PR, mwakete-pos, after APK live): .well-known assetlinks.json
-   w/ fingerprint (full-screen) + "Download the Android app" button on
-   free-pos.html AND in POS.
-3. CLASP ROTATION reminder FIRED 12-21 (owner-requested). Surfaced to owner:
-   revoke old clasp key at myaccount.google.com/connections (admin@mwakete.com),
-   `npx @google/clasp@2 login`, paste fresh ~/.clasprc.json into GitHub env
-   appscript-production secret CLASPRC_JSON, then I run a deploy to confirm.
-   NOT done yet - awaiting owner go-ahead.
+1. OWNER: approve the #251 merge prompt -> CI republishes APK to latest/download.
+2. ME: verify APK at latest/download URL works; then follow-up PR (mwakete-pos):
+   .well-known/assetlinks.json with the fingerprint above (full-screen) + add
+   "Download the Android app" button on free-pos.html AND in the POS, pointing
+   to the latest/download URL.
+3. CLASP ROTATION reminder still pending owner (revoke old key, clasp login,
+   update CLASPRC_JSON secret) - not started.
 
 ## decisions (why)
-- Direct APK (not Play, not A2HS): owner answered clarifying Qs.
-- Owner's PRIVATE release key (not committed): security; same key enables Play.
-- Phased: pipeline first, user buttons after APK live (no dead links).
-- assetlinks fingerprint = owner's UPLOAD key (self-distributed), NOT Play App
-  Signing.
-- WIF funnel because org policy blocks SA key creation.
+- Immutable releases -> per-build release + --latest + latest/download URL
+  (can't update assets on an existing immutable release).
+- Direct APK, owner's private key (enables Play later). Phased: pipeline then
+  buttons. assetlinks fingerprint = owner upload key (self-distributed).
+- WIF funnel because org blocks SA key creation.
 
 ## gotchas
-- POS/GCP owned by Workspace admin@mwakete.com (NOT gmail); deploy/console as it.
-- Android build CI-only (no SDK in sandbox); first CI run after secrets = proof.
-- simple-kiri-shop designated branch; PR #239 merged, restarted from main via
-  force-with-lease (allowed).
-- Bash hook <=10 separators, no inline python; use scratchpad scripts.
-- Merges/deploys trip auto-mode classifier -> surface for owner permission.
-- Never echo the pasted clasp credential; it rotates via the steps above.
+- POS/GCP owned by Workspace admin@mwakete.com (NOT gmail).
+- Android build CI-only (no SDK in sandbox).
+- designated branch; prior PRs squash-merged, restart from main + force-w-lease.
+- gh release create/delete + GraphQL blocked from session; CI (contents:write)
+  does releases. Bash hook <=10 seps, <=500 chars, no inline python.
+- Merges trip auto-mode classifier -> surface for owner approval.
+- Never echo the pasted clasp credential.
 
 ## open-questions
-- Owner choice: do clasp rotation now, continue Android keystore, or both later.
+- Owner to approve #251 merge; then clasp rotation whenever.
