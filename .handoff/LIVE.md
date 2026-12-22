@@ -10,40 +10,45 @@ redesign (layers 1-3) + keyless GitHub->Firebase deploy funnel, all LIVE.
 ## state (all deployed live unless noted)
 - mwakete-pos: layer1 reskin(#14), layer2 sidebar+a11y(#15), layer3 hamburger
   toggle + phone bottom-nav + slide-up cart sheet(#17), checkbox-align fix(#18).
-  All merged + auto-deployed via funnel. SW now v42.
-- mwakete-pos funnel (#16, merged): .github/workflows/deploy-pos.yml, keyless
-  WIF. PR->preview channel, push main->live. WORKS (preview+live green).
+  All merged + auto-deployed via funnel. SW v42.
+- mwakete-pos funnel (#16, merged): deploy-pos.yml keyless WIF. PR->preview,
+  push main->live. WORKS.
 - simple-kiri-shop DRAFT #250 (branch claude/kiribati-shoppers-landing-bpvk5q):
-  pos-twa.yml now builds signed universal APK (:app:assembleRelease) + prints
-  cert SHA-256 + publishes to rolling GitHub Release tag `pos-android`
-  (stable URL .../releases/download/pos-android/mwakete-pos.apk). Subscribed.
+  pos-twa.yml builds signed universal APK + prints cert SHA-256 + publishes to
+  rolling Release tag `pos-android` (stable URL
+  .../releases/download/pos-android/mwakete-pos.apk). CI GREEN (earlier red was
+  transient Maven 429, rerun passed). Subscribed.
 
 ## next-steps
-1. OWNER: generate keystore (keytool ... pos-upload.jks alias mwakete-pos),
-   add 4 secrets (MWAKETE_POS_KEYSTORE_B64 / _PASSWORD / KEY_ALIAS / KEY_PASSWORD),
-   merge #250 -> CI publishes APK + prints SHA-256 in run log -> send me it.
-2. ME (follow-up PR, mwakete-pos): add .well-known assetlinks.json w/ that
-   fingerprint (full-screen, no URL bar) + "Download the Android app" button on
-   free-pos.html AND in the POS. Deferred to avoid dead link pre-APK.
+1. OWNER (gates APK): generate keystore (keytool, alias mwakete-pos), add 4
+   secrets MWAKETE_POS_KEYSTORE_B64/_PASSWORD/KEY_ALIAS/KEY_PASSWORD, merge #250
+   -> CI publishes APK + prints SHA-256 -> send me it. Gave full keytool/Cloud
+   Shell steps in chat.
+2. ME (follow-up PR, mwakete-pos, after APK live): .well-known assetlinks.json
+   w/ fingerprint (full-screen) + "Download the Android app" button on
+   free-pos.html AND in POS.
+3. CLASP ROTATION reminder FIRED 12-21 (owner-requested). Surfaced to owner:
+   revoke old clasp key at myaccount.google.com/connections (admin@mwakete.com),
+   `npx @google/clasp@2 login`, paste fresh ~/.clasprc.json into GitHub env
+   appscript-production secret CLASPRC_JSON, then I run a deploy to confirm.
+   NOT done yet - awaiting owner go-ahead.
 
 ## decisions (why)
-- Direct APK (not Play, not A2HS): owner answered clarifying Qs explicitly.
-- Owner's private release key (not committed key): security; same key enables
-  Play later via existing pos-twa/.
-- Phased: pipeline first, user-facing buttons after APK live (no dead links).
-- assetlinks fingerprint = owner's UPLOAD key (self-distributed APK), NOT Play
-  App Signing (that only applies if shipped through Play).
-- WIF deploy funnel chosen because org policy blocks SA key creation.
+- Direct APK (not Play, not A2HS): owner answered clarifying Qs.
+- Owner's PRIVATE release key (not committed): security; same key enables Play.
+- Phased: pipeline first, user buttons after APK live (no dead links).
+- assetlinks fingerprint = owner's UPLOAD key (self-distributed), NOT Play App
+  Signing.
+- WIF funnel because org policy blocks SA key creation.
 
 ## gotchas
-- POS project owned by Workspace acct admin@mwakete.com (NOT the gmail);
-  firebase deploy / GCP console must use admin@mwakete.com.
-- Android build is CI-only (no Android SDK in sandbox) - workflow verified, not
-  a local build. First CI run after secrets = real proof.
-- simple-kiri-shop branch is the designated dev branch; its PR #239 already
-  merged, so restarted from main via force-with-lease (allowed).
-- Bash hook: <=10 separators, no inline python; use scratchpad scripts.
+- POS/GCP owned by Workspace admin@mwakete.com (NOT gmail); deploy/console as it.
+- Android build CI-only (no SDK in sandbox); first CI run after secrets = proof.
+- simple-kiri-shop designated branch; PR #239 merged, restarted from main via
+  force-with-lease (allowed).
+- Bash hook <=10 separators, no inline python; use scratchpad scripts.
 - Merges/deploys trip auto-mode classifier -> surface for owner permission.
+- Never echo the pasted clasp credential; it rotates via the steps above.
 
 ## open-questions
-- Owner has not yet generated the keystore / added secrets (gates everything).
+- Owner choice: do clasp rotation now, continue Android keystore, or both later.
