@@ -1,5 +1,5 @@
 # LIVE handoff (telegraphic)
-updated: 2026-12-21
+updated: 2026-12-22 (gave owner full keytool/base64/secrets steps+links in chat; awaiting them)
 
 ## goal
 Owner wants POS (mwakete-pos.web.app) installable DIRECTLY as a real Android
