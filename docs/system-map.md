@@ -95,12 +95,16 @@ Install the POS (Android app or browser) and sell over the counter — search or
 take payment, hand over a receipt, track stock, run staff on PINs. Keeps working with no
 internet and catches up later.
 
-### Pushing POS sales into shared inventory 🟡 (built, switched off)
-The marketplace backend has an **Integration Hub** (`IntegrationHub.gs`) that can take signed
-sale/stock messages from a till and adjust **one shared inventory ledger** — so an in-store
-sale also lowers the online stock. It is **off by default** (Script Property `POS_HUB`) and
-not currently wired to the standalone POS. A physical sale is always treated as a fact: stock
-floors at zero and flags an oversell rather than silently dropping it.
+### Pushing POS sales into shared inventory 🟡 (wired, awaiting owner provisioning)
+The marketplace backend has an **Integration Hub** (`IntegrationHub.gs`) that takes signed
+sale/stock messages from a till and adjusts **one shared inventory ledger** — so an in-store
+sale also lowers the online stock. The standalone POS is **now wired to it**: its Apps Script
+backend signs each synced sale server-side (the HMAC secret stays in Script Properties) and
+forwards it as `posPush`; the frontend enqueues the push on sync. It stays **off until the
+owner provisions it** — marketplace `POS_HUB=on` + a connection, the three `MWAKETE_*`
+properties on the POS backend, and the `mwaketeHubPush` setting (see the POS repo's
+`docs/MWAKETE_HUB_PUSH_SETUP.md`). A physical sale is always treated as a fact: stock floors at
+zero and flags an oversell rather than silently dropping it.
 
 ---
 
