@@ -129,14 +129,26 @@ Flag the owner **before** any step that could cross a paid line. Expected order 
 - **Free-tier only** until explicit approval (§7).
 - **Sheet kept as fallback**, archived only after several clean weeks per domain.
 
-## 9. Open decisions for the owner
+## 9. Open decisions — recommended defaults
 
-1. **Vendor step-up auth** before migrating vendor sign-in (accept Firebase as sufficient on a
-   trusted device, or require a second factor?).
-2. **Hosting:** leave the frontend on GitHub Pages (recommended, no rush) or move to Firebase
-   Hosting later for one origin with the POS?
-3. **Paid-tier ceiling:** the monthly figure at which to pause and reassess (so the "stop and
-   ask" gate has a number).
+Each has a **recommended default** below; they are in force unless the owner changes them.
+
+1. **Vendor step-up auth.**
+   **Recommended default:** when a Firebase identity first links to an *existing* vendor store,
+   require a one-time verification via the marketplace's **existing emailed-code 2FA**
+   (`TwoFACodes`), then trust that device. New stores created through Firebase (email already
+   verified) need no extra step. This reuses infrastructure already in the codebase and prevents
+   a Google/Firebase takeover from becoming a silent store takeover. Customers stay single-step.
+2. **Hosting.**
+   **Recommended default:** **stay on GitHub Pages.** It's free, working, and unrelated to the
+   backend migration. Revisit Firebase Hosting only if/when you want a single origin shared with
+   the POS or need preview channels — not during this migration.
+3. **Paid-tier ceiling.**
+   **Recommended default:** **$0 auto-approved — ask before the first dollar** (consistent with
+   the standing "always ask before any cost" rule). As an automatic tripwire, set a Firebase
+   **billing budget alert at ~US$5/month** (warning) and **~US$20/month** (hard look), so spend
+   can't creep up unnoticed between the weekly steps. Revise the figures once real traffic volume
+   is known.
 
 ---
 
