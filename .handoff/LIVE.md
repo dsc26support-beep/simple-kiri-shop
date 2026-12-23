@@ -1,5 +1,5 @@
 # LIVE handoff (telegraphic)
-updated: 2026-12-23 (docs shipped: system-map + Firebase migration roadmap)
+updated: 2026-12-23 (Integration Hub now wired to POS; system-map updated, PR #255 open)
 
 ## goal
 Recurring theme: Mwakete marketplace (mwakete.com) + POS (mwakete-pos.web.app).
