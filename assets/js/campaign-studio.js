@@ -381,14 +381,19 @@ async function onNext() {
   const problem = stepProblem(key);
   const errEl = document.getElementById('cs-step-error');
   if (problem) { errEl.textContent = problem; return; }
+  // The Continue button the seller pressed owns the 'Saving' dots while the
+  // draft saves (1-3s on Apps Script), so the action visibly responds.
+  const nextBtn = document.getElementById('cs-next-btn');
+  const busyDone = setButtonBusy(nextBtn, 'Saving');
+  const saved = await saveDraft({ quiet: true });
+  busyDone();
+  if (!saved) return;
   if (key !== 'review') {
     // Saved at every step, so nothing typed is lost between visits.
-    if (!(await saveDraft({ quiet: true }))) return;
     cs.step++;
     showStep();
     return;
   }
-  if (!(await saveDraft({ quiet: true }))) return;
   const paid = cs.draft.status !== 'DRAFT' && !['AWAITING_PAYMENT', 'PAYMENT_REJECTED'].includes(cs.draft.status);
   if (paid) { window.location.href = 'campaigns.html?id=' + encodeURIComponent(cs.draft.campaignId); return; }
   if (!cs.cfg.open) { errEl.textContent = 'Saved. ' + cs.cfg.closedReason; return; }
@@ -406,8 +411,11 @@ async function saveDraft(opts) {
     productIds: d.productIds, audience: d.audience, audienceCategory: d.audienceCategory, startDate: d.startDate
   };
   if (d.status === 'DRAFT' || d.status === 'AWAITING_PAYMENT' || d.status === 'PAYMENT_REJECTED') body.days = d.days;
+  // A quiet save is triggered by another button (Continue, Preview,
+  // Estimate), which shows its OWN 'Saving' dots, so do not also light up
+  // the Save button.
   const btn = document.getElementById('cs-save-btn');
-  const busyDone = setButtonBusy(btn, 'Saving');
+  const busyDone = opts && opts.quiet ? function () {} : setButtonBusy(btn, 'Saving');
   let res = await Api.post('saveCampaignDraft', body);
   if (!res.ok && res.needsConfirmation) {
     if (!window.confirm(res.error)) { busyDone(); return false; }
