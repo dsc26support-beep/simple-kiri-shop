@@ -316,13 +316,15 @@ function onListClick(e) {
   } else if (e.target.closest('[data-action="duplicate"]')) {
     openForm(product, { duplicate: true });
   } else if (e.target.closest('[data-action="archive"]')) {
-    onArchive(product);
+    onArchive(product, e.target.closest('[data-action="archive"]'));
   }
 }
 
-async function onArchive(product) {
+async function onArchive(product, btn) {
   if (!confirm(`Archive "${product.name}"? It will no longer be visible to customers.`)) return;
+  const busyDone = btn ? setButtonBusy(btn, 'Archiving') : function () {};
   const res = await Api.post('deleteProduct', { token: Auth.getToken(), productId: product.productId });
+  busyDone();
   if (!res.ok) {
     alert(res.error || 'Could not archive this product.');
     return;
