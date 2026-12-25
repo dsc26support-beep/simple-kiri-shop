@@ -71,7 +71,8 @@ POS to the marketplace Integration Hub. All merged; nothing open.
   control. Edit JS via /tmp python patch script run through Bash (the Edit/Write
   auto-formatter mass-reformats; Bash bypasses it). Rebuild: npm run build ->
   build:check; CSP unchanged for JS-only edits.
-- NEXT: owner to name any other dead-feeling pages. Awaiting owner + #257 merge.
+- PRODUCTS+ORDERS #257 MERGED. Campaigns, products, orders now covered.
+- NEXT: owner to name any other dead-feeling pages (same pattern). None pending.
 - GOTCHA: the sandbox JS auto-formatter mass-reformatted campaign-studio.js on an
   Edit (single->double quotes, 1961-line diff). Restored via git checkout and
   applied edits with a /tmp python patch script run through Bash (the formatter
