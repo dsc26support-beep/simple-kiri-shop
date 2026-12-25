@@ -599,7 +599,10 @@ async function onSubmit(e) {
 
   const submitBtn = document.getElementById('place-order-btn');
   submitBtn.disabled = true;
-  submitBtn.textContent = 'Placing order…';
+  submitBtn.setAttribute('aria-busy', 'true');
+  // The pressed button shows the colourful jumping dots too, matching the
+  // rest of the site (the full-screen overlay also shows them).
+  submitBtn.innerHTML = 'Placing order<span class="btn-saving-dots"><span></span><span></span><span></span></span>';
   const hideOverlay = showLoadingOverlay();
 
   const res = await Api.post('createOrder', payload);
@@ -607,6 +610,7 @@ async function onSubmit(e) {
 
   hideOverlay();
   submitBtn.disabled = false;
+  submitBtn.removeAttribute('aria-busy');
   submitBtn.textContent = 'Place Order';
 
   // Signed out or expired meanwhile: sign in again rather than offering the
