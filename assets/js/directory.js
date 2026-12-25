@@ -83,8 +83,12 @@ async function loadStores() {
 }
 
 async function onLoadMore() {
+  // The Load more button shows the colourful dots while the next page loads
+  // (loadStores also updates the count in the status line).
+  const busyDone = setButtonBusy(document.getElementById('stores-load-more'), 'Loading');
   storesLoadedLimit += STORE_PAGE_SIZE;
   await loadStores();
+  busyDone();
 }
 
 /**
