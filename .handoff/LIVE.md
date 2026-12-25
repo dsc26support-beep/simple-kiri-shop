@@ -1,71 +1,41 @@
-# LIVE handoff (telegraphic)
-updated: 2026-12-23 (Integration Hub now wired to POS; system-map updated, PR #255 open)
+# LIVE handoff — Firebase sign-in deploy confirmed
 
-## goal
-Recurring theme: Mwakete marketplace (mwakete.com) + POS (mwakete-pos.web.app).
-Latest asks were documentation/strategy, not code. All shipped.
+**Updated:** 2026-12-25 · branch `claude/tasks-fbsignin-deploy-note-1798160859`
 
-## state (all DONE this session)
-- ANDROID APK: live, signed w/ owner key, CI builds every push to main. Stable
-  link github.com/dsc26support-beep/simple-kiri-shop/releases/latest/download/
-  mwakete-pos.apk. Full-screen via assetlinks (mwakete-pos #19). Download buttons
-  on free-pos.html (#252). All merged + live.
-- CLASP ROTATION: done + verified (old Dec-16 cred dead; new CLASPRC_JSON in GH
-  env appscript-production; ran Deploy Apps Script deploy mode -> getVersion
-  'nodiag1-2026-12-16' confirmed).
-- SYSTEM MAP: docs/system-map.md (#253, merged) + page
-  claude.ai/artifact/BbimMSAdJha3NJ5ztkX2QW.
-- FIREBASE MIGRATION ROADMAP: docs/firebase-migration-roadmap.md (#254, merged)
-  + page claude.ai/artifact/HuCfq1iAMwP41FYrq94Crw. Strangler-fig, weekly,
-  free-tier-only. Recommended defaults now in §9.
+## Goal
+Get the merged "Sign in with Mwakete" Firebase bridge (#239 + #243)
+deployed to the live Apps Script backend, and track it in TASKS.md.
 
-## next-steps (nothing in flight; await owner)
-1. MIGRATION Week 1 = "the seam": BACKEND flag in config.js + router in api.js,
-   everything still -> Apps Script (no behaviour change). Scope that PR only on
-   owner's go-ahead. Then wk2 identity (customers), wk3-4 catalogue, wk5
-   counters, wk6 chat, wk7+ orders/inventory. Each: dual-write->parity->canary
-   reads->stop old writes->retire; rollback=flip flag.
-2. (Optional, offered) "Install the Android app" button inside the POS
-   (mwakete-pos index.html).
+## State (now)
+- Backend DEPLOYED + owner-confirmed 25 Dec: `?action=getVersion=fbsignin1-2026-12-16`.
+  Version gap brandsync1-2026-12-15 → fbsignin1-2026-12-16 CLOSED. main == live.
+- Owner ran the deploy locally (clasp push + clasp deploy -i on their own machine,
+  admin@mwakete.com). Sandbox CANNOT deploy (see gotchas).
+- `.claude/TASKS.md` line 48 updated NEEDS DEPLOY → DEPLOYED + owner-confirmed.
+- Draft PR #258 (docs-only, .claude/TASKS.md) — commits e6cc8b8 + 5b7d420 pushed.
+  gitleaks green; other CI path-filtered (expected). User wants it LEFT AS DRAFT.
 
-## decisions (migration, recommended defaults — owner can change)
-- Strangler-fig behind the api.js seam; per-domain flag; Apps Script + Sheet
-  stay as fallback; {ok} contract unchanged. Hybrid logic: Firestore+Rules for
-  reads, Cloud Functions+transactions for money/stock.
-- Vendor step-up auth: on first Firebase link to an EXISTING store, require the
-  existing emailed-code 2FA once then trust device (customers first, single-step).
-- Hosting: stay on GitHub Pages for now.
-- Cost: $0 auto-approved, ASK before first dollar; Firebase budget alert ~$5/$20.
+## Next steps
+- Optional: owner runs `firebaseVerify` smoke test (POST real POS Firebase ID
+  token → {ok:true,uid,email,emailVerified,name}) to prove token path end-to-end.
+- firebaseSignIn is live-but-dormant until POS frontend calls it.
+- PR #258 merge is owner's call (left draft).
 
-## gotchas
-- POS/GCP owned by Workspace admin@mwakete.com (NOT the gmail).
-- Anything with cost: ALWAYS ask first (CLAUDE.md). Migration is free-tier-only
-  until explicit approval; Cloud Functions that call out need Blaze -> ask.
-- gh api REST only (GraphQL/porcelain blocked). PR ready/merge via
-  .../pulls/N/ccr/ + -X PUT .../merge squash + full sha. Required check=gitleaks;
-  a new commit re-runs it, so merge may 405 until green -> retry.
-- designated branch; PRs squash-merge -> after each merge restart branch from
-  origin/main (reset --soft) + force-with-lease; keeps PR diffs clean.
-- Bash hook: <=10 seps, <=500 chars, no inline multi-stmt python.
-- Merges need owner's explicit OK. Never echo clasp cred / keystore.
+## Decisions (why)
+- Deploy is owner-only: done on their machine, not here.
+- TASKS.md note kept on the SAME draft PR so the record tracks reality in one place.
+- Unsubscribed from PR #258 webhooks (CI green, parked) to stop background pings.
 
-## reminder set
-- One-shot reminder trig_01TiiZumSCSBh4ZiHaidpWac "Start Firebase migration
-  (Week 1 — the seam)" fires 2027-01-23 09:00 Pacific/Tarawa (2027-01-22 21:00Z)
-  INTO THIS session. Flagged to owner: if this session is archived by then the
-  wake may not land; offered to switch to a fresh-session fire — awaiting answer.
+## Gotchas
+- This cloud sandbox CANNOT deploy Apps Script: clasp not installed, and
+  script.google.com is proxy-blocked (403, confirmed 24 Dec). clasp login needs
+  a browser OAuth as admin@mwakete.com — always a human step.
+- Backend account is admin@mwakete.com (NOT dsc26.support) — all clasp/Google steps.
+- FIREBASE_API_KEY is a PUBLIC client value, not a secret.
+- Pre-flight Script Properties (owner-set 15 Dec): FIREBASE_PROJECT_ID=mwakete-pos,
+  FIREBASE_API_KEY=<POS web API key>. Endpoint fails closed if missing.
+- No new tabs/triggers/OAuth scopes for this change.
+- GitHub GraphQL blocked → use REST / CCR routes for PR ops.
 
-## note
-- INTEGRATION HUB NOW WIRED to the POS (this session). mwakete-pos: #20 backend
-  signer (type:"mwakete_push" -> HMAC-signs -> posPush; secret in Script
-  Properties), #21 frontend push on sync (opt-in flag mwaketeHubPush, off by
-  default, idempotent), #22 docs/MWAKETE_HUB_PUSH_SETUP.md. 443/443 tests pass.
-  Off until owner provisions: marketplace POS_HUB=on + connection, MWAKETE_URL/
-  CONN_ID/SECRET on POS backend, mwaketeHubPush=true. System map updated
-  (docs/system-map.md PR #255 open; artifact v2). Shared-account path still
-  Phase-0 only.
-
-## open-questions
-- Owner: start migration Week 1 (the seam)? Accept the 3 recommended defaults or
-  change any?
-- Keep the reminder bound to this session, or switch to a fresh session?
+## Open questions
+- Run firebaseVerify smoke test now, or wrap? (awaiting owner)
