@@ -202,11 +202,34 @@ function initChatWindow() {
     if (existing) existing.remove();
   }
 
+  // Tappable premade questions to help a shopper start a chat. Tapping one
+  // sends it as their message (same path as typing it).
+  const CHAT_QUICK_QUESTIONS = [
+    'Is this still available?',
+    'How much is delivery?',
+    'Can I pay with MPaisa?',
+    'Can you send more photos?'
+  ];
+
   function showEmptyState() {
     clearEmptyState();
-    const empty = document.createElement('p');
+    const empty = document.createElement('div');
     empty.className = 'chat-empty-state';
-    empty.textContent = 'Say hi to get started!';
+    const hi = document.createElement('p');
+    hi.className = 'chat-empty-hi';
+    hi.textContent = 'Say hi to get started!';
+    empty.appendChild(hi);
+    const quick = document.createElement('div');
+    quick.className = 'chat-quick-replies';
+    CHAT_QUICK_QUESTIONS.forEach((q) => {
+      const chip = document.createElement('button');
+      chip.type = 'button';
+      chip.className = 'chat-quick-reply';
+      chip.textContent = q;
+      chip.addEventListener('click', () => sendMessage(q));
+      quick.appendChild(chip);
+    });
+    empty.appendChild(quick);
     messagesEl.insertBefore(empty, typingEl);
   }
 
