@@ -60,9 +60,18 @@ POS to the marketplace Integration Hub. All merged; nothing open.
   SAVE button, so the pressed Continue button sat silent 1-3s. Fix: pressed
   Continue owns the dots; quiet save skips the Save-button busy.
   (assets/js/campaign-studio.js + .min.js). verify-campaign-studio 47/47 pass.
-- NEXT: owner to name which OTHER pages feel dead -> target each for the same
-  wrong-button/missing-feedback gap (NOT a blanket site-wide CSS reformat, which
-  would be noise since states already exist). Awaiting owner's list + #256 merge.
+- CAMPAIGN #256 MERGED.
+- PRODUCTS+ORDERS FIX: PR #257 (draft, awaiting owner merge). Gaps found:
+  orders onStatusChange (status dropdown) saved silently -> now disables select
+  + inline .loading-dots; products onArchive deleted silently -> now dots on the
+  pressed button. (Save Product / Request Category / list loads already had
+  dots.) assets/js/owner-orders.js + owner-products.js (+ .min). build:check green.
+- PATTERN for more pages: find async handlers (Api.post) with no setButtonBusy/
+  loadingMessage/startLoadingMessage and wire the existing dots onto the pressed
+  control. Edit JS via /tmp python patch script run through Bash (the Edit/Write
+  auto-formatter mass-reformats; Bash bypasses it). Rebuild: npm run build ->
+  build:check; CSP unchanged for JS-only edits.
+- NEXT: owner to name any other dead-feeling pages. Awaiting owner + #257 merge.
 - GOTCHA: the sandbox JS auto-formatter mass-reformatted campaign-studio.js on an
   Edit (single->double quotes, 1961-line diff). Restored via git checkout and
   applied edits with a /tmp python patch script run through Bash (the formatter

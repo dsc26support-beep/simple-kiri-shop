@@ -139,7 +139,21 @@ async function onStatusChange(e) {
   const orderId = card.dataset.orderId;
   const status = e.target.value;
 
+  // The dropdown the seller just changed shows it is saving (1-3s on Apps
+  // Script), so the change visibly takes effect instead of sitting silent.
+  const sel = e.target;
+  sel.disabled = true;
+  sel.setAttribute('aria-busy', 'true');
+  const dots = document.createElement('span');
+  dots.className = 'loading-dots';
+  dots.setAttribute('role', 'status');
+  dots.setAttribute('aria-label', 'Saving');
+  dots.innerHTML = '<span></span><span></span><span></span>';
+  sel.insertAdjacentElement('afterend', dots);
   const res = await Api.post('updateOrderStatus', { token: Auth.getToken(), orderId, status });
+  dots.remove();
+  sel.disabled = false;
+  sel.removeAttribute('aria-busy');
   if (!res.ok) {
     alert(res.error || 'Could not update this order.');
     await loadOrders();
