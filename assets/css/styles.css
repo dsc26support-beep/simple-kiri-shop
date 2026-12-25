@@ -1879,6 +1879,40 @@ footer.site-footer .copyright {
   color: var(--color-muted);
   font-size: 0.85rem;
   text-align: center;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-3);
+}
+.chat-empty-hi {
+  margin: 0;
+}
+/* Tappable premade questions in an empty chat, to help a shopper start. */
+.chat-quick-replies {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: var(--space-2);
+  max-width: 100%;
+}
+.chat-quick-reply {
+  border: 1px solid var(--color-purple);
+  color: var(--color-purple);
+  background: #fff;
+  border-radius: 999px;
+  padding: 0.4em 0.8em;
+  font-size: 0.82rem;
+  font-weight: 600;
+  line-height: 1.2;
+  cursor: pointer;
+  transition: background-color 0.15s ease;
+}
+.chat-quick-reply:hover,
+.chat-quick-reply:focus-visible {
+  background: var(--color-purple-soft);
+}
+.chat-quick-reply:active {
+  transform: translateY(1px);
 }
 
 /* "Load earlier messages" - pins to the top of the message list (lazy-loaded history pagination). Reuses .btn/.btn-small for the button look, this just centers/spaces it within the message column. */
