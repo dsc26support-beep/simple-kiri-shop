@@ -71,8 +71,13 @@ POS to the marketplace Integration Hub. All merged; nothing open.
   control. Edit JS via /tmp python patch script run through Bash (the Edit/Write
   auto-formatter mass-reformats; Bash bypasses it). Rebuild: npm run build ->
   build:check; CSP unchanged for JS-only edits.
-- PRODUCTS+ORDERS #257 MERGED. Campaigns, products, orders now covered.
-- NEXT: owner to name any other dead-feeling pages (same pattern). None pending.
+- PRODUCTS+ORDERS #257 MERGED. Campaigns, products, orders covered.
+- CHECKOUT: PR #259 (draft, awaiting owner merge). Checkout already showed the
+  colourful-dots OVERLAY on store-load + Place Order (startLoadingMessage/
+  showLoadingOverlay) so not truly silent; only gap = Place Order button showed
+  plain "Placing order…" text -> now carries btn-saving-dots too. checkout.js
+  (+.min). verify-checkout 6/6 + verify-checkout-errors 6/6 pass; build:check green.
+- NEXT: owner to name any other dead-feeling pages (same pattern). Awaiting + #259 merge.
 - GOTCHA: the sandbox JS auto-formatter mass-reformatted campaign-studio.js on an
   Edit (single->double quotes, 1961-line diff). Restored via git checkout and
   applied edits with a /tmp python patch script run through Bash (the formatter
