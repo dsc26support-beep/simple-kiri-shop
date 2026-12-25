@@ -16,8 +16,11 @@ deployed to the live Apps Script backend, and track it in TASKS.md.
   gitleaks green; other CI path-filtered (expected). User wants it LEFT AS DRAFT.
 
 ## Next steps
-- Optional: owner runs `firebaseVerify` smoke test (POST real POS Firebase ID
-  token → {ok:true,uid,email,emailVerified,name}) to prove token path end-to-end.
+- AWAITING owner: run `firebaseVerify` smoke test LOCALLY (sandbox cannot — see
+  gotchas) and paste JSON back. Command given in chat with the real /exec URL
+  (config.js APPS_SCRIPT_URL, AKfycby70...exec); mint token via POS browser
+  console `await firebase.auth().currentUser.getIdToken()`. Expect
+  {ok:true,uid,email,emailVerified,name}. Add -L if empty (302 to googleusercontent).
 - firebaseSignIn is live-but-dormant until POS frontend calls it.
 - PR #258 merge is owner's call (left draft).
 
@@ -38,4 +41,4 @@ deployed to the live Apps Script backend, and track it in TASKS.md.
 - GitHub GraphQL blocked → use REST / CCR routes for PR ops.
 
 ## Open questions
-- Run firebaseVerify smoke test now, or wrap? (awaiting owner)
+- Awaiting owner's firebaseVerify JSON output to interpret + confirm token path.
