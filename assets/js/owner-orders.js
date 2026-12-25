@@ -42,8 +42,11 @@ async function loadOrders(opts) {
   render();
 }
 
-function onLoadMore() {
-  loadOrders({ limit: ownerOrders.length + ORDERS_PAGE_SIZE });
+async function onLoadMore() {
+  // The Load more button shows the colourful dots while the next page loads.
+  const busyDone = setButtonBusy(document.getElementById('orders-load-more'), 'Loading');
+  await loadOrders({ limit: ownerOrders.length + ORDERS_PAGE_SIZE });
+  busyDone();
 }
 
 function statusClass(status) {

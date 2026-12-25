@@ -269,8 +269,11 @@ async function loadProducts(opts) {
   renderList();
 }
 
-function onLoadMore() {
-  loadProducts({ limit: ownerProducts.length + PRODUCTS_PAGE_SIZE });
+async function onLoadMore() {
+  // The Load more button shows the colourful dots while the next page loads.
+  const busyDone = setButtonBusy(document.getElementById('products-load-more'), 'Loading');
+  await loadProducts({ limit: ownerProducts.length + PRODUCTS_PAGE_SIZE });
+  busyDone();
 }
 
 function renderList() {
