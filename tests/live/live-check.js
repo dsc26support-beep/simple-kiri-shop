@@ -213,18 +213,27 @@ async function api(params, post) {
       if (["/", "/stores.html"].includes(p))
         note(who + " " + p + " says: " + look.text);
       if (p === "/customer-login.html") {
+        // Google draws its own button, invisible, over ours. Tapping it must open Google's window; nobody signs in.
+        const said = [];
+        page.on('response', (r) => { if (/accounts\.google\.com/.test(r.url())) said.push(r.status() + ' ' + r.url().split('?')[0]); });
+        page.on('console', (m) => { if (/GSI|origin|google/i.test(m.text())) said.push(m.type() + ': ' + m.text().slice(0, 220)); });
+        await page.reload({ waitUntil: 'load' });
+        await page.waitForTimeout(9000);
         const g = await page.evaluate(() => {
-          const f = document.querySelector("#google-signin-wrap iframe");
-          return !!f && f.offsetHeight > 20;
+          const h = document.getElementById('google-signin-btn');
+          const b = document.querySelector('#google-signin-wrap .auth-provider-btn').getBoundingClientRect();
+          const top = document.elementFromPoint(b.x + b.width / 2, b.y + b.height / 2);
+          return { frames: [...h.querySelectorAll('iframe')].map((f) => f.offsetWidth + 'x' + f.offsetHeight), children: h.children.length, over: top && (top.id || top.className || top.tagName), x: b.x + b.width / 2, y: b.y + b.height / 2 };
         });
-        ok(
-          who + ": the Google button shows on the sign-in page",
-          g,
-          await page.evaluate(
-            () =>
-              (document.querySelector("#google-signin-wrap") || {}).outerHTML,
-          ),
-        );
+        ok(who + ': Google draws its sign-in button', g.children > 0, { g, said });
+        const popup = page.waitForEvent('popup', { timeout: 12000 }).catch(() => null);
+        await page.mouse.click(g.x, g.y);
+        const w = await popup;
+        let text = '';
+        if (w) { await w.waitForTimeout(5000); text = (await w.evaluate(() => document.body.innerText).catch((e) => e.message)).replace(/\s+/g, ' ').slice(0, 260); }
+        ok(who + ': tapping it opens Google\'s sign-in window, without an error', !!w && /accounts\.google\.com/.test(w.url()) && !/Error 4\d\d|origin_mismatch|invalid_client|blocked/i.test(text), { opened: !!w && w.url().split('?')[0], text, g, said });
+        note(who + ' Google window says: ' + text);
+        if (w) await w.close();
       }
       await page.close();
     }
