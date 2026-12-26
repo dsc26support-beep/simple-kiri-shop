@@ -10,6 +10,11 @@ a sale happens in person or online.
 A shareable, styled version of this guide is also available as a page; this file
 is the copy that lives with the code.
 
+> **There is an easier way now.** To share one stock count between your store
+> and your Mwakete POS tills, link each till with a one-time code: see
+> [`pos-shared-stock.md`](pos-shared-stock.md). The steps below are the older
+> way, which also sends each sale. Do not use both on the same till.
+
 ## What the connection does
 
 This feature is called the **Integration Hub push** (or just "hub push"). When a

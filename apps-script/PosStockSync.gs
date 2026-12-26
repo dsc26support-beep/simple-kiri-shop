@@ -10,7 +10,7 @@
  * a till that never heard the answer can send the same change again safely.
  *
  * Two ways to prove who is calling, one behaviour:
- *   posStockSync       public; the seller's own POS connection signs the
+ *   posStockSync       public; the till's own key (PosPairing.gs) or the seller's POS connection signs the
  *                      request (same envelope as posPush / posBrandSync). For
  *                      any till, whoever is signed in on it. Off unless POS_HUB = on.
  *   posStockSyncOwner  the seller's normal owner session.
@@ -148,7 +148,7 @@ function actionPosStockSync(body) {
   var secret = PropertiesService.getScriptProperties().getProperty(hubSecretKey(connectionId));
   var row = secret ? findRowById(getInventoryConnectionsSheet(), 'ConnectionId', connectionId) : null;
   var expected = secret ? hubHmacHex(secret, hubSignedText(connectionId, String(body.timestamp), payloadText)) : '';
-  var good = !!row && row.Type === 'pushApi' && row.Status !== 'disconnected' && hubSafeEqual(expected, signature);
+  var good = posTillOrPush(row) && row.Status !== 'disconnected' && hubSafeEqual(expected, signature);
   if (!good) {
     if (rateLimitHit('ratelimit:posstock:bad', HUB_RATE_PER_MINUTE, 60)) return hubPushFail('rate_limited', 'Too many requests. Try again in a minute.');
     return hubPushFail('invalid_signature', 'The signature is not valid.');

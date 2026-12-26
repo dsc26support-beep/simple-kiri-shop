@@ -1,47 +1,40 @@
-# handoff: pos-stock-sync-ready
-project: simple-kiri-shop
-type: code (+ POS repo mwakete-pos)
-generated: 2026-12-26 04:25 UTC
+# LIVE handoff (telegraphic)
+updated: 2026-12-26 (till pairing by code built; awaiting owner "Merge and deploy")
 
 ## goal
-Owner: "I want the website and associated pos to be functional". mwakete.com (Apps Script + Sheet) + POS (mwakete-pos repo, Firebase).
+Owner: website + POS functional, in sync immediately; now also: link tills safely with no secret to copy, for all existing and future stores. Repos: simple-kiri-shop (Apps Script + Pages), mwakete-pos (Firebase PWA).
 
 ## next-steps  <!-- resume here -->
-1. mwakete-pos#25: asked owner to merge, NOT answered. Merge to main = live POS deploy.
-2. After merge: owner checks on a real till (steps in .claude/TASKS.md); Publish once only if a listing lost its price.
-3. Website: 16/172 browser tests failed in a sweep, none re-run alone. Start `gis is not defined`. List: 20261226-0322-site-pos-health-check.md.
-4. Live check: update_environment add_allowed_hosts mwakete.com, www.mwakete.com, mwakete-pos.web.app (not sent yet).
-5. Reminders: Firebase migration 23 Jan 2027 (trig_01TiiZumSCSBh4ZiHaidpWac); hub push steps 3-4 25 Feb (trig_018kChvPxdjp8CNdEWyhke6F).
+1. Asked owner: merge simple-kiri-shop#269, deploy backend, merge mwakete-pos#29. NOT answered. Wait for green checks on #269 (CodeQL + Core Web Vitals were running).
+2. Deploy = dispatch deploy-appscript.yml (check, then deploy); log must confirm postill1-2026-12-26.
+3. Owner then: Add a till on mwakete.com, type code on a real till, test sale, Fulfilled test, printer test page.
+4. After #29: merge main into mwakete-pos#24 again (cache name must be newer than v48).
+5. Check mode of deploy-appscript.yml compares .gs with clasp's .js names: lists all as new, cannot see live-only files. Fix.
+6. Website: 16/172 browser tests untriaged. Start `gis is not defined`. List: 20261226-0322-site-pos-health-check.md.
+7. mwakete-pos#28 + simple-kiri-shop#268 (other session, categories): #28 conflicts with main; that session updates it.
 
 ## state
-- done: simple-kiri-shop #264, #265, #266 merged; backend live = nodiag1-2026-12-16
-- wip: mwakete-pos#25 draft, branch claude/pos-online-stock-sync, preview check green
-- wip: simple-kiri-shop#267 draft (TASKS.md + this file)
-- wip: mwakete-pos#24 Phase A build, draft, flag OFF
-- verified: POS unit 468/468; browser 27/28 (firebase-cloud needs Firebase; failed before change too); one uncommitted browser run, real POS vs real backend sources in memory, passed
-- unverified: live site, live POS
+- live: backend posstock1-2026-12-26 (owner confirmed getVersion); POS #25, #26, #27, cache v47
+- ready, not merged: #269 (PosPairing.gs, seller page "Mwakete POS tills", sw v264, tasks, notes); mwakete-pos#29 (code form, one-tap "Keep this till linked", cache v48)
+- verified: 23 pairing checks, 88 backend suites, 492 POS unit, 27 POS browser suites (invoices failed once under load, then 3/3), verify-pos-hub 15/15, real seller page + real till vs real backend sources in memory
+- unverified: live site, real till, real printer; verify-minified.js was still running (all PASS so far)
 
 ## decisions (why)
-- Owner 26 Dec: online order lowers POS count too; replaces "POS count wins" (it undid online sales).
-- mergeStock keeps last agreed online count per product; pending count saved before send, so a lost reply is not applied twice.
-- Publish = create/repair only: old one sent no varieties, backend deleted price + stock of live listings, sync then set POS price 0.
-- Hub push pauses while account link on (else sale taken off twice); only sales after switch-on.
-- POS-only fix; backend change avoided (manual deploy).
-- Phase A: invite codes; free Spark; hub push stays on Apps Script; pilot owner's shop first. Central multi-tenant, not per-vendor Sheets.
-- Hub secret only in Script Props; match SKU/barcode/variant, never name.
+- One-time code swapped for a per-till key: no secret to copy, one till removable without relinking the rest, history names the till.
+- Row type posTill accepted by stock + name/logo only; posPush still pushApi only: least privilege.
+- Key kept as non-extractable CryptoKey. Code held as hash in cache, 10 min, single use.
+- Old Connection ID + Secret links keep working.
+- Tills send deltas with ids, never counts. Matched products take the online count. Each variety = one POS product.
+- #2 NOT closed: unshipped finished work (PIN security, admin role, customer prices, compact till, phone home).
 
 ## gotchas
-- Until #25 merged: do NOT press Publish in the POS.
-- Online stock drops at Fulfilled, not at order placed. First sync after update: POS count wins once.
-- Left open: order fulfilled between read and send can be overwritten (needs backend change); hub push sends no refunds (account link carries them).
-- #24 also edits sync.js, index.html, service-worker (v44; #25 = v45): expect conflicts.
-- mwakete-pos fetch once served stale main: compare gh api commits/main.
-- POS/GCP owned by admin@mwakete.com. Any cost: ASK. Never handle the hub Secret.
-- gh api REST only. Bash hook: <=10 separators, <=500 chars; use scratchpad scripts. Formatter reformats on Write.
-- PR 25 preview (mwakete-pos--pr-25-zwsxigzd.web.app, 7 days) talks to the REAL store: look only, no connect / publish / sync.
-- Check-in trig_01DenkcwzSQMkycnv6XqfTJk belongs to the old session (04:42 UTC).
-- Owner prefers short answers.
+- POS_HUB is one global switch, not per store; pairing and seller page need it on.
+- Every till must be updated: older versions send whole counts.
+- Previews (pr-NN .web.app) hit the REAL store: do not link or publish there.
+- clasp invalid_grant = owner renews env secret CLASPRC_JSON as admin@mwakete.com. Never secrets in chat. Any cost: ASK.
+- Other sessions push to the same repos: fetch before push. Worktree /home/user/pos-pr24 = PR #24 branch.
+- Bash hook: <=10 separators, <=500 chars; use scratchpad scripts. gh api REST only. Keep commands under about a minute.
 
 ## open-questions
-- Merge mwakete-pos#25?
-- #258 out of date (Firebase sign-in is deployed): close? mwakete-pos #24, #2: merge, keep or close?
+- Merge #269, deploy, merge #29?
+- #24: merge + pilot? #2: which parts to bring over? #258: out of date, close?
