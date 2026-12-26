@@ -177,7 +177,7 @@ var CHAT_SUSTAINED_WINDOW_SECONDS = 60;
 // /exec?action=getVersion answers that in one click. Bump this whenever the
 // apps-script/ files change, then confirm the live URL echoes the new value
 // after redeploying (see README.md).
-var APP_VERSION = 'postill1-2026-12-26';
+var APP_VERSION = 'cleanup1-2026-12-26';
 
 /**
  * Identity for chat rate limiting: a vendor calling with a session token is
