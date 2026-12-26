@@ -1,11 +1,17 @@
 # LIVE handoff (telegraphic)
-updated: 2026-12-26 12:04 (product-form PR #34 UP draft/green; rules watch CLEAR; catalogue build still on hold; parallel session still blocked)
+updated: 2026-12-26 22:50 (product-form PR #34 up; Messenger-prefix build spawned; rules watch CLEAR; catalogue build still held)
 
 ## goal
 Mwakete marketplace (mwakete.com, Apps Script + Pages) + POS (mwakete-pos.web.app,
 Firebase). Keeping them functional + in sync; migrating onboarding to Firebase.
 
 ## next-steps (mostly automated/background)
+-1. MESSENGER-PREFIX build spawned: session_01QFKXAPMY4ipXZR1PpCt5Nf (simple-kiri-shop,
+   fresh branch, DRAFTS-ONLY). Register + Settings Facebook field -> locked "https://m.me/"
+   prefix + handle-only box; stores full https://m.me/<handle> (messengerStoredValue already
+   normalizes). Owner decided: locked prefix + correct format. Must update tests
+   verify-messenger.js (placeholder ~98-102, reflect-back ~180 now = handle) + verify-fb-help.js
+   (~44). Will message parent with draft PR link. Owner waiting for it.
 0. PRODUCT-FORM PR #34 (mwakete-pos, DRAFT, CI green, mergeable) DELIVERED to owner:
    photo upload as first field, category helper text removed, best-6-by-name category
    suggestions. Preview mwakete-pos--pr-34-rvb99b8y.web.app. Owner to merge (deploys live
