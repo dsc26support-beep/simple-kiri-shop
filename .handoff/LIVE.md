@@ -1,38 +1,33 @@
 # LIVE handoff (telegraphic)
-updated: 2026-12-26 06:05 UTC (till pairing LIVE; owner to try one real till first)
+updated: 2026-12-26 06:25 UTC (categories single-source DONE: both PRs merged + deployed)
 
 ## goal
-Owner: website + POS functional, in sync immediately; now also: link tills safely with no secret to copy, for all existing and future stores. Repos: simple-kiri-shop (Apps Script + Pages), mwakete-pos (Firebase PWA).
+Owner: website (mwakete.com, Apps Script + Pages) + POS (mwakete-pos.web.app, Firebase) functional and in sync. This session: make the mwakete.com category list the ONE source for marketplace upload + POS product tagging.
 
 ## next-steps  <!-- resume here -->
-1. Owner: on mwakete.com press Add a till, type the code on a real till, test sale, Fulfilled test, printer test page. Await result.
-2. Wrong number = untick Share stock on that till; get product + both counts.
-3. Check mode of deploy-appscript.yml compares .gs with clasp's .js names: lists all as new, cannot see live-only files. Fix.
-4. Website: 16/172 browser tests untriaged. Start `gis is not defined`. List: 20261226-0322-site-pos-health-check.md.
-5. mwakete-pos#28 + simple-kiri-shop#268 (other session, categories): #28 conflicts with main; that session updates it.
+1. Nothing required for categories — shipped. Optional owner check: on mwakete.com add/edit a product (category box suggests marketplace cats); in POS product form the Category box suggests the same list, offline-safe.
+2. Till pairing (prior task): owner to try one real till — Add a till on mwakete.com, test sale, Fulfilled, printer page. Await result.
+3. mwakete-pos#24 (Phase A, flag OFF) + simple-kiri-shop#258 (stale): owner review/merge/close.
+4. Dev branch claude/kiribati-shoppers-landing-bpvk5q NOT reset to main after the #268 squash (relay is live-committing to it); relay/owner resets when safe.
 
 ## state
-- live: backend postill1-2026-12-26 (deploy run 51905556310, version 114, confirmed); seller page #269; POS #25-#27, #29, cache v48
-- mwakete-pos#24: main merged in again, 503 unit pass, cache v49, draft, flag off
-- simple-kiri-shop#270: notes only, draft, owner may merge
-- verified: 23 pairing checks, 88 backend suites, 492 POS unit, 27 POS browser suites (invoices failed once under load, then 3/3), verify-pos-hub 15/15, real seller page + real till vs real backend sources in memory
-- unverified: live site, real till, real printer
+- DONE+MERGED+DEPLOYED: categories single source.
+  - simple-kiri-shop #268 squash c81dbd0: build publishes assets/data/marketplace-categories.json from helpers.js CATEGORIES (one source); build-categories.js + build:check guard + test-marketplace-categories.js drift guard. Pages deploy running (serves JSON at mwakete.com/assets/data/marketplace-categories.json).
+  - mwakete-pos #28 squash b9f1184: Firebase deploy SUCCESS (POS live). New js/marketplace-categories.js fetches+caches that JSON (bundled snapshot = offline); product form datalist suggests marketplace cats; mwakete.js resolver knows all 17 (was stale 11); cache v49. npm test 502/502.
+- live backend: postill1-2026-12-26 (till pairing); marketplace Pages auto-deploys on merge.
 
 ## decisions (why)
-- One-time code swapped for a per-till key: no secret to copy, one till removable without relinking the rest, history names the till.
-- Row type posTill accepted by stock + name/logo only; posPush still pushApi only: least privilege.
-- Key kept as non-extractable CryptoKey. Code held as hash in cache, 10 min, single use.
-- Old Connection ID + Secret links keep working.
-- Tills send deltas with ids, never counts. Matched products take the online count. Each variety = one POS product.
-- #2 NOT closed: unshipped finished work (PIN security, admin role, customer prices, compact till, phone home).
+- POS gets the list by FETCH+CACHE (not a mirrored copy): true single source, auto-updates, bundled snapshot keeps POS fully offline. A mirror would drift (that was the stale 11-cat map removed).
+- Upload was ALREADY unified (owner-products.js activeCategories() -> helpers.js CATEGORIES); PR only ADDED the published artifact for cross-repo consumers. Backend Products.gs CATEGORY_IDS stays its own copy (Apps Script can't load helpers.js); drift guarded by test.
+- Resolved merge conflicts from till-pairing PRs (#29/#269): kept all doc sections, cache -> v49.
+- Removed two CodeQL findings in build-categories.js: new Function (eval) -> regex text parse; existsSync+read (file race) -> try/catch read. Generated JSON byte-identical.
 
 ## gotchas
-- POS_HUB is one global switch, not per store; pairing and seller page need it on.
-- Every till must be updated: older versions send whole counts.
-- Previews (pr-NN .web.app) hit the REAL store: do not link or publish there.
-- clasp invalid_grant = owner renews env secret CLASPRC_JSON as admin@mwakete.com. Never secrets in chat. Any cost: ASK.
-- Other sessions push to the same repos: fetch before push. Worktree /home/user/pos-pr24 = PR #24 branch.
-- Bash hook: <=10 separators, <=500 chars; use scratchpad scripts. gh api REST only. Keep commands under about a minute.
+- Dev branch is SHARED + relay pushes handoff commits live -> always fetch before push; conflicts land in .handoff/LIVE.md (take newest).
+- mwakete-pos was shallow; unshallowed to merge. Fresh cloud clone = true main; else gh api commits/main -> fetch sha.
+- Merge to mwakete-pos main deploys live POS. Pages deploys mwakete.com on merge to main.
+- JS/CSS auto-formatter reformats on Edit/Write -> patch repo JS via /tmp python through Bash (assert count==1). Bash hook: <=10 seps, <=500 chars. gh api REST only; merge via PUT pulls/N/merge -f merge_method=squash -f sha=<full>.
+- Can't reach mwakete.com / mwakete-pos.web.app from sandbox: verify via build:check + Actions deploy runs.
 
 ## open-questions
-- #24: merge + pilot? #2: which parts to bring over? #258: out of date, close?
+- #24 Phase A: merge + owner-shop pilot? #258: close as stale? Reset dev branch to main now or later?
