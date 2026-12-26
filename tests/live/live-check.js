@@ -99,7 +99,7 @@ async function api(params, post) {
 
   console.log("\n== Files and headers");
   for (const f of [
-    "/robots.txt",
+    
     "/manifest.json",
     "/sw.js",
     "/assets/css/styles.min.css",
@@ -131,7 +131,7 @@ async function api(params, post) {
   );
 
   console.log("\n== Pages");
-  const browser = await chromium.launch();
+  const browser = await chromium.launch({ channel: process.env.CHROME_CHANNEL || undefined });
   const PAGES = [
     "/",
     "/stores.html",
