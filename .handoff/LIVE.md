@@ -1,17 +1,21 @@
 # LIVE handoff (telegraphic)
-updated: 2026-12-26 07:04 (Phase A #24 merged+deployed; catalogue sync-down spec'd, build ON HOLD w/ auto-release watch)
+updated: 2026-12-26 11:16 (product-form build relaunched after limit; rules watch CLEAR; parallel session blocked on destructive delete-all-stores)
 
 ## goal
 Mwakete marketplace (mwakete.com, Apps Script + Pages) + POS (mwakete-pos.web.app,
 Firebase). Keeping them functional + in sync; migrating onboarding to Firebase.
 
 ## next-steps (mostly automated/background)
-1. CATALOGUE SYNC-DOWN build ON HOLD (owner approved build; said stay out of mwakete-pos
-   while a parallel session churns it). Watch trig_01HYogCyz6FYUEGrEH51QqXr (~45min)
-   auto-starts the build (fresh mwakete-pos session, free-tier, DRAFTS-ONLY) once the
-   parallel session session_01QFKXAMSqyphREZn6J3Pr31 finishes, and guards Phase A rules.
-   Spec: docs/pos-catalogue-import-spec.md. Backstop reminder trig_01BDG3MKV3Tb33QwqnNWjueR
-   fires 2027? no -> 2026-12-27 07:04 UTC if build still not started.
+0. PRODUCT-FORM build RELAUNCHED: session_01QFKXAL7MvuC3ygpuvZ7Prw (v1
+   session_01QFKXAMn8MTzt5HFqQRwL1R died on 5-hr limit, 1 unpushed commit, NO PR). Three
+   fixes to POS Add-product form: (1) photo upload as FIRST field (offline, brand.js pattern,
+   cooperate w/ #26 sync), (2) delete category helper text, (3) best-6-by-name category
+   suggestions. Free-tier, DRAFTS-ONLY -> draft PR + messages parent. Owner waiting for PR.
+1. CATALOGUE SYNC-DOWN build ON HOLD. Watch now trig_01GhZedLyp3EvaURUcX5WbqK (~45min,
+   fires 12:02 UTC; replaced trig_01HYogCyz6FYUEGrEH51QqXr which fired once) guards Phase A
+   rules + auto-starts the build once parallel session session_01QFKXAMSqyphREZn6J3Pr31
+   finishes. Spec: docs/pos-catalogue-import-spec.md. Backstop reminder
+   trig_01BDG3MKV3Tb33QwqnNWjueR fires 2026-12-27 07:04 UTC if build still not started.
 2. #274 (simple-kiri-shop, draft): drafts-only CLAUDE.md rule — owner merge.
 3. HUB PUSH Steps 3-4 (owner-side): reminder trig_018kChvPxdjp8CNdEWyhke6F 2027-02-25.
    FIREBASE migration Week 1: reminder trig_01TiiZumSCSBh4ZiHaidpWac 2027-01-23.
@@ -35,9 +39,12 @@ Firebase). Keeping them functional + in sync; migrating onboarding to Firebase.
   mwakete.js; #25/#26 added two-way stock/photo sync) — a one-time PULL, match by
   SKU->barcode->variantId never name, idempotent/non-destructive, category-mapped. Not new
   plumbing. Free-tier.
-- Stay OUT of mwakete-pos while the parallel "Website and POS functionality" session (web,
-  owner-driven) runs — it's merging claude/pos-* PRs (#25/#26/#27/#29/#30/#31) + touching
-  firestore.rules. Avoid colliding on rules.
+- Stay OUT of mwakete-pos main while the parallel "Website and POS functionality" session
+  (web, owner-driven, opus-5-6) runs — it merges claude/pos-* PRs + touches firestore.rules.
+  As of 11:16 UTC it is BLOCKED asking the owner a DESTRUCTIVE question: "remove all the
+  stores and contents of mwakete.com" (nothing changed yet). Flagged to owner; not ours to
+  act on. Rules still intact (852 lines, 3 markers) -> no collision so far. Drafts-only POS
+  build branches are safe (don't touch main). Account near 7-day rate limit (warning).
 - Phase A defaults: invite codes; hub stays on Apps Script in Phase A; pilot owner's shop.
 
 ## gotchas
