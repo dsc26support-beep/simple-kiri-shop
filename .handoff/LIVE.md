@@ -1,18 +1,18 @@
 # LIVE handoff (telegraphic)
-updated: 2026-12-27 (platform tested; clean-up admin lock-out found, fix in draft PR #279, owner asked to merge + deploy)
+updated: 2026-12-27 (cleanup2 deployed; owner may erase now, then load the test data)
 
 ## goal
 Owner: website + POS functional and in sync. Now: erase all stores/records of mwakete.com, load the test data, test everything, then real sellers. Repos: simple-kiri-shop (Apps Script + Pages), mwakete-pos (Firebase PWA).
 
 ## next-steps  <!-- resume here -->
-1. simple-kiri-shop#279: merge + deploy backend ONLY on the owner's ask (cleanup2-2026-12-27; deploying erases nothing). Then TASKS.md.
-2. Ask: has the owner run cleanUpStep2_Erase yet? Told on 26 Dec they could, with cleanup1. If yes: empty CustomerId on the ADMIN row (Owners tab), new Mwakete account with the admin email, seller portal. If no: wait for #279, then preview again if older than 24 h, type the words, run.
+1. #279 merged and deployed (cleanup2). Owner erases: preview again (older than 24 h or changed), type the words, step 2.
+2. Ask: has the owner run cleanUpStep2_Erase yet? Told on 26 Dec they could, with cleanup1. If yes: empty CustomerId on the ADMIN row (Owners tab), new Mwakete account with the admin email, seller portal. If no: go on with cleanup2, nothing to fix by hand.
 3. After the erase: seller store named exactly "Nei Recharge", run addTestProducts (editor), later removeTestProducts. Test data added before the erase would be erased.
 4. Owner by hand: real order on a phone incl. both emails, Google sign-in, link one real till (only after the erase) + online count, printer, till's "Cloud copy" line + PIN.
 5. cleanUpStep3_DeletePhotos only days later: Cloudinary deletes are final. Old Pos* and Meetings tabs: owner may delete by hand, they are in the backup.
 
 ## state
-- live: backend cleanup1-2026-12-26, version 115. Site sw v265. POS #25-#32 + #24, cache v52, firestore.rules published by the owner (not verified)
+- live: backend cleanup2-2026-12-27, version 116 (run 52011127027, confirmed). Site sw v265. POS #25-#32 + #24, cache v52, firestore.rules published by the owner (not verified)
 - preview 26 Dec: 7 stores, 577 rows, 45 orders (24 under none of the 7), 1 paid at Nei Recharge. Owner: all mine or tests.
 - tested 27 Dec: journey from empty 145/145 (tests/verify-journey.js), website 172, backend 91, POS 549 unit + 71 rules + 29 browser. 3 first-run failures = busy machine or my copy without build tools; pass alone.
 - unverified: live site by hand, real email, Google sign-in, real till/printer/phone, live cloud
@@ -30,9 +30,9 @@ Owner: website + POS functional and in sync. Now: erase all stores/records of mw
 - Order rooms: only the seller can cancel. Invoices: seller switches them on and the buyer asks for one.
 - Every till must be updated; below v50 upgraded PINs are unreadable. After a restore the OWNER syncs first. Previews (pr-NN .web.app) hit the REAL store.
 - A new backend tab must go on one of CleanUp.gs's two lists. Undo of step 2: Sheet version history; tills relink.
-- clasp invalid_grant = owner renews env secret CLASPRC_JSON. Never secrets in chat. Any cost: ASK.
+- clasp invalid_grant = owner renews env secret CLASPRC_JSON; the login lasted about 16 h on 26 Dec, probably Google Workspace session control (not confirmed). So: check and deploy right after a renewal. Never secrets in chat. Any cost: ASK.
 - Browser suites: servers on 8099 and 8100, 4 at a time, about 25 minutes with other work running.
 - Formatter rewrites whole JS files on Edit/Write: patch with a script. Fetch before every push. Bash hook: <=10 separators, <=500 chars. gh api REST only.
 
 ## open-questions
-- Merge + deploy #279? Was step 2 already run? Did the owner mean to merge mwakete-pos#24?
+- Was step 2 already run? Did the owner mean to merge mwakete-pos#24?
