@@ -108,9 +108,15 @@ function buildPayload() {
 
 const built = JSON.stringify(buildPayload(), null, 2) + "\n";
 const destPath = path.join(ROOT, DEST);
-const existing = fs.existsSync(destPath)
-  ? fs.readFileSync(destPath, "utf8")
-  : null;
+// Read the current file directly and treat not-found as absent, rather than
+// fs.existsSync() then fs.readFileSync() (a check-then-use the scanner flags
+// as a file race).
+let existing = null;
+try {
+  existing = fs.readFileSync(destPath, "utf8");
+} catch (e) {
+  if (e.code !== "ENOENT") throw e;
+}
 
 if (existing === built) {
   if (CHECK) console.log(DEST + " matches " + SRC + ".");
