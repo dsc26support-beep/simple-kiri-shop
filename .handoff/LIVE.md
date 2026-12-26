@@ -6,7 +6,7 @@ Owner: website + POS functional and in sync. Now: erase all stores/records of mw
 
 ## next-steps  <!-- resume here -->
 1. #279 merged and deployed (cleanup2). Owner erases: preview again (older than 24 h or changed), type the words, step 2.
-2. Ask: has the owner run cleanUpStep2_Erase yet? Told on 26 Dec they could, with cleanup1. If yes: empty CustomerId on the ADMIN row (Owners tab), new Mwakete account with the admin email, seller portal. If no: go on with cleanup2, nothing to fix by hand.
+2. Steps given in chat 27 Dec (erase, admin back in, Nei Recharge + addTestProducts). Awaiting: step 2 log, admin opened?, 150 products seen? If step 2 ran with cleanup1: empty CustomerId on the ADMIN row (Owners tab) first.
 3. After the erase: seller store named exactly "Nei Recharge", run addTestProducts (editor), later removeTestProducts. Test data added before the erase would be erased.
 4. Owner by hand: real order on a phone incl. both emails, Google sign-in, link one real till (only after the erase) + online count, printer, till's "Cloud copy" line + PIN.
 5. cleanUpStep3_DeletePhotos only days later: Cloudinary deletes are final. Old Pos* and Meetings tabs: owner may delete by hand, they are in the backup.
@@ -35,4 +35,6 @@ Owner: website + POS functional and in sync. Now: erase all stores/records of mw
 - Formatter rewrites whole JS files on Edit/Write: patch with a script. Fetch before every push. Bash hook: <=10 separators, <=500 chars. gh api REST only.
 
 ## open-questions
+- simple-kiri-shop#280 (task list + this file): draft, merge on the owner's ask.
+- Google Cloud session control in the Admin console: owner to say what it is set to; do not advise a longer time without weighing security.
 - Was step 2 already run? Did the owner mean to merge mwakete-pos#24?
