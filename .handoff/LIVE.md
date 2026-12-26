@@ -1,18 +1,17 @@
 # LIVE handoff (telegraphic)
-updated: 2026-12-26 07:00 UTC (POS activity log copy = mwakete-pos#32, draft, owner asked to merge)
+updated: 2026-12-26 07:10 UTC (POS activity log copy live; rules not published yet)
 
 ## goal
 Owner: website + POS functional and in sync; tills linked safely for all stores. Repos: simple-kiri-shop (Apps Script + Pages), mwakete-pos (Firebase PWA).
 
 ## next-steps  <!-- resume here -->
-1. mwakete-pos#32 (activity log copy to the cloud, cache v52): merge ONLY on the owner's ask, once checks pass. Then update TASKS.md.
-2. After #32: owner publishes `firestore.rules` from main (Firebase console > Firestore > Rules). Workflow deploys hosting only, never rules. File also holds the #24 stores rules. Give exact steps.
-3. Owner tests: unlock a till with current PIN (#30), small sale syncs (#31), link a till with a code + sale lowers online count, printer page, Google sign-in on a phone (#271).
-4. Offered, not asked: a screen to read other tills' logs.
+1. Owner publishes `firestore.rules` from main (Firebase console > Firestore > Rules). Workflow deploys hosting only, never rules. File also holds the #24 stores rules. Steps given in chat. Done when Business setup > Activity log says "Cloud copy: up to date".
+2. Owner tests: unlock a till with current PIN (#30), small sale syncs (#31), link a till with a code + sale lowers online count, printer page, Google sign-in on a phone (#271).
+3. Offered, not asked: a screen to read other tills' logs.
 
 ## state
 - live: backend postill1-2026-12-26 = repo, 58 of 58 files identical (check run 51907853873)
-- live: POS #25-#31 + #24, cache v51. Site: #268, #269, #271, sw v265
+- live: POS #25-#32 + #24, cache v52. Site: #268, #269, #271, sw v265
 - #30: PBKDF2 PINs, "Forgot the PIN?" by account password. #31: restored records pending, cloud copy read when a re-send is refused, sync in rounds of 200
 - #24 (vendor sign-up, central stores): merged 26 Dec 06:34 UTC from the owner's GitHub account, NOT by this session. Flag off by default. Owner told, not yet confirmed.
 - #32 verified: 549 unit, 71 rules (emulator), 29 browser suites, real sync code against new and earlier rules. #24 merged into it.
@@ -38,4 +37,4 @@ Owner: website + POS functional and in sync; tills linked safely for all stores.
 - Bash hook: <=10 separators, <=500 chars, no inline Python; use scratchpad scripts. gh api REST only.
 
 ## open-questions
-- Merge mwakete-pos#32? Did the owner mean to merge #24, and pilot it?
+- Did the owner mean to merge #24, and pilot it?
