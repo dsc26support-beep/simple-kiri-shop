@@ -1,12 +1,12 @@
 # LIVE handoff (telegraphic)
-updated: 2026-12-27 (owner reports the erase DONE, all 3 steps, backup deleted; next: admin back in + test data)
+updated: 2026-12-27 (platform tested incl. the live site, no serious faults; owner asked to merge #280)
 
 ## goal
 Owner: website + POS functional and in sync. Now: erase all stores/records of mwakete.com, load the test data, test everything, then real sellers. Repos: simple-kiri-shop (Apps Script + Pages), mwakete-pos (Firebase PWA).
 
 ## next-steps  <!-- resume here -->
-1. Owner says cleanUpStep1-3 all ran fine and the backup copy is deleted (no log seen; not verified from here). Which version ran step 2 is unknown.
-2. Awaiting from the owner: stores page empty? admin opened (new account with the admin email -> seller portal -> second code)? If "no store": empty CustomerId on the ADMIN row, Owners tab.
+1. simple-kiri-shop#280 (live check workflow + notes, draft): merge ONLY on the owner's ask.
+2. Awaiting: admin opened (new account with the admin email -> seller portal -> second code)? If "no store": empty CustomerId on the ADMIN row, Owners tab. Live store list is empty (checked 27 Dec), so the erase worked.
 3. Then: different email, store named exactly "Nei Recharge", island/village + pick-up on, run addTestProducts (TestData.gs) until 150. Later removeTestProducts, before real sellers.
 4. Then by hand with the owner: real order on a phone incl. both emails, Google sign-in, one real till linked with a code + online count, printer, till's "Cloud copy" line + PIN.
 5. Old Pos* and Meetings tabs: owner may delete by hand; no backup copy any more, only version history.
@@ -15,7 +15,8 @@ Owner: website + POS functional and in sync. Now: erase all stores/records of mw
 - live: backend cleanup2-2026-12-27, version 116 (run 52011127027, confirmed). Site sw v265. POS #25-#32 + #24, cache v52, firestore.rules published by the owner (not verified)
 - erased (owner's word, 27 Dec). Recoverable: rows via Sheet version history, backup + Drive files in the bin for 30 days; Cloudinary photos gone. Before: 7 stores, 577 rows, 45 orders (24 under none of the 7), 1 paid at Nei Recharge. Owner: all mine or tests.
 - tested 27 Dec: journey from empty 145/145 (tests/verify-journey.js), website 172, backend 91, POS 549 unit + 71 rules + 29 browser. 3 first-run failures = busy machine or my copy without build tools; pass alone.
-- unverified: live site by hand, real email, Google sign-in, real till/printer/phone, live cloud
+- tested 27 Dec, second round: live site + backend + POS 66/66 from GitHub (run 52022179384), Google's sign-in window opens; 269 backend actions by outsiders + harmful text 40/40; two tills + real backend sources 20/20 (about 5 s to follow a sale); accessibility 87 page views, 3 minor.
+- unverified: real emails, a finished Google sign-in, real till/printer, POS cloud account (rules published by the owner)
 
 ## decisions (why)
 - #279: clean-up erases Mwakete accounts, and admin signs in through one. actionOwnerFromCustomer matches CustomerId first and email only for unlinked rows, so the ADMIN row must be untied. Test signs in as admin after the erase.
@@ -27,6 +28,8 @@ Owner: website + POS functional and in sync. Now: erase all stores/records of mw
 
 ## gotchas
 - brandsync.e2e (POS) fails under load: the test's own check lands while the debounced one runs and is skipped. Test race, till retries by itself.
+- mwakete.com and script.google.com are unreachable here, but GitHub runners reach them: use Actions > Live check (tests/live/live-check.js, read-only; runner's own Chrome, Playwright cannot install a browser there).
+- Online orders show on tills as "held", stock drops at handover (by design). Live backend answers in 1-4 s.
 - Order rooms: only the seller can cancel. Invoices: seller switches them on and the buyer asks for one.
 - Every till must be updated; below v50 upgraded PINs are unreadable. After a restore the OWNER syncs first. Previews (pr-NN .web.app) hit the REAL store.
 - A new backend tab must go on one of CleanUp.gs's two lists. Undo of step 2: Sheet version history; tills relink.
@@ -35,6 +38,6 @@ Owner: website + POS functional and in sync. Now: erase all stores/records of mw
 - Formatter rewrites whole JS files on Edit/Write: patch with a script. Fetch before every push. Bash hook: <=10 separators, <=500 chars. gh api REST only.
 
 ## open-questions
-- simple-kiri-shop#280 (task list + this file): draft, merge on the owner's ask.
+- Offered, not asked: keyboard scrolling for the order-room list and an admin list.
 - Google Cloud session control in the Admin console: owner to say what it is set to; do not advise a longer time without weighing security.
 - Did the owner mean to merge mwakete-pos#24?
