@@ -132,7 +132,9 @@ const WANT = 'This store has been deleted. Contact now via the Help and support 
     const hits = require('child_process')
       .execSync("grep -rno \"[^\\n]\\{0,8\\}admin@mwakete.com\" /home/user/simple-kiri-shop/assets/js /home/user/simple-kiri-shop/apps-script || true",
         { encoding: 'utf8' }).trim().split('\n').filter(Boolean);
-    const stray = hits.filter((h) => !/mailto:admin@mwakete\.com$/.test(h) && !/\/help-content(\.min)?\.js:/.test(h));
+    const stray = hits.filter((h) => !/mailto:admin@mwakete\.com$/.test(h) && !/\/help-content(\.min)?\.js:/.test(h)
+      // The owner's own contact line in the 21-day store-check emails (5 Dec 2026).
+      && !/\/StoreExpiry\.gs:\d+:MAIL = 'admin@mwakete\.com$/.test(h));
     ok('the admin email appears only as the Help and support link target, never in message text',
       stray.length === 0, stray.join(' | '));
     ok('...and the Help Centre contact link still points at it', hits.some((h) => /help-content\.js:.*mailto:admin@mwakete\.com$/.test(h)), hits.join(' | '));

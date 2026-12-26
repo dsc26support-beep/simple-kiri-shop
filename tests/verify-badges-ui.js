@@ -41,7 +41,8 @@ const ALL = ['recommended', 'top', 'verified', 'responsive', 'delivery', 'favour
 const TOGETHER = ALL.filter((id) => id !== 'unchecked');
 
 async function open(browser, width) {
-  const ctx = await browser.newContext({ viewport: { width: width || 390, height: 844 } });
+  const ctx = await browser.newContext({ viewport: { width: width || 390, height: 844 },
+    bypassCSP: true }); // badges.js is added by this suite, which the page's own rules rightly refuse
   await ctx.route('**/macros/s/**', (r) => r.fulfill({ status: 200,
     contentType: 'application/json', body: JSON.stringify({ ok: true, products: [], stores: [] }) }));
   const page = await ctx.newPage();
@@ -85,7 +86,7 @@ const box = (page, sel) => page.evaluate((s) => {
 }, sel);
 
 (async () => {
-  const browser = await chromium.launch({ executablePath: '/opt/pw-browsers/chromium' });
+  const browser = require('./lib/no-google.js')(await chromium.launch({ executablePath: '/opt/pw-browsers/chromium' }));
 
   // ---- metadata is complete and internally consistent ---------------------
   {
@@ -263,13 +264,9 @@ const box = (page, sel) => page.evaluate((s) => {
     // rather than through the markup.
     const { ctx, page } = await open(browser, 1280);
     await render(page, ALL, { size: 'detail' });
-    const snap = await page.accessibility.snapshot();
-    const names = [];
-    (function walk(n) {
-      if (!n) return;
-      if (n.role === 'button' && n.name) names.push(n.name);
-      (n.children || []).forEach(walk);
-    })(snap);
+    const cdp = await ctx.newCDPSession(page); // page.accessibility left Playwright
+    const { nodes } = await cdp.send('Accessibility.getFullAXTree');
+    const names = nodes.filter((n) => !n.ignored && n.role && n.role.value === 'button' && n.name && n.name.value).map((n) => n.name.value);
     const badgeNames = names.filter((n) => /Seller|Recommended|Delivery|Favourite|Mwakete/.test(n));
     ok('every tappable badge has the FULL name as its accessible name',
       badgeNames.join(' | ') === 'Mwakete Recommended | Top Seller | Verified Seller | '

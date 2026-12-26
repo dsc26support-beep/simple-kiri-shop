@@ -8141,6 +8141,10 @@ html.auth-signup .auth-divider {
   margin: 0 0 var(--space-2);
 }
 .auth-card--customer .auth-provider[hidden] { display: none; }
+/* Its place is held while Google's script loads, so "Continue as guest" does
+   not drop under a finger already on its way. google-signin.js removes
+   data-reserve when Google can't be used, which closes the gap. */
+.auth-card--customer #google-signin-wrap[data-reserve][hidden] { display: block !important; visibility: hidden; }
 .auth-card--customer .auth-provider-btn {
   position: relative;
   box-sizing: border-box;
@@ -8748,15 +8752,15 @@ form.search-box.is-pinned::before {
 .auth-reason-note,
 .auth-page .auth-card .auth-reason-note {
   background: #e8e5f2;
-  color: #332d63;
-  border-left-color: #332d63;
+  color: var(--color-purple);
+  border-left-color: var(--color-purple);
   text-shadow: none;
 }
-.auth-page .auth-card .auth-reason-note a { color: #332d63; }
+.auth-page .auth-card .auth-reason-note a { color: var(--color-purple); }
 /* Seller sign-up, wholesaler choice: the verification-call note is a pale
    yellow box, so on the purple phone screen its text is dark purple, not the
    white the rest of the form uses (owner request, 2 Nov 2026). */
-.auth-page .auth-card .wholesaler-note { color: #332d63; }
+.auth-page .auth-card .wholesaler-note { color: var(--color-purple); }
 
 /* Store page on phones and tablets: the store as a profile (owner request,
    Nov 2026) - cover, round logo over its edge, name, status, bio with "More

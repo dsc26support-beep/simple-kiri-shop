@@ -28,7 +28,8 @@
  * is harmless; keeping the string identical keeps it auditable and lets the
  * service worker cache it like any other shell byte.
  *
- * style-src keeps 'unsafe-inline' on purpose: a handful of inline style="..."
+ * style-src names the one stylesheet Google's sign-in button loads, and
+ * keeps 'unsafe-inline' on purpose: a handful of inline style="..."
  * attributes and two <style> blocks remain, and inline CSS cannot execute
  * script, so this is not an XSS vector. Removing them is future hardening, not
  * Stage 2. (Documented in the audit.)
@@ -77,7 +78,7 @@ function directives(hashList) {
     // owner has configured Web Push (APP_CONFIG.PUSH_CONFIG) and a shopper opts
     // in (push-register.js / firebase-messaging-sw.js). Inert otherwise.
     "script-src 'self' https://accounts.google.com https://connect.facebook.net https://cdn.jsdelivr.net https://www.gstatic.com " + hashList.join(' '),
-    "style-src 'self' 'unsafe-inline'",
+    "style-src 'self' 'unsafe-inline' https://accounts.google.com/gsi/style",
     "img-src 'self' data: blob: https://res.cloudinary.com https://*.googleusercontent.com https://drive.google.com",
     "font-src 'self' data:",
     // *.googleapis.com / firebaseinstallations: FCM token registration during

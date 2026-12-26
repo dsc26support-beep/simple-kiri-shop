@@ -15,7 +15,7 @@ const J = (x) => JSON.stringify(x);
 const PAGES = ['customer-login.html', 'owner/login.html', 'owner/forgot-password.html'];
 
 (async () => {
-  const browser = await chromium.launch({ executablePath: '/opt/pw-browsers/chromium' });
+  const browser = require('./lib/no-google.js')(await chromium.launch({ executablePath: '/opt/pw-browsers/chromium' }));
   const open = async (w, page, still) => {
     const ctx = await browser.newContext({ viewport: { width: w, height: 900 }, serviceWorkers: 'block', reducedMotion: still ? 'reduce' : 'no-preference' });
     await ctx.addInitScript(() => { localStorage.setItem('skiri_cookie_consent', 'true'); });

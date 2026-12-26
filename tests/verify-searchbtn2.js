@@ -81,7 +81,7 @@ const PAGES = [
     for (const [path, formSel, inputSel] of PAGES) {
       const page = await ctx.newPage();
       await page.goto(BASE + path, { waitUntil: 'load' });
-      await page.waitForSelector(`${formSel} .search-submit`, { timeout: 6000 });
+      await page.waitForSelector(`${formSel} .search-submit`, { state: 'attached', timeout: 6000 }); // hidden at rest
       await page.waitForTimeout(350); // let the collapse transition settle
       const at = await page.evaluate(probe, { formSel, inputSel });
       const name = path.split('?')[0];

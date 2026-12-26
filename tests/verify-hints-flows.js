@@ -34,7 +34,7 @@ box.ContentService = { createTextOutput: (s) => ({ s, setMimeType() { return thi
 const call = (b) => { try { return box.doPost({ postData: { contents: b } }).s; } catch (e) { return JSON.stringify({ ok: false, error: String(e.message || e) }); } };
 
 (async () => {
-  const browser = await chromium.launch({ executablePath: '/opt/pw-browsers/chromium' });
+  const browser = require('./lib/no-google.js')(await chromium.launch({ executablePath: '/opt/pw-browsers/chromium' }));
   const errors = [];
   const ctxFor = async (init) => {
     const ctx = await browser.newContext({ viewport: { width: 390, height: 844 }, serviceWorkers: 'block' });

@@ -74,7 +74,8 @@ async function makeCheckout(browser, opts) {
         email: 's@x.com', island: 'South Tarawa', deliveryPickPay: true } });
     }
     if (action === 'createOrder') {
-      if (opts.orderFails) return J({ ok: false, error: 'server sad' });
+      // Never arrived. A store that answers "no" keeps the form on screen instead (#216).
+      if (opts.orderFails) return route.abort('failed');
       return J({ ok: true, orderId: 'SKS-bong-1', total: 6, deliveryMethod: 'pickPay', deliveryCost: 0,
         items: [{ label: 'Rice 1kg', unitPrice: 6, qty: 1 }], emailedSeller: false });
     }

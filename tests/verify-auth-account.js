@@ -20,7 +20,7 @@ function mock(ctx, calls, over) {
 }
 
 (async () => {
-  const browser = await chromium.launch({ executablePath: '/opt/pw-browsers/chromium' });
+  const browser = require('./lib/no-google.js')(await chromium.launch({ executablePath: '/opt/pw-browsers/chromium' }));
 
   /* ---------- My Account ---------- */
   {
