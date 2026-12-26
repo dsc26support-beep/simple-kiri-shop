@@ -1,61 +1,61 @@
 # LIVE handoff (telegraphic)
-updated: 2026-12-25 (POS toggle merged+deployed; connect-guide doc merged; hub Steps 3-4 deferred ~2 months)
+updated: 2026-12-26 (Phase A plan merged #264; decisions locked -> #265 draft; handoff saved)
 
 ## goal
 Mwakete marketplace (mwakete.com, Apps Script + Sheet) + POS (mwakete-pos.web.app,
-Firebase). Recent: switch ON the POS->marketplace Integration Hub push + give
-owners/vendors a UI toggle and a user guide for it.
+Firebase). Recent: wire POS<->marketplace hub push (done); plan Firebase migration
+first slice = central vendor onboarding (free tier).
 
 ## next-steps
-1. HUB PUSH Steps 3-4 DEFERRED by owner ~2 months -> reminder
-   trig_018kChvPxdjp8CNdEWyhke6F fires 2027-02-25 09:00 Pacific/Tarawa into THIS
-   session. Step1 (POS_HUB=on + "Mwakete POS" connection) & Step2 (POS backend
-   Script Props MWAKETE_URL/CONN_ID/SECRET) owner-reported DONE. Remaining:
-   Step3 tick POS Settings toggle "Send in-store sales to my Mwakete online store"
-   (per-device) OR console POSDB.put("settings",{key:"mwaketeHubPush",value:true});
-   Step4 test sale -> mwakete.com/owner/integrations.html flips Connected + stock
-   drop (matches by SKU/barcode/variant, never name). Sandbox CANNOT verify.
-2. FIREBASE MIGRATION Week 1 "the seam": reminder trig_01TiiZumSCSBh4ZiHaidpWac
-   fires 2027-01-23 09:00 Pacific/Tarawa.
-3. (Optional) "Install Android app" button in POS index.html.
+1. MERGE #265 (draft, docs) — locks the 3 Phase A decisions into the plan doc.
+2. BUILD Firebase Phase A (fresh session recommended): per docs/firebase-phase-a-
+   onboarding.md. Free Spark plan, no Blaze. A1 data model+Rules+emulator tests,
+   A2 FirestoreBackend adapter behind seam (flag off), A3 invite-code onboarding,
+   A4 transactional stock, A5 pilot owner's shop. ASK before anything paid.
+3. HUB PUSH Steps 3-4 (owner-side): reminder trig_018kChvPxdjp8CNdEWyhke6F fires
+   2027-02-25 09:00 Pacific/Tarawa. Tick POS Settings toggle per device + test sale.
+4. FIREBASE MIGRATION Week 1 reminder trig_01TiiZumSCSBh4ZiHaidpWac fires
+   2027-01-23 09:00 Pacific/Tarawa.
+5. (Optional) "Install Android app" button in POS index.html.
 
 ## state (DONE + merged)
-- POS TOGGLE mwakete-pos#23 MERGED + Firebase-deployed (live on mwakete-pos.web.app):
-  Settings checkbox reads/writes mwaketeHubPush; no console needed. 444 POS tests.
-- CONNECT GUIDE: shareable page claude.ai/artifact/PwA3wnH8Cf1QExDsf6Qbv2 (private
-  to owner; share via page Share menu) + repo docs/pos-connect-guide.md MERGED
-  (simple-kiri-shop#263, main 205b549). Store-owner 4-step walkthrough.
-- CHAT CHIPS #262 MERGED; dead-page fixes #256/#257/#259/#260/#261 MERGED.
-- ANDROID APK live; CLASP rotation done (getVersion nodiag1-2026-12-16).
-- HUB CODE both sides merged & live: marketplace IntegrationHub.gs+posPush (in
-  nodiag1, since #227); mwakete-pos #20 signer/#21 frontend/#22 doc (main 37de108).
+- Hub push CODE live both sides (marketplace in nodiag1-2026-12-16; mwakete-pos
+  #20/#21/#22 merged, main 120005d). POS Settings TOGGLE #23 merged+deployed.
+- Provisioning Steps 1-2 owner-reported done; Steps 3-4 deferred to Feb reminder.
+- Docs: connect guide #263 (docs/pos-connect-guide.md) + page
+  claude.ai/artifact/PwA3wnH8Cf1QExDsf6Qbv2; Phase A plan #264
+  (docs/firebase-phase-a-onboarding.md); decisions update #265 (draft).
+- Full handoff doc: Drive Claude Handoffs/simple-kiri-shop/
+  20261226-0008-pos-hub-firebase-phase-a + repo .handoff/ same name.
+- Earlier: chat chips #262; dead-page fixes #256/#257/#259/#260/#261; APK; clasp.
 
 ## decisions (why)
-- Vendors connect the SAME way, each with their OWN POS + OWN Google backend/Sheet;
-  Mwakete does NOT auto-create/populate a vendor's Sheet. Hub syncs only once they
-  set that up themselves. POS_HUB=on is platform-admin (per-store enable).
-- Toggle: label.check in settingsForm, boolean in settings store, SW cache
-  v43->v44. No push behaviour change (off unless setting true + Google backend).
-- Secret stays in POS backend only; never browser/Git/chat.
-- No cost (Apps Script+Sheets) -> no approval gate.
+- PHASE A (owner-approved defaults 2026-12-26): vendor identity = INVITE CODES
+  owner issues (curated, paste-one-code; not open email signup); hub push STAYS on
+  Apps Script in Phase A ($0; moves to Function in Phase B); PILOT owner's own shop
+  first then a friendly vendor.
+- Vendor onboarding = central ownership under Mwakete, Firebase multi-tenant (one
+  shared backend, vendor=document), NOT per-vendor Sheets/Apps Script. Phase A free
+  (Firestore+Rules+client txns, no Functions); Blaze deferred to Phase B.
+- Hub push: server-side signed in POS backend; secret only in Script Props, never
+  browser/Git/chat; off by default; match by SKU/barcode/variant never name;
+  cash=paid, card/mobile=recorded.
 
 ## gotchas
-- *** mwakete-pos LOCAL CLONE origin/main CACHED STALE (stuck old ref). git fetch
-  returns stale; gh api shows TRUE main. To branch off real main: gh api
-  .../commits/main for sha, then git fetch origin <sha>, branch off FETCH_HEAD.
-  simple-kiri-shop origin/main fetches fine. ***
-- POS/GCP owned by admin@mwakete.com (NOT gmail). script.google.com +
-  mwakete-pos.web.app NOT reachable from sandbox -> provisioning owner-side only;
-  POS Firebase deploy verified via Actions run, not curl.
-- NEVER handle the hub Secret (dashboard-generated, shown once, owner-entered).
-- gh api REST only; PR body -F body=@file. simple-kiri-shop dev branch
-  claude/kiribati-shoppers-landing-bpvk5q (squash -> reset --hard origin/main +
-  force-with-lease; "Cannot force-push" remote line is benign). mwakete-pos: fresh
-  claude/<topic>-<ts> branch. gitleaks reruns each commit.
+- *** mwakete-pos LOCAL CLONE git fetch serves STALE origin/main. Use gh api
+  .../commits/main for sha -> git fetch origin <sha> -> branch off FETCH_HEAD.
+  simple-kiri-shop fetches fine. ***
+- POS/GCP owned by admin@mwakete.com (NOT gmail). Cost: ALWAYS ask.
+- script.google.com + mwakete-pos.web.app NOT reachable from sandbox -> owner-side
+  + verify Firebase deploys via Actions run. NEVER handle the hub Secret.
+- gh api REST only; PR body -F body=@file; ready/merge via .../pulls/N/ccr/
+  ready_for_review + PUT merge squash + full sha; "Cannot force-push" line benign.
+- simple-kiri-shop squash-merge -> reset --hard origin/main + force-with-lease;
+  mwakete-pos fresh claude/<topic>-<ts> branch.
 - JS/CSS auto-formatter reformats on Edit/Write -> patch via /tmp python script
   through Bash. Bash hook: <=10 seps, <=500 chars, no inline multi-stmt python.
-- Owner asked for 10-100 word answers (as of late in session).
+- Owner prefers short (10-100 word) chat answers.
 
 ## open-questions
-- Do Steps 3-4 at the Feb reminder or sooner? Migration defaults OK / start at
-  Jan reminder or sooner? Want a short per-till "tick this box" card too?
+- Merge #265? Build Phase A now (fresh session) or at the Jan reminder? Hub Steps
+  3-4 at Feb reminder or sooner?
