@@ -1,0 +1,30 @@
+# Looks at the LIVE site, backend and POS as a visitor. Read-only: no sign-in,
+# no orders, nothing written, no secrets. Run it by hand (Actions -> Live check
+# -> Run workflow) or by changing the check itself in a pull request.
+name: Live check
+
+on:
+  workflow_dispatch:
+  pull_request:
+    paths:
+      - 'tests/live/**'
+      - '.github/workflows/live-check.yml'
+
+permissions:
+  contents: read
+
+jobs:
+  look:
+    name: Look at the live site
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Install a browser
+        run: |
+          npm install --no-save --no-package-lock playwright@1.56.1
+          npx playwright install --with-deps chromium
+      - run: node tests/live/live-check.js
