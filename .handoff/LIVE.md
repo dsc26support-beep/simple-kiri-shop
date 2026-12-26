@@ -1,13 +1,16 @@
 # LIVE handoff (telegraphic)
-updated: 2026-12-26 07:10 UTC (POS activity log copy live; rules not published yet)
+updated: 2026-12-26 (owner wants mwakete.com's stores and records erased; plan given, NOTHING deleted)
 
 ## goal
 Owner: website + POS functional and in sync; tills linked safely for all stores. Repos: simple-kiri-shop (Apps Script + Pages), mwakete-pos (Firebase PWA).
 
 ## next-steps  <!-- resume here -->
-1. Owner publishes `firestore.rules` from main (Firebase console > Firestore > Rules). Workflow deploys hosting only, never rules. File also holds the #24 stores rules. Steps given in chat. Done when Business setup > Activity log says "Cloud copy: up to date".
-2. Owner tests: unlock a till with current PIN (#30), small sale syncs (#31), link a till with a code + sale lowers online count, printer page, Google sign-in on a phone (#271).
-3. Offered, not asked: a screen to read other tills' logs.
+1. Owner asked to erase all stores and contents of mwakete.com; chose "Delete everything for good" and says all stores are theirs or tests. Asked: build the clean-up tool? WAIT for yes. Building deletes nothing.
+2. If yes: editor-only tool like apps-script/TestData.gs (not reachable from the web): preview (store names + counts per tab) -> owner checks the list -> tool copies the Sheet (dated), refuses without a backup -> typed confirmation -> delete. Then photos/documents in Drive + Cloudinary.
+   Keep: owner's admin row (ADMIN_EMAILS), Categories, BadgeConfig, Script Properties, tab headers, site pages, backend, POS and its Firebase data.
+3. Owner to report the till's "Cloud copy" line (rules published 26 Dec per owner, not verified) and whether the PIN worked.
+4. Do NOT link a till before the clean-up: links and matched products go with the stores. Test with a new store after.
+5. Google sign-in on a phone (#271). Offered, not asked: a screen to read other tills' logs.
 
 ## state
 - live: backend postill1-2026-12-26 = repo, 58 of 58 files identical (check run 51907853873)
@@ -18,6 +21,8 @@ Owner: website + POS functional and in sync; tills linked safely for all stores.
 - unverified: live site by hand, real till, real printer, live cloud, whether live rules = main's rules, firebase-cloud e2e (cannot run here)
 
 ## decisions (why)
+- Erase: preview + backup first, because this session cannot see the Sheet (not in the connected Google account), so "all mine or tests" is unchecked. Advised hiding stores instead (Status -> expired, reversible, StoreExpiry.gs); owner may still choose it.
+- No store delete exists in the backend: product delete only archives, admin can suspend (revokes sessions, emails the seller).
 - #32 differs from mwakete-pos#2: one refused entry is passed over (lost answer + new person on a shared till would block the log for good); marker kept per business (another business must not get the earlier one's entries); administrator role left out (not live).
 - Log copy runs with FirebaseBackend only, not #24's stores backend (no audit support there).
 - #31: #2's version alone would get genuine sales refused (other writer, or mwakete notes on the sale) and drop them from reports.
@@ -30,6 +35,7 @@ Owner: website + POS functional and in sync; tills linked safely for all stores.
 - Previews (pr-NN .web.app) hit the REAL store: do not link or publish there.
 - After a restore the OWNER must sync first: a cashier cannot read others' records, so they are refused on that till.
 - POS_HUB is one global switch.
+- Sheet copy holds personal data and does not copy Script Properties. Real sales may need their invoices kept for tax.
 - clasp invalid_grant = owner renews env secret CLASPRC_JSON. Never secrets in chat. Any cost: ASK.
 - Site browser suites: servers on 8099 and 8100, 4 at a time, about 11 minutes; re-run a failure alone.
 - Formatter rewrites whole JS files on Edit/Write: patch with a script.
@@ -37,4 +43,5 @@ Owner: website + POS functional and in sync; tills linked safely for all stores.
 - Bash hook: <=10 separators, <=500 chars, no inline Python; use scratchpad scripts. gh api REST only.
 
 ## open-questions
-- Did the owner mean to merge #24, and pilot it?
+- Build the clean-up tool, or hide the stores instead?
+- Did the owner mean to merge mwakete-pos#24, and pilot it?
