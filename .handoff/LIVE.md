@@ -1,5 +1,5 @@
 # LIVE handoff (telegraphic)
-updated: 2026-12-26 (Phase A plan merged #264; decisions locked -> #265 draft; handoff saved)
+updated: 2026-12-26 (Phase A plan+decisions merged #264/#265; BUILD queued as task card task_0abf66b2, fresh session)
 
 ## goal
 Mwakete marketplace (mwakete.com, Apps Script + Sheet) + POS (mwakete-pos.web.app,
@@ -7,9 +7,12 @@ Firebase). Recent: wire POS<->marketplace hub push (done); plan Firebase migrati
 first slice = central vendor onboarding (free tier).
 
 ## next-steps
-1. MERGE #265 (draft, docs) — locks the 3 Phase A decisions into the plan doc.
-2. BUILD Firebase Phase A (fresh session recommended): per docs/firebase-phase-a-
-   onboarding.md. Free Spark plan, no Blaze. A1 data model+Rules+emulator tests,
+1. #264 + #265 MERGED (plan + decisions). BUILD queued as a spawn_task card
+   (task_0abf66b2, "Build Firebase Phase A") for the owner to launch as a FRESH
+   session (machine or cloud). If owner can't find the card, offer to launch a
+   cloud session directly. The card's prompt carries full spec + all gotchas.
+2. BUILD Firebase Phase A — per docs/firebase-phase-a-onboarding.md. Target repo
+   = mwakete-pos. Free Spark only, no Blaze. A1 data model+Rules+emulator tests,
    A2 FirestoreBackend adapter behind seam (flag off), A3 invite-code onboarding,
    A4 transactional stock, A5 pilot owner's shop. ASK before anything paid.
 3. HUB PUSH Steps 3-4 (owner-side): reminder trig_018kChvPxdjp8CNdEWyhke6F fires
