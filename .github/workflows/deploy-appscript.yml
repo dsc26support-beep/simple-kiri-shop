@@ -75,20 +75,7 @@ jobs:
           cp .clasp.json /tmp/live/.clasp.json
           sed -i 's#"rootDir": *"apps-script"#"rootDir": "."#' /tmp/live/.clasp.json
           (cd /tmp/live && npx --yes @google/clasp@2 pull)
-          live=$(cd /tmp/live && ls | grep -E '\.(gs|json)$' | grep -v '^\.clasp' | sort)
-          repo=$(cd apps-script && ls | grep -E '\.(gs|json)$' | sort)
-          echo "Only in the LIVE project (a deploy would DELETE these):"
-          comm -23 <(echo "$live") <(echo "$repo") | tee /tmp/remote_only.txt
-          echo "Only in the repo (a deploy would ADD these):"
-          comm -13 <(echo "$live") <(echo "$repo")
-          echo "Changed:"
-          for f in $(comm -12 <(echo "$live") <(echo "$repo")); do
-            cmp -s "/tmp/live/$f" "apps-script/$f" || echo "$f"
-          done
-          if [ -s /tmp/remote_only.txt ]; then
-            echo "::error::The live project has files the repo does not. Deploying would delete them. Add them to apps-script/ first."
-            exit 1
-          fi
+          bash tools/compare-appscript.sh /tmp/live apps-script
 
       - name: Push and publish
         if: ${{ inputs.mode == 'deploy' }}
