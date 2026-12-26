@@ -83,6 +83,8 @@ var PUBLIC_POST_ACTIONS = [
   'posPush',
   // Store name and logo kept in step with the POS (StoreBrandSync.gs). Same signed-connection proof as posPush; no seller session.
   'posBrandSync',
+  // One stock count for the store and every POS till (PosStockSync.gs). Same signed-connection proof.
+  'posStockSync',
   // Job chat and fee agreement (Deliveries.gs, driver wallet phase 2). Off unless the wallet covers the driver.
   'txJobMessage', 'txProposeFee', 'txAgreeFee', 'driverJobMessage', 'driverProposeFee', 'driverAgreeFee',
   // The seller's payment to Mwakete for a wallet job (phase 3). The admin steps are in the admin list below.
@@ -121,6 +123,8 @@ var PROTECTED_POST_ACTIONS = [
   'posHubStatus', 'createPosConnection', 'rotatePosSecret', 'updatePosConnection', 'setPosConnectionState', 'testPosWebhook',
   'listIntegrationMappings', 'saveIntegrationMapping', 'retireIntegrationMapping', 'listIntegrationEvents', 'resolveIntegrationEvent', 'listExternalSales',
   'listIntegrationOutbox', 'retryIntegrationOutbox', 'sendIntegrationOutboxNow',
+  // The same stock round for a till signed in to the store account (PosStockSync.gs). Needs the owner session, not POS_HUB.
+  'posStockSyncOwner',
   // Marketing engine - every one checks isOwnerAdmin inside (Marketing.gs).
   'getMarketingOverview', 'createMarketingCampaign', 'setMarketingCampaignStatus', 'setMarketingPaused',
   'getInvoiceSettings', 'saveInvoiceSettings', 'previewInvoiceDesign', 'sendInvoice', 'listOrderDocuments', 'getCampaignStudio', 'setStoreBrandColor', 'getStoreLogoData', 'saveCampaignDraft', 'startCampaignPayment', 'submitCampaignPayment', 'campaignAction',
@@ -169,7 +173,7 @@ var CHAT_SUSTAINED_WINDOW_SECONDS = 60;
 // /exec?action=getVersion answers that in one click. Bump this whenever the
 // apps-script/ files change, then confirm the live URL echoes the new value
 // after redeploying (see README.md).
-var APP_VERSION = 'nodiag1-2026-12-16';
+var APP_VERSION = 'posstock1-2026-12-26';
 
 /**
  * Identity for chat rate limiting: a vendor calling with a session token is
@@ -343,6 +347,7 @@ function actionCheckSetup() {
   if (typeof walletBalance !== 'function') missingFiles.push('DriverWallet.gs');
   if (typeof actionPosPush !== 'function') missingFiles.push('IntegrationHub.gs');
   if (typeof runPosOutbox !== 'function') missingFiles.push('IntegrationOutbox.gs');
+  if (typeof actionPosStockSync !== 'function') missingFiles.push('PosStockSync.gs');
   // Storefront / checkout / messaging files whose absence takes a whole public
   // flow down. Inventory.gs joined after a deploy that omitted it threw
   // "availableOf is not defined" on every product list and blanked the whole
@@ -640,6 +645,7 @@ function doPost(e) {
         case 'txMarkDriverPaid': return jsonOut(actionTxMarkDriverPaid(body));
         case 'posPush': return jsonOut(actionPosPush(body));
         case 'posBrandSync': return jsonOut(actionPosBrandSync(body));
+        case 'posStockSync': return jsonOut(actionPosStockSync(body));
         case 'smsPairDevice': return jsonOut(actionSmsPairDevice(body));
         case 'smsDeviceSync': return jsonOut(actionSmsDeviceSync(body));
         case 'smsDeviceRotate': return jsonOut(actionSmsDeviceRotate(body));
@@ -727,6 +733,7 @@ function doPost(e) {
         case 'getInventory': return jsonOut(actionGetInventory(owner));
         case 'receiveStock': return jsonOut(actionReceiveStock(owner, body));
         case 'adjustStock': return jsonOut(actionAdjustStock(owner, body));
+        case 'posStockSyncOwner': return jsonOut(actionPosStockSyncOwner(owner, body));
         case 'updateStockSettings': return jsonOut(actionUpdateStockSettings(owner, body));
         case 'listStockMovements': return jsonOut(actionListStockMovements(owner, body));
         case 'listInventoryConnections': return jsonOut(actionListInventoryConnections(owner));
