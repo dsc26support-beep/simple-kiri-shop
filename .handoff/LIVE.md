@@ -10,13 +10,12 @@ Firebase). Keeping them functional + in sync; migrating onboarding to Firebase.
    photo upload as first field, category helper text removed, best-6-by-name category
    suggestions. Preview mwakete-pos--pr-34-rvb99b8y.web.app. Owner to merge (deploys live
    POS). Built by session_01QFKXAL7MvuC3ygpuvZ7Prw (v2; v1 died on 5-hr limit).
-1. CATALOGUE SYNC-DOWN build STILL ON HOLD. Watch now trig_013bCCMFQ448oc3PgEYW5ckc (~3h,
-   fires 15:52 UTC; cadence widened from 45min since the parallel session is idle/blocked,
-   low collision risk) guards Phase A rules + auto-starts the build once parallel session
-   session_01QFKXAMSqyphREZn6J3Pr31 finishes (still BLOCKED ~1.5h, open ask "merge PR 278 +
-   deploy backend?"). Spec: docs/pos-catalogue-import-spec.md. Backstop reminder
-   trig_01BDG3MKV3Tb33QwqnNWjueR fires 2026-12-27 07:04 UTC if build still not started.
-   Rules checked 12:50 UTC: intact (852 lines, 3 markers) — no collision.
+1. CATALOGUE SYNC-DOWN build STILL ON HOLD. Watch now trig_01JkTUSNxbLVE1bkzRKSmMS7 (~3h,
+   next 18:54 UTC) guards Phase A rules + auto-starts the build once parallel session
+   session_01QFKXAMSqyphREZn6J3Pr31 finishes (still BLOCKED ~4.5h as of 15:52, open ask
+   "merge PR 278 + deploy backend?"). Spec: docs/pos-catalogue-import-spec.md. Backstop
+   reminder trig_01BDG3MKV3Tb33QwqnNWjueR fires 2026-12-27 07:04 UTC if still unstarted.
+   Rules rechecked 15:52 UTC: intact (852 lines, 3 markers) — no collision.
 2. #274 (simple-kiri-shop, draft): drafts-only CLAUDE.md rule — owner merge.
 3. HUB PUSH Steps 3-4 (owner-side): reminder trig_018kChvPxdjp8CNdEWyhke6F 2027-02-25.
    FIREBASE migration Week 1: reminder trig_01TiiZumSCSBh4ZiHaidpWac 2027-01-23.
