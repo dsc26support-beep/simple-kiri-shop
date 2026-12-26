@@ -102,7 +102,8 @@ function addTestProducts() {
     var price = Math.round((2 + Math.random() * (type === 'product' ? 60 : 120)) * 2) / 2;
     var res = actionCreateOrUpdateProduct(owner, {
       name: it.name,
-      description: 'Test listing for trying out Mwakete - not a real item. ' + TEST_DATA_TAG,
+      // The cards show the description, so it starts with what the item is.
+      description: it.name.slice(TEST_DATA_PREFIX.length) + ' - test listing, not a real item. ' + TEST_DATA_TAG,
       category: it.category,
       listingType: type,
       variants: [{ label: type === 'product' ? 'Standard' : type === 'rental' ? 'Per day' : 'Per job', price: price,

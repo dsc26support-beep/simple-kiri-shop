@@ -16,7 +16,7 @@
  *   cleanUpStep3_DeletePhotos()  later, when sure: the photos and documents of
  *                                the erased records, read from the backup copy.
  *
- * Kept: the admin's own account (ADMIN_EMAILS), the settings tabs below, every
+ * Kept: the admin's own store account (ADMIN_EMAILS), the settings tabs below, every
  * tab with its headings, Script Properties, the site and this backend. A tab
  * this file does not know is left alone and named in the preview.
  *
@@ -233,18 +233,26 @@ function cleanUpStep2_Erase() {
 
   var msg = 'Done. Every store and record is erased; your admin account and the settings are kept.\n' +
     'Backup: "' + state.backupName + '" in your Google Drive. It holds personal details, so do not share it.\n' +
-    'Sign in again on mwakete.com. Photos are still stored: run cleanUpStep3_DeletePhotos when you are sure.';
+    'Create your Mwakete account again on mwakete.com with the admin email, then open the seller portal. Photos are still stored: run cleanUpStep3_DeletePhotos when you are sure.';
   Logger.log(msg);
   return msg;
 }
 
-/** Deletes every Owners row but the admin's, whose row is not rewritten. Returns the addresses that are gone. */
+/**
+ * Deletes every Owners row but the admin's. Returns the addresses that are gone.
+ * The admin signs in with a Mwakete account, and those are erased too: the
+ * admin's row lets go of the old one (CustomerId), or a new account with the
+ * same email would find no store and nobody could get in (actionOwnerFromCustomer).
+ * No other cell of that row is touched.
+ */
 function cleanUpOwners_(sheet) {
   var slugs = [];
   cleanUpRows_(sheet).filter(function (o) { return !cleanUpKeepsOwner_(o); }).reverse().forEach(function (o) {
     slugs.push(String(o.StoreSlug || ''));
     sheet.deleteRow(o.__row);   // from the bottom up, so the numbers above stay right
   });
+  var link = getHeaders(sheet).indexOf('CustomerId') + 1;
+  if (link) cleanUpRows_(sheet).forEach(function (o) { if (o.CustomerId) sheet.getRange(o.__row, link).setValue(''); });
   return slugs.filter(String);
 }
 

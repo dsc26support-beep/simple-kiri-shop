@@ -14,7 +14,9 @@ know are left alone and named in the preview.
    erased yet. If a store or an order is real, stop here.
 2. Type the words it shows (for example `ERASE 5 STORES`) in the yellow cell. Choose `cleanUpStep2_Erase`, press **Run**.
    It copies the spreadsheet, checks the copy, then erases. If it stops at the time limit, run it again.
-3. Look at mwakete.com and sign in again as admin.
+3. Look at mwakete.com. Create a Mwakete account again with the admin email, then open the seller portal: the admin
+   store opens after the emailed code. (With the first version of the tool, `cleanup1`, empty the `CustomerId` cell of
+   the ADMIN row in the Owners tab first.)
 4. Later, when sure: `cleanUpStep3_DeletePhotos` removes the photos and documents, using the list in the backup.
 
 It refuses when nothing was previewed, the preview is older than a day, the words are not typed, something was added
