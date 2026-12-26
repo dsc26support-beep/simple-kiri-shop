@@ -67,3 +67,10 @@ free tier) in a spawned cloud session.
 ## open-questions
 - Review + merge the build's draft PR when it lands? Enable owner's-shop pilot
   (owner action in Firebase)? Hub Steps 3-4 at Feb reminder or sooner?
+- NEW IDEA raised by owner (not yet built): CATALOGUE SYNC-DOWN — a vendor who
+  already listed products on mwakete.com then adopts the POS has no one-click
+  import. Hub push is only POS->marketplace today. Proposed: a one-time "Import my
+  Mwakete products" POS-onboarding step seeding the POS catalogue from the
+  vendor's marketplace listings, matched by SKU/barcode (same ids the hub uses);
+  then hub push keeps stock synced. Free-tier; pairs with categories + Firebase
+  onboarding. Offered to spec+build in a session; owner has not said go yet.
