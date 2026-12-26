@@ -1,5 +1,5 @@
 # LIVE handoff (telegraphic)
-updated: 2026-12-26 01:03 (Firebase Phase A BUILD running in cloud session; plan+decisions merged)
+updated: 2026-12-26 04:43 (2 cloud build sessions running: Phase A + categories; this session held open to relay both pings)
 
 ## goal
 Mwakete marketplace (mwakete.com, Apps Script + Sheet) + POS (mwakete-pos.web.app,
@@ -7,11 +7,16 @@ Firebase). Now: building Firebase Phase A (central multi-tenant vendor onboardin
 free tier) in a spawned cloud session.
 
 ## next-steps
-1. CHECK build session: get_session session_01QFKXAMEudxvEB7dkSfGn4J (claude-code-
-   remote MCP). Builds in mwakete-pos per docs/firebase-phase-a-onboarding.md ->
-   DRAFT PR when done. It reports to the PARENT session_01LL4zeXbguGkxEngs6QC8bj,
-   NOT a fresh session -> poll get_session / list_sessions(children:true). When PR
-   lands: review, owner merges. Do NOT enable for a real vendor without owner OK.
+1. TWO cloud build sessions running (report to THIS parent session_01LL4zeXbguGkxEngs6QC8bj;
+   check via get_session / list_sessions(children:true)). This session is being
+   KEPT OPEN to relay their pings to the owner:
+   a. PHASE A: session_01QFKXAMEudxvEB7dkSfGn4J — builds Firebase Phase A in
+      mwakete-pos per docs/firebase-phase-a-onboarding.md -> draft PR. Don't enable
+      for a real vendor without owner OK.
+   b. CATEGORIES: session_01QFKXAM7JVQR3owwSJNTz4i — single-source categories:
+      marketplace upload uses assets/js/categories.js; POS product form tags a
+      marketplace category (POS sync mechanism = session's call). Draft PR per repo.
+   When a PR lands: review, owner merges.
 2. HUB PUSH Steps 3-4 (owner-side): reminder trig_018kChvPxdjp8CNdEWyhke6F fires
    2027-02-25 09:00 Pacific/Tarawa. Tick POS Settings toggle per device + test sale.
 3. FIREBASE MIGRATION Week 1 reminder trig_01TiiZumSCSBh4ZiHaidpWac fires
@@ -19,9 +24,10 @@ free tier) in a spawned cloud session.
 4. (Optional) "Install Android app" button in POS index.html.
 
 ## state
-- running: build cloud session session_01QFKXAMEudxvEB7dkSfGn4J (opus, mwakete-pos).
-  First try session_01QFKXANBEA3nVeEDfXoGgHS died on shared 5-hr limit (0 progress),
-  ARCHIVED; relaunched after reset.
+- running: Phase A build session_01QFKXAMEudxvEB7dkSfGn4J (opus, mwakete-pos; first
+  try session_01QFKXANBEA3nVeEDfXoGgHS died on shared 5-hr limit, ARCHIVED, relaunched).
+- running: categories build session_01QFKXAM7JVQR3owwSJNTz4i (opus, simple-kiri-shop
+  checkout; adds mwakete-pos itself). Two draft PRs expected.
 - done+merged: Phase A PLAN #264 + decisions #265 (docs/firebase-phase-a-onboarding.md).
   Hub push code live both sides (#20/#21/#22, marketplace nodiag1-2026-12-16); POS
   toggle #23 merged+deployed; provisioning Steps 1-2 owner-done; connect guide #263
