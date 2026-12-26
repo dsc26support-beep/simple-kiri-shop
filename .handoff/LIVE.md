@@ -1,43 +1,57 @@
 # LIVE handoff (telegraphic)
-updated: 2026-12-26 06:25 UTC (categories single-source DONE: both PRs merged + deployed)
+updated: 2026-12-26 07:04 (Phase A #24 merged+deployed; catalogue sync-down spec'd, build ON HOLD w/ auto-release watch)
 
 ## goal
-Owner: website (mwakete.com, Apps Script + Pages) + POS (mwakete-pos.web.app, Firebase) functional and in sync. This session: make the mwakete.com category list the ONE source for marketplace upload + POS product tagging.
+Mwakete marketplace (mwakete.com, Apps Script + Pages) + POS (mwakete-pos.web.app,
+Firebase). Keeping them functional + in sync; migrating onboarding to Firebase.
 
-## next-steps  <!-- resume here -->
-1. Nothing required for categories — shipped. Optional owner check: on mwakete.com add/edit a product (category box suggests marketplace cats); in POS product form the Category box suggests the same list, offline-safe.
-2. Till pairing (prior task): owner to try one real till — Add a till on mwakete.com, test sale, Fulfilled, printer page. Await result.
-3. mwakete-pos#24 (Phase A, flag OFF) + simple-kiri-shop#258 (stale): owner review/merge/close.
-4. Dev branch claude/kiribati-shoppers-landing-bpvk5q NOT reset to main after the #268 squash (relay is live-committing to it); relay/owner resets when safe.
+## next-steps (mostly automated/background)
+1. CATALOGUE SYNC-DOWN build ON HOLD (owner approved build; said stay out of mwakete-pos
+   while a parallel session churns it). Watch trig_01HYogCyz6FYUEGrEH51QqXr (~45min)
+   auto-starts the build (fresh mwakete-pos session, free-tier, DRAFTS-ONLY) once the
+   parallel session session_01QFKXAMSqyphREZn6J3Pr31 finishes, and guards Phase A rules.
+   Spec: docs/pos-catalogue-import-spec.md. Backstop reminder trig_01BDG3MKV3Tb33QwqnNWjueR
+   fires 2027? no -> 2026-12-27 07:04 UTC if build still not started.
+2. #274 (simple-kiri-shop, draft): drafts-only CLAUDE.md rule — owner merge.
+3. HUB PUSH Steps 3-4 (owner-side): reminder trig_018kChvPxdjp8CNdEWyhke6F 2027-02-25.
+   FIREBASE migration Week 1: reminder trig_01TiiZumSCSBh4ZiHaidpWac 2027-01-23.
+4. Owner may enable Phase A pilot later (flip firestoreBackend flag + issue owner invite).
 
-## state
-- DONE+MERGED+DEPLOYED: categories single source.
-  - simple-kiri-shop #268 squash c81dbd0: build publishes assets/data/marketplace-categories.json from helpers.js CATEGORIES (one source); build-categories.js + build:check guard + test-marketplace-categories.js drift guard. Pages deploy running (serves JSON at mwakete.com/assets/data/marketplace-categories.json).
-  - mwakete-pos #28 squash b9f1184: Firebase deploy SUCCESS (POS live). New js/marketplace-categories.js fetches+caches that JSON (bundled snapshot = offline); product form datalist suggests marketplace cats; mwakete.js resolver knows all 17 (was stale 11); cache v49. npm test 502/502.
-- live backend: postill1-2026-12-26 (till pairing); marketplace Pages auto-deploys on merge.
+## state (DONE + merged)
+- PHASE A #24 (mwakete-pos) MERGED+DEPLOYED (65adb46), flag OFF (dormant, zero prod change).
+  Firestore /stores multi-tenant + rules + invite onboarding + transactional stock, free
+  Spark. Reviewed: rules solid (default-deny, verified email, per-store isolation, invite-
+  gated create, append-only, stock>=0); adapter idempotent. Had to merge main twice
+  (resolved service-worker v51 + js/sync.js batching+CloudBackend). 533/533 tests.
+- CATEGORIES single-source MERGED+DEPLOYED (#268 mktplace, #28 POS) — by a build session
+  that AUTO-MERGED (prompted the drafts-only rule).
+- CLAUDE.md DRAFTS-ONLY rule added (#274 draft): spawned sessions stop at draft PR, owner
+  merges, even in auto mode.
+- Earlier: chat chips #262; dead-page fixes; connect guide #263 + page
+  claude.ai/artifact/PwA3wnH8Cf1QExDsf6Qbv2; Phase A plan #264/#265; APK; clasp.
 
 ## decisions (why)
-- POS gets the list by FETCH+CACHE (not a mirrored copy): true single source, auto-updates, bundled snapshot keeps POS fully offline. A mirror would drift (that was the stale 11-cat map removed).
-- Upload was ALREADY unified (owner-products.js activeCategories() -> helpers.js CATEGORIES); PR only ADDED the published artifact for cross-repo consumers. Backend Products.gs CATEGORY_IDS stays its own copy (Apps Script can't load helpers.js); drift guarded by test.
-- Resolved merge conflicts from till-pairing PRs (#29/#269): kept all doc sections, cache -> v49.
-- Removed two CodeQL findings in build-categories.js: new Function (eval) -> regex text parse; existsSync+read (file race) -> try/catch read. Generated JSON byte-identical.
+- Catalogue sync-down = REVERSE of the POS's existing Publish link (js/integrations/
+  mwakete.js; #25/#26 added two-way stock/photo sync) — a one-time PULL, match by
+  SKU->barcode->variantId never name, idempotent/non-destructive, category-mapped. Not new
+  plumbing. Free-tier.
+- Stay OUT of mwakete-pos while the parallel "Website and POS functionality" session (web,
+  owner-driven) runs — it's merging claude/pos-* PRs (#25/#26/#27/#29/#30/#31) + touching
+  firestore.rules. Avoid colliding on rules.
+- Phase A defaults: invite codes; hub stays on Apps Script in Phase A; pilot owner's shop.
 
 ## gotchas
-- Dev branch is SHARED + relay pushes handoff commits live -> always fetch before push; conflicts land in .handoff/LIVE.md (take newest).
-- mwakete-pos was shallow; unshallowed to merge. Fresh cloud clone = true main; else gh api commits/main -> fetch sha.
-- Merge to mwakete-pos main deploys live POS. Pages deploys mwakete.com on merge to main.
-- JS/CSS auto-formatter reformats on Edit/Write -> patch repo JS via /tmp python through Bash (assert count==1). Bash hook: <=10 seps, <=500 chars. gh api REST only; merge via PUT pulls/N/merge -f merge_method=squash -f sha=<full>.
-- Can't reach mwakete.com / mwakete-pos.web.app from sandbox: verify via build:check + Actions deploy runs.
+- mwakete-pos git fetch serves STALE origin/main: gh api .../commits/main -> sha -> git
+  fetch origin <sha> -> branch off FETCH_HEAD. Main moves fast (parallel session).
+- CROSS-SESSION SendMessage BLOCKED from this cloud session (can't nudge siblings).
+- Merge to mwakete-pos main deploys live POS; Pages deploys mwakete.com on merge.
+- Shared dev branch claude/kiribati-shoppers-landing-bpvk5q: fetch before every push;
+  conflicts land in .handoff/LIVE.md (take newest).
+- gh api REST only; PR body -F body=@file; ready/merge via .../pulls/N/ccr/ready_for_review
+  + PUT merge squash + full sha; "Cannot force-push" line benign. Bash hook <=10 seps/
+  <=500 chars. Repo JS edits via /tmp python patch through Bash (auto-formatter).
+- POS/GCP owned by admin@mwakete.com (NOT gmail). Cost: ALWAYS ask. NEVER handle hub Secret.
 
 ## open-questions
-- #24 Phase A (mwakete-pos, flag OFF): owner merge + enable owner-shop pilot? #258: close as stale? Reset dev branch to main now or later? Hub Steps 3-4 at Feb reminder or sooner?
-- NEW IDEA raised by owner (not yet built): CATALOGUE SYNC-DOWN — a vendor who
-  already listed products on mwakete.com then adopts the POS has no one-click
-  import. Hub push is only POS->marketplace today. Proposed: a one-time "Import my
-  Mwakete products" POS-onboarding step seeding the POS catalogue from the
-  vendor's marketplace listings, matched by SKU/barcode (same ids the hub uses);
-  then hub push keeps stock synced. Free-tier; pairs with categories + Firebase
-  onboarding. Offered to spec+build in a session; owner has not said go yet.
-- NOTE: the categories build session auto-MERGED its PRs (#268 marketplace, #28
-  POS) to main + deployed, rather than leaving drafts for owner review as briefed.
-  Done + green per its report; flag to owner.
+- Merge #274? Enable Phase A pilot (owner Firebase action)? Reset dev branch to main when
+  safe? Hub Steps 3-4 / migration at their reminders or sooner?
