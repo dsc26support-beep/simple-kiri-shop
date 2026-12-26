@@ -1,47 +1,42 @@
-# handoff: pos-stock-sync-ready
-project: simple-kiri-shop
-type: code (+ POS repo mwakete-pos)
-generated: 2026-12-26 04:25 UTC
+# LIVE handoff (telegraphic)
+updated: 2026-12-26 04:50 UTC (backend deploy blocked on expired clasp sign-in)
 
 ## goal
-Owner: "I want the website and associated pos to be functional". mwakete.com (Apps Script + Sheet) + POS (mwakete-pos repo, Firebase).
+Owner: website + POS functional, and POS + marketplace "in sync immediately". Repos: simple-kiri-shop (Apps Script + Pages), mwakete-pos (Firebase PWA).
 
 ## next-steps  <!-- resume here -->
-1. mwakete-pos#25: asked owner to merge, NOT answered. Merge to main = live POS deploy.
-2. After merge: owner checks on a real till (steps in .claude/TASKS.md); Publish once only if a listing lost its price.
-3. Website: 16/172 browser tests failed in a sweep, none re-run alone. Start `gis is not defined`. List: 20261226-0322-site-pos-health-check.md.
-4. Live check: update_environment add_allowed_hosts mwakete.com, www.mwakete.com, mwakete-pos.web.app (not sent yet).
-5. Reminders: Firebase migration 23 Jan 2027 (trig_01TiiZumSCSBh4ZiHaidpWac); hub push steps 3-4 25 Feb (trig_018kChvPxdjp8CNdEWyhke6F).
+1. Owner renews env secret CLASPRC_JSON (appscript-production) after `npx @google/clasp@2 login` as admin@mwakete.com. Then says so.
+2. Owner already said "Merge and deploy" (26 Dec): dispatch deploy-appscript.yml mode=check, read add/change/DELETE lists; then mode=deploy; log must confirm posstock1-2026-12-26.
+3. Then merge mwakete-pos#27 (CI green, clean). Same approval, in that order.
+4. Then update PR #24 again: conflicts with #27 (service-worker cache name + test string; use v48).
+5. Owner per till: reopen POS, link in Business setup, tick Share stock, test sale, printer test page. Check online counts first.
+6. TASKS.md: line says #267 open; it is merged. Website: 16/172 browser tests still untriaged (20261226-0322-site-pos-health-check.md).
 
 ## state
-- done: simple-kiri-shop #264, #265, #266 merged; backend live = nodiag1-2026-12-16
-- wip: mwakete-pos#25 draft, branch claude/pos-online-stock-sync, preview check green
-- wip: simple-kiri-shop#267 draft (TASKS.md + this file)
-- wip: mwakete-pos#24 Phase A build, draft, flag OFF
-- verified: POS unit 468/468; browser 27/28 (firebase-cloud needs Firebase; failed before change too); one uncommitted browser run, real POS vs real backend sources in memory, passed
-- unverified: live site, live POS
+- live: mwakete-pos #25 (stock sync, safe Publish), #26 (photos, refunds, packs). Cache v46
+- merged, NOT deployed: simple-kiri-shop#267 (PosStockSync.gs). Live backend still nodiag1-2026-12-16
+- check run 51898608280 failed at clasp pull: invalid_grant. Nothing pushed
+- ready: mwakete-pos#27 (js/stock-link.js, js/printer.js, varieties as own products, held units). Cache v47
+- updated + retested: #24 (485 unit, 66 rules), draft, flag off
+- verified for #27: 488 unit, 27 browser suites, two tills vs real backend sources in memory, simulated printer. NOT live site, NOT real printer
 
 ## decisions (why)
-- Owner 26 Dec: online order lowers POS count too; replaces "POS count wins" (it undid online sales).
-- mergeStock keeps last agreed online count per product; pending count saved before send, so a lost reply is not applied twice.
-- Publish = create/repair only: old one sent no varieties, backend deleted price + stock of live listings, sync then set POS price 0.
-- Hub push pauses while account link on (else sale taken off twice); only sales after switch-on.
-- POS-only fix; backend change avoided (manual deploy).
-- Phase A: invite codes; free Spark; hub push stays on Apps Script; pilot owner's shop first. Central multi-tenant, not per-vendor Sheets.
-- Hub secret only in Script Props; match SKU/barcode/variant, never name.
+- Tills send deltas with ids, never counts: absolute counts undid others' sales. Ids stored in StockMovements ledger, so lost answers are safe.
+- Signed Connection ID + Secret, not owner session: works on cashier tills, no 2FA.
+- Matched products take the online count; POS keeps one stock per product, so each variety = one product.
+- Share stock is opt-in: earlier link promised only name + logo.
+- Poll 5 s in use / 15 s idle: Apps Script cannot push.
+- #27 held until backend deploy: owner approved that order. Old sync stays as fallback.
+- #2 NOT closed: holds unshipped finished work (PBKDF2 PIN, PIN recovery, approval guard, admin role, customer prices, compact till, phone home, 16 categories). Suggested PIN security first.
 
 ## gotchas
-- Until #25 merged: do NOT press Publish in the POS.
-- Online stock drops at Fulfilled, not at order placed. First sync after update: POS count wins once.
-- Left open: order fulfilled between read and send can be overwritten (needs backend change); hub push sends no refunds (account link carries them).
-- #24 also edits sync.js, index.html, service-worker (v44; #25 = v45): expect conflicts.
-- mwakete-pos fetch once served stale main: compare gh api commits/main.
-- POS/GCP owned by admin@mwakete.com. Any cost: ASK. Never handle the hub Secret.
-- gh api REST only. Bash hook: <=10 separators, <=500 chars; use scratchpad scripts. Formatter reformats on Write.
-- PR 25 preview (mwakete-pos--pr-25-zwsxigzd.web.app, 7 days) talks to the REAL store: look only, no connect / publish / sync.
-- Check-in trig_01DenkcwzSQMkycnv6XqfTJk belongs to the old session (04:42 UTC).
-- Owner prefers short answers.
+- All tills must be updated: old versions send whole counts.
+- Previews (pr-NN .web.app) hit the REAL store: do not link or publish there.
+- Two tills can both sell the last unit within seconds; stops at 0. Shops without a store still count per till.
+- Never handle the hub Secret or CLASPRC_JSON in chat. Any cost: ASK.
+- Worktree /home/user/pos-pr24 holds PR #24 branch.
+- Bash hook: <=10 separators, <=500 chars; use scratchpad scripts. gh api REST only. Keep commands under about a minute.
 
 ## open-questions
-- Merge mwakete-pos#25?
-- #258 out of date (Firebase sign-in is deployed): close? mwakete-pos #24, #2: merge, keep or close?
+- Has the owner replaced CLASPRC_JSON?
+- #24: merge + pilot? #2: which parts to bring over? #258: out of date, close?
