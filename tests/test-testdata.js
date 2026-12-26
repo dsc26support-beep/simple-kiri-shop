@@ -25,6 +25,7 @@ let msg = box.addTestProducts();
 const added = mine();
 ok('adds 150 test products to Nei Recharge', added.length === 150, msg);
 ok('every name starts "TEST - " and is unique', added.every((p) => p.Name.indexOf('TEST - ') === 0) && new Set(added.map((p) => p.Name)).size === 150);
+ok('the cards show the description: each says what the item is, and that it is a test', new Set(added.map((p) => p.Description)).size === 150 && added.every((p) => p.Description.indexOf(p.Name.slice(7)) === 0 && /not a real item/.test(p.Description)), added[0].Description);
 const cats = {}; added.forEach((p) => { cats[p.Category] = (cats[p.Category] || 0) + 1; });
 const counts = Object.values(cats);
 ok('spread evenly over the categories (no Other)', !cats.other && Math.max(...counts) - Math.min(...counts) <= 1, JSON.stringify(cats));

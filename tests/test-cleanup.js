@@ -399,6 +399,32 @@ function shop(over) {
   );
 }
 
+/* ---- the admin can get in afterwards ---- */
+{
+  const s = shop({
+    Owners: [['OwnerId', 'StoreName', 'StoreSlug', 'Email', 'Phone', 'Status', 'CustomerId', 'ApprovalStatus'],
+      ['adm', 'Admin', 'admin', 'boss@mwakete.com', '07300002', 'active', 'cust_old', 'approved'],
+      ['o1', 'Tia Store', 'tia', 'tia@x.com', '', 'active', 'cust_tia', 'approved']],
+    Customers: [['CustomerId', 'Name', 'Email', 'Phone', 'EmailVerified', 'CreatedAt', 'UpdatedAt', 'PasswordHash'],
+      ['cust_old', 'Boss', 'boss@mwakete.com', '', 'true', '', '', '']],
+    CustomerSessions: [['Token', 'CustomerId', 'CreatedAt', 'ExpiresAt']],
+    CustomerCodes: [['Token', 'Email', 'Code', 'Purpose', 'Name', 'Phone', 'CreatedAt', 'ExpiresAt', 'Attempts']],
+    TwoFACodes: [['Token', 'OwnerId', 'Code', 'Purpose', 'CreatedAt', 'ExpiresAt', 'Attempts']]
+  });
+  Object.assign(s.box.__props, { PASSWORD_ITERATIONS: '1000' });
+  s.box.cleanUpStep1_Preview();
+  s.type('ERASE 1 STORE');
+  s.box.cleanUpStep2_Erase();
+  // Google counts only rows that hold something; the harness keeps blank ones.
+  Object.values(s.box.__sheets).forEach((x) => { x.grid = x.grid.filter((r, i) => i === 0 || r.some((v) => v !== '')); });
+  ok('the admin row keeps everything but the link to the erased account', JSON.stringify(s.rows('Owners')) === JSON.stringify([['adm', 'Admin', 'admin', 'boss@mwakete.com', '07300002', 'active', '', 'approved']]), JSON.stringify(s.rows('Owners')));
+  const reg = s.box.actionRegisterCustomer({ name: 'Boss', email: 'boss@mwakete.com', password: 'correct horse 9 battery' });
+  const code = s.box.__sheets.CustomerCodes.objects().pop();
+  const acc = s.box.actionVerifyCustomerEmail({ token: reg.pendingToken, code: code.Code });
+  const back = s.box.actionOwnerFromCustomer({ customerToken: acc.token });
+  ok('a new account with the admin email opens the admin store (with its emailed code)', back.ok && back.twoFactorRequired === true, JSON.stringify(back));
+}
+
 /* ---- stopped half-way ---- */
 {
   const s = shop();
