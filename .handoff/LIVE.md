@@ -1,5 +1,5 @@
 # LIVE handoff (telegraphic)
-updated: 2026-12-26 06:00 UTC (till pairing LIVE; owner linking tills)
+updated: 2026-12-26 06:05 UTC (till pairing LIVE; owner to try one real till first)
 
 ## goal
 Owner: website + POS functional, in sync immediately; now also: link tills safely with no secret to copy, for all existing and future stores. Repos: simple-kiri-shop (Apps Script + Pages), mwakete-pos (Firebase PWA).
@@ -13,7 +13,8 @@ Owner: website + POS functional, in sync immediately; now also: link tills safel
 
 ## state
 - live: backend postill1-2026-12-26 (deploy run 51905556310, version 114, confirmed); seller page #269; POS #25-#27, #29, cache v48
-- mwakete-pos#24: main merged in again, cache v49, draft, flag off
+- mwakete-pos#24: main merged in again, 503 unit pass, cache v49, draft, flag off
+- simple-kiri-shop#270: notes only, draft, owner may merge
 - verified: 23 pairing checks, 88 backend suites, 492 POS unit, 27 POS browser suites (invoices failed once under load, then 3/3), verify-pos-hub 15/15, real seller page + real till vs real backend sources in memory
 - unverified: live site, real till, real printer
 
