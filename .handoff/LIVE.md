@@ -1,41 +1,41 @@
 # LIVE handoff (telegraphic)
-updated: 2026-12-26 06:45 UTC (POS safer backup restore live)
+updated: 2026-12-26 07:00 UTC (POS activity log copy = mwakete-pos#32, draft, owner asked to merge)
 
 ## goal
 Owner: website + POS functional and in sync; tills linked safely for all stores. Repos: simple-kiri-shop (Apps Script + Pages), mwakete-pos (Firebase PWA).
 
 ## next-steps  <!-- resume here -->
-1. Owner: link one real till with a code (mwakete.com > POS & Integrations > Add a till), test sale, Fulfilled test, printer test page. Await result.
-2. Owner: phone check of customer-login.html (guest button stays still, real Google sign-in works).
-3. Owner: unlock a real till with the current PIN after #30. Decisions: mwakete-pos#24 pilot? rest of mwakete-pos#2 (activity log in the cloud, administrator role, customer prices, screens)?
+1. mwakete-pos#32 (activity log copy to the cloud, cache v52): merge ONLY on the owner's ask, once checks pass. Then update TASKS.md.
+2. After #32: owner publishes `firestore.rules` from main (Firebase console > Firestore > Rules). Workflow deploys hosting only, never rules. File also holds the #24 stores rules. Give exact steps.
+3. Owner tests: unlock a till with current PIN (#30), small sale syncs (#31), link a till with a code + sale lowers online count, printer page, Google sign-in on a phone (#271).
+4. Offered, not asked: a screen to read other tills' logs.
 
 ## state
 - live: backend postill1-2026-12-26 = repo, 58 of 58 files identical (check run 51907853873)
-- live: POS #25-#31, cache v51 (#31 = restored records pending, cloud copy checked on refusal, sync in rounds of 200; #30 = PBKDF2 PINs + "Forgot the PIN?" by account password). Site: #268, #269, #271, sw v265
-- #271: Google button's place held on sign-in (guest link dropped 62px); sw matches pages ignoring "?" so store/product pages open offline; CSP allows accounts.google.com/gsi/style
-- #272: tools/compare-appscript.sh compares .js downloads with .gs repo files; stops on live-only files or empty download
-- verified: 172/172 site browser suites (verify-chevron failed under load, test fixed, then 4/4 in parallel); POS 492 unit, 27 browser suites
-- unverified: live site by hand, real till, real printer, real Google sign-in after #271
-- mwakete-pos#24: draft, flag off, main merged in, cache v49: now behind live v51, needs main merged in
+- live: POS #25-#31 + #24, cache v51. Site: #268, #269, #271, sw v265
+- #30: PBKDF2 PINs, "Forgot the PIN?" by account password. #31: restored records pending, cloud copy read when a re-send is refused, sync in rounds of 200
+- #24 (vendor sign-up, central stores): merged 26 Dec 06:34 UTC from the owner's GitHub account, NOT by this session. Flag off by default. Owner told, not yet confirmed.
+- #32 verified: 549 unit, 71 rules (emulator), 29 browser suites, real sync code against new and earlier rules. #24 merged into it.
+- unverified: live site by hand, real till, real printer, live cloud, whether live rules = main's rules, firebase-cloud e2e (cannot run here)
 
 ## decisions (why)
-- 16 failing suites: 4 real site faults fixed, rest out-of-date tests or Google's own frame error (second Google host blocked here). Google kept out of 7 suites via tests/lib/no-google.js, so the jump got its own check.
-- #272 kept apart from #271: owner's merge approval covered the website fixes only.
-- One-time code swapped for a per-till key: no secret to copy, one till removable alone. posTill rows: stock + name/logo only.
+- #32 differs from mwakete-pos#2: one refused entry is passed over (lost answer + new person on a shared till would block the log for good); marker kept per business (another business must not get the earlier one's entries); administrator role left out (not live).
+- Log copy runs with FirebaseBackend only, not #24's stores backend (no audit support there).
+- #31: #2's version alone would get genuine sales refused (other writer, or mwakete notes on the sale) and drop them from reports.
+- mwakete-pos#2 stays open. Left in it: administrator role, per-product customer prices, compact till, phone home screen, 16 categories (compare with #28).
+- One-time code swapped for a per-till key: no secret to copy, one till removable alone.
 - Tills send deltas with ids, never counts. Matched products take the online count. Each variety = one POS product.
-- mwakete-pos#2 NOT closed: unshipped finished work. Its approval-PIN guard was already live, not repeated. #258 closed (outdated).
 
 ## gotchas
-- Every till must be updated: older POS versions send whole counts.
+- Every till must be updated: older POS versions send whole counts. Below v50 upgraded PINs are unreadable.
 - Previews (pr-NN .web.app) hit the REAL store: do not link or publish there.
 - After a restore the OWNER must sync first: a cashier cannot read others' records, so they are refused on that till.
 - POS_HUB is one global switch.
-- Rolling the POS back below v50 makes upgraded PINs unreadable.
-- clasp invalid_grant = owner renews env secret CLASPRC_JSON as admin@mwakete.com. Never secrets in chat. Any cost: ASK.
-- Site browser suites: servers on 8099 and 8100, 4 at a time takes about 11 minutes; re-run a failure alone.
+- clasp invalid_grant = owner renews env secret CLASPRC_JSON. Never secrets in chat. Any cost: ASK.
+- Site browser suites: servers on 8099 and 8100, 4 at a time, about 11 minutes; re-run a failure alone.
 - Formatter rewrites whole JS files on Edit/Write: patch with a script.
-- Other sessions push to the same repos: fetch first. Worktree /home/user/pos-pr24 = PR #24 branch.
+- Other sessions push to and merge in the same repos: fetch before every push.
 - Bash hook: <=10 separators, <=500 chars, no inline Python; use scratchpad scripts. gh api REST only.
 
 ## open-questions
-- See next-steps 3.
+- Merge mwakete-pos#32? Did the owner mean to merge #24, and pilot it?
