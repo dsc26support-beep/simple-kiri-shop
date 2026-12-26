@@ -106,6 +106,40 @@ New:
 - **Limits (unchanged):** 2,000 rows and 200 new products per import.
 - **Photos are not imported.** A file only carries text. Photos are added in the product form.
 
+## Category taxonomy: one source of truth
+
+The category list has exactly one source: the `CATEGORIES` array in
+`assets/js/helpers.js`. Everything else reads it through `activeCategories()`:
+
+| Reader | How |
+|---|---|
+| Categories page (`categories.html`) + browse rail | `categories.js` → `activeCategories()` |
+| Seller upload form (`owner/products.html`) | `owner-products.js` `fillCategoryOptions()` → `activeCategories()`, narrowed to the chosen listing type. The `<select id="product-category">` ships empty and is filled from this list — there is no hand-written option list in the HTML. |
+| Backend validation (`apps-script/Products.gs`) | `CATEGORY_IDS` — a copy of the same ids. Apps Script cannot load `helpers.js`, so it keeps its own list; `tests/test-marketplace-categories.js` fails if the two id sets drift. |
+
+So the marketplace upload and the categories page already draw from the same
+list; nothing had to be rewired to unify them.
+
+### Published artifact for other apps (`assets/data/marketplace-categories.json`)
+
+So that apps **outside this repo** — above all the standalone Mwakete POS
+(`mwakete-pos.web.app`) — can share the one list instead of keeping their own,
+the build publishes it as static JSON:
+
+- **Generated**, never hand-edited, by `tools/build-categories.js` from
+  `helpers.js` (`npm run build`). It is the `activeCategories()` projection:
+  active categories, ordered by `order`, each with `id`, `label`, `order`,
+  `popular`, `types`.
+- **Guarded** by `build:check` (the CI gate) — editing `helpers.js` without
+  rebuilding fails the build, exactly like every other generated file.
+- **Served** by GitHub Pages at
+  `https://mwakete.com/assets/data/marketplace-categories.json` (nothing in
+  `_config.yml` excludes `assets/`).
+
+The POS fetches this once, caches it for offline use, and falls back to a
+bundled snapshot — so marketplace category changes flow to the POS on their
+own, with no POS redeploy, while the POS stays usable offline.
+
 ## Not built, and why
 
 | Item | Reason |

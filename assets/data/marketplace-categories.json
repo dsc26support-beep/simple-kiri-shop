@@ -1,0 +1,180 @@
+{
+  "source": "mwakete.com marketplace category taxonomy - generated from assets/js/helpers.js (CATEGORIES). Do not edit by hand.",
+  "schema": 1,
+  "categories": [
+    {
+      "id": "food",
+      "label": "Food & Groceries",
+      "order": 1,
+      "popular": true,
+      "types": [
+        "product",
+        "service"
+      ]
+    },
+    {
+      "id": "fashion",
+      "label": "Fashion & Beauty",
+      "order": 2,
+      "popular": true,
+      "types": [
+        "product",
+        "service"
+      ]
+    },
+    {
+      "id": "electronics",
+      "label": "Electronics & Phones",
+      "order": 3,
+      "popular": true,
+      "types": [
+        "product",
+        "rental",
+        "service"
+      ]
+    },
+    {
+      "id": "home",
+      "label": "Home & Living",
+      "order": 4,
+      "popular": true,
+      "types": [
+        "product",
+        "rental",
+        "service"
+      ]
+    },
+    {
+      "id": "building",
+      "label": "Building & Hardware",
+      "order": 5,
+      "popular": false,
+      "types": [
+        "product",
+        "rental",
+        "service"
+      ]
+    },
+    {
+      "id": "vehicles",
+      "label": "Vehicles & Transport",
+      "order": 6,
+      "popular": true,
+      "types": [
+        "product",
+        "rental",
+        "service"
+      ]
+    },
+    {
+      "id": "fishing",
+      "label": "Fishing & Marine",
+      "order": 7,
+      "popular": false,
+      "types": [
+        "product",
+        "rental",
+        "service"
+      ]
+    },
+    {
+      "id": "agriculture",
+      "label": "Agriculture & Local Products",
+      "order": 8,
+      "popular": false,
+      "types": [
+        "product",
+        "service"
+      ]
+    },
+    {
+      "id": "handicrafts",
+      "label": "Handicrafts & Souvenirs",
+      "order": 9,
+      "popular": false,
+      "types": [
+        "product"
+      ]
+    },
+    {
+      "id": "property",
+      "label": "Property & Accommodation",
+      "order": 10,
+      "popular": false,
+      "types": [
+        "rental",
+        "service"
+      ]
+    },
+    {
+      "id": "services",
+      "label": "Services",
+      "order": 11,
+      "popular": true,
+      "types": [
+        "service"
+      ]
+    },
+    {
+      "id": "education",
+      "label": "Education & Jobs",
+      "order": 12,
+      "popular": false,
+      "types": [
+        "service"
+      ]
+    },
+    {
+      "id": "events",
+      "label": "Events & Travel",
+      "order": 13,
+      "popular": false,
+      "types": [
+        "product",
+        "rental",
+        "service"
+      ]
+    },
+    {
+      "id": "solar",
+      "label": "Everything Solar",
+      "order": 14,
+      "popular": true,
+      "types": [
+        "product",
+        "rental",
+        "service"
+      ]
+    },
+    {
+      "id": "hire",
+      "label": "Hire",
+      "order": 15,
+      "popular": true,
+      "types": [
+        "rental",
+        "service"
+      ]
+    },
+    {
+      "id": "rental",
+      "label": "Rental",
+      "order": 16,
+      "popular": true,
+      "types": [
+        "rental"
+      ]
+    },
+    {
+      "id": "other",
+      "label": "Other",
+      "order": 99,
+      "popular": false,
+      "types": [
+        "product",
+        "rental",
+        "service"
+      ]
+    }
+  ]
+}
