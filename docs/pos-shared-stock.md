@@ -21,24 +21,44 @@ Code: `apps-script/PosStockSync.gs` (`posStockSync` signed, `posStockSyncOwner`
 with the owner session) and `js/stock-link.js` in the POS repo. No new sheet
 tabs or columns.
 
-## Deploy (owner)
+## Link a till (any store, no setup by Mwakete)
 
-1. GitHub > Actions > Deploy Apps Script > Run workflow, mode `check`, then
-   again with mode `deploy`.
-2. `?action=getVersion` must show `posstock1-2026-12-26`.
-
-The POS works before this step too: it keeps the earlier sync until the store
-has the update.
-
-## Set up a till
-
-1. mwakete.com > POS & Integrations: create a connection (or use the one you
-   have). Script Property `POS_HUB` must be `on`.
-2. On each till: Setup > Business setup > Keep in step with mwakete.com, paste
-   the Connection ID and Secret, link, then tick **Share stock**.
-3. Check the online stock numbers first: products found by barcode take the
+1. Check the online stock numbers: products found by barcode or SKU take the
    online count.
+2. mwakete.com > POS & Integrations > **Add a till**. A code shows for 10
+   minutes.
+3. On the till, open the POS > Business setup > Keep in step with mwakete.com.
+   Type the code and a name for the till, then **Link this till**.
 4. **Add my online products to this till** copies the rest.
 
-Update every till before you start. A till on an older POS version still sends
-whole counts and can overwrite the others.
+Or, on a till where the store owner is connected with "Connect to Mwakete",
+press **Keep this till linked**. No code is needed, and the till stays linked
+after the owner signs out.
+
+Update every till first. A till on an older POS version still sends whole
+counts and can overwrite the others.
+
+**Lost or sold a till?** POS & Integrations > the till > Remove. It stops at
+once; the other tills are not affected.
+
+## How linking is kept safe
+
+- The code works once, for 10 minutes, and only its hash is held. Guesses are
+  limited.
+- It is swapped for a key that belongs to that till. Nobody sees the key, and
+  the till's browser will sign with it but not hand it out.
+- The key works for stock, store name and logo only, for that one store. It
+  cannot send sales or refunds.
+- The stock history names the till that made each change.
+- Do not type a code on a till that is not yours: that would link it.
+
+Tills linked with a Connection ID and Secret keep working. To move one to its
+own key, unlink it and link it again with a code.
+
+Code: `apps-script/PosPairing.gs`. Needs `POS_HUB` = `on` (one switch for the
+whole marketplace, not per store).
+
+## Deploy (owner)
+
+GitHub > Actions > Deploy Apps Script, mode `check`, then `deploy`.
+`?action=getVersion` must show `postill1-2026-12-26`.
