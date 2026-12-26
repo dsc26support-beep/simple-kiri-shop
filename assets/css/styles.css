@@ -7455,8 +7455,28 @@ html.auth-required #google-signin-wrap[hidden] ~ .auth-divider {
    The button sits inside the box at its right edge (owner request, Oct 2026),
    like the eye in a password box; the box keeps room for it on the right.
    Pressing it shows one line of steps under the box. */
-.fbh-field { position: relative; }
-.fbh-field input { width: 100%; padding-right: 4.75rem; }
+.fbh-field { position: relative; display: flex; align-items: stretch; }
+.fbh-field input { flex: 1 1 auto; min-width: 0; width: auto; padding-right: 4.75rem; border-top-left-radius: 0; border-bottom-left-radius: 0; }
+/* A locked "https://m.me/" sits flush against the handle box, so the seller
+   types only their username. The prefix carries the left corners and border,
+   the input the right, so the two read as one control. Muted, no-wrap and not
+   editable; it must not crowd the Help? button or force a sideways scroll on a
+   phone, which is why the input may shrink (min-width:0). */
+.mme-prefix {
+  display: inline-flex;
+  align-items: center;
+  white-space: nowrap;
+  padding: 0 0.1rem 0 0.7rem;
+  min-height: 44px;
+  border: 1px solid var(--color-border);
+  border-right: 0;
+  border-radius: var(--radius) 0 0 var(--radius);
+  background: var(--color-bg-alt);
+  color: var(--color-muted);
+  font-size: 0.95rem;
+  -webkit-user-select: none;
+  user-select: none;
+}
 .fbh-btn {
   position: absolute;
   top: 50%;

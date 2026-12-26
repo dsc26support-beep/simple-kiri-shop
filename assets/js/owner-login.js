@@ -202,7 +202,10 @@ async function onRegister(e) {
   // is rewritten so they SEE it before the request goes out - a value that
   // changed silently on the way to the sheet is one they cannot check.
   const messenger = messengerStoredValue(messengerEl.value);
-  if (messenger) messengerEl.value = messenger;
+  // Show just the handle, beside the visible "https://m.me/" prefix: the box
+  // holds only the username the vendor owns, while the full link is what gets
+  // stored and sent.
+  if (messenger) messengerEl.value = messenger.replace(/^https:\/\/m\.me\//, '');
 
   if (Array.from(storeName).length > STORE_NAME_MAX) {
     errorEl.textContent = `Store name must be ${STORE_NAME_MAX} characters or fewer.`;

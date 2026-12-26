@@ -94,13 +94,22 @@ ok('signup label no longer says (Optional)', !/\(Optional\)/i.test(label(login, 
   label(login, 'register-messenger'));
 ok('settings label no longer says (Optional)', !/\(Optional\)/i.test(label(settings, 'contact-messenger')),
   label(settings, 'contact-messenger'));
-// Owner's wording, Oct 2026 (was "Type/Paste Profile Name here").
-ok('signup placeholder is the asked-for wording',
-  /placeholder="e\.g\. https:\/\/m\.me\/username"/.test(field(login, 'register-messenger')),
+// Owner's wording, Dec 2026: a locked "https://m.me/" prefix now sits beside a
+// handle-only box, so the box's own placeholder is just a username hint.
+ok('signup placeholder is a handle hint',
+  /placeholder="your\.name"/.test(field(login, 'register-messenger')),
   field(login, 'register-messenger'));
 ok('settings placeholder matches it',
-  /placeholder="e\.g\. https:\/\/m\.me\/username"/.test(field(settings, 'contact-messenger')),
+  /placeholder="your\.name"/.test(field(settings, 'contact-messenger')),
   field(settings, 'contact-messenger'));
+// The locked prefix is the half the seller must NOT edit; it must render on
+// both forms, immediately before the handle box.
+ok('signup shows the locked https://m.me/ prefix beside the box',
+  /<span class="mme-prefix"[^>]*>https:\/\/m\.me\/<\/span>\s*<input id="register-messenger"/.test(login),
+  'prefix span missing before #register-messenger');
+ok('settings shows the locked https://m.me/ prefix beside the box',
+  /<span class="mme-prefix"[^>]*>https:\/\/m\.me\/<\/span>\s*<input id="contact-messenger"/.test(settings),
+  'prefix span missing before #contact-messenger');
 ok('signup marks the field required', / required[ >]/.test(field(login, 'register-messenger')),
   field(login, 'register-messenger'));
 ok('settings does NOT, so existing stores can still save',
@@ -176,8 +185,10 @@ ok('messengerUrl still normalizes a legacy bare handle on read',
   await page.waitForTimeout(700);
   ok('a pasted Facebook link is sent as an m.me link',
     posted && posted.messenger === 'https://m.me/bong.store', posted && posted.messenger);
-  ok('and the box shows the vendor what was saved',
-    (await page.locator('#register-messenger').inputValue().catch(() => '')) === 'https://m.me/bong.store'
+  // The box holds only the handle now - the visible prefix supplies the rest -
+  // while the stored/sent value (asserted just above) is the full m.me link.
+  ok('and the box shows the vendor the handle that was saved',
+    (await page.locator('#register-messenger').inputValue().catch(() => '')) === 'bong.store'
     || page.url().includes('settings.html'), page.url());
   ok('no page errors', errs.length === 0, errs.join(' | '));
   await ctx.close();
