@@ -38,7 +38,7 @@ const rgb = s => s.replace(/\s+/g, '');
     const page = await ctx.newPage();
     await page.setViewportSize({ width: 390, height: 800 });
     await page.goto(BASE + '/' + p, { waitUntil: 'load' });
-    await page.waitForSelector('.search-box button[type="submit"]');
+    await page.waitForSelector('.search-box button[type="submit"]', { state: 'attached' }); // hidden on a phone until something is typed
     await page.fill('.search-box input[type="search"]', 'r');
     await page.waitForTimeout(300);
     const s = await state(page);

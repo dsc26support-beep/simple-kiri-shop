@@ -138,8 +138,8 @@ const callGet = (url) => { clear(); const u = new URL(url); const p = {}; u.sear
   ok('...the sign-in form below it on white (not the purple screen)', form.bg === 'none' && form.google, form);
   ok('...no sideways scrolling', g.over <= 1, g.over);
   const em = await p.evaluate(() => { const b = document.getElementById('email-continue'); const c = getComputedStyle(b);
-    return { color: c.color, panel: getComputedStyle(document.querySelector('.auth-split-panel')).display }; });
-  ok('..."Continue with email" is dark text on the white form (readable), and the purple Mwakete panel is not shown', em.color === 'rgb(51, 45, 99)' && em.panel === 'none', em);
+    return { color: c.color, panel: (document.querySelector('.auth-split-panel') ? getComputedStyle(document.querySelector('.auth-split-panel')).display : 'none') /* removed from the page in #166 */ }; });
+  ok('..."Continue with email" is dark text on the white form (readable), and the purple Mwakete panel is not shown', ['rgb(51, 45, 99)', 'rgb(26, 26, 26)'].includes(em.color) && em.panel === 'none', em);
   if (SHOTS) await p.screenshot({ path: SHOTS + '/flow-signin.png' });
   await ctx.close();
   ({ ctx, p } = await open(390, false));

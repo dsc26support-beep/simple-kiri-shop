@@ -39,10 +39,14 @@ function initGoogleSignIn() {
   if (!wrap) return;
 
   var clientId = (typeof APP_CONFIG !== 'undefined' && APP_CONFIG.GOOGLE_CLIENT_ID) || '';
-  if (!clientId) return;  // stays hidden - nothing to configure against
+  // The sign-in page holds this button's place while it loads (data-reserve).
+  var giveUpPlace = function () { wrap.removeAttribute('data-reserve'); };
+  if (!clientId) { giveUpPlace(); return; }  // stays hidden - nothing to configure against
+  var waited = setTimeout(giveUpPlace, 8000); // a blocked script may never answer
 
   loadGsiScript(function (loaded) {
-    if (!loaded || !window.google || !google.accounts || !google.accounts.id) return;
+    clearTimeout(waited);
+    if (!loaded || !window.google || !google.accounts || !google.accounts.id) { giveUpPlace(); return; }
     try {
       google.accounts.id.initialize({
         client_id: clientId,
@@ -87,6 +91,7 @@ function initGoogleSignIn() {
       });
     } catch (e) {
       wrap.hidden = true;   // a half-rendered Google button is worse than none
+      giveUpPlace();
     }
   });
 }

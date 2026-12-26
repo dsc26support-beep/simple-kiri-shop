@@ -11,7 +11,7 @@ const R = []; const ok = (n, c, e) => R.push([c ? 'PASS' : 'FAIL', n, e === unde
 const SHOT = process.env.SHOT_DIR || '';
 
 (async () => {
-  const browser = await chromium.launch({ executablePath: '/opt/pw-browsers/chromium' });
+  const browser = require('./lib/no-google.js')(await chromium.launch({ executablePath: '/opt/pw-browsers/chromium' }));
   const errors = [];
   const open = async (path, ua, owner) => {
     const ctx = await browser.newContext({ viewport: { width: 390, height: 844 }, serviceWorkers: 'block', userAgent: ua });

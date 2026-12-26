@@ -58,7 +58,8 @@ const PAGES = ['index.html', 'store.html?store=bong', 'product.html?store=bong&p
       const tag = `${w}px ${path.split('?')[0]}`;
       // Below computer width a store page has no red header (owner, 1 Nov
       // 2026): its menu is on the cover, and Tips / My Account are in it.
-      if (w < 1024 && path.startsWith('store.html')) {
+      // A product page has the same store cover.
+      if (w < 1024 && /^(store|product)\.html/.test(path)) {
         const c = await p.evaluate(() => ({ header: getComputedStyle(document.querySelector('header.site-header')).display,
           onCover: !!document.querySelector('#sp-cover .header-menu-btn'),
           items: Array.from(document.querySelectorAll('#header-menu-panel .header-menu-label')).map((e) => e.textContent.trim()),

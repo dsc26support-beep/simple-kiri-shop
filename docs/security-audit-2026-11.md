@@ -141,7 +141,7 @@ base-uri 'self';
 object-src 'none';
 script-src 'self' <14 SHA-256 inline hashes>
            https://accounts.google.com https://connect.facebook.net https://cdn.jsdelivr.net;
-style-src  'self' 'unsafe-inline';
+style-src  'self' 'unsafe-inline' https://accounts.google.com/gsi/style;
 img-src    'self' data: blob: https://res.cloudinary.com https://*.googleusercontent.com https://drive.google.com;
 font-src   'self' data:;
 connect-src 'self' https://script.google.com https://script.googleusercontent.com

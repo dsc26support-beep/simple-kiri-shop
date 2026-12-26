@@ -87,15 +87,12 @@ const ph = (page) => page.$eval('#search-input', (el) => el.placeholder);
   /* ---- what a screen reader gets ---------------------------------------- */
   {
     const { ctx, page } = await open(browser, '/index.html');
+    // The browser's own accessibility tree (page.accessibility left Playwright).
+    const cdp = await ctx.newCDPSession(page);
     const nameOf = async () => {
-      const snap = await page.accessibility.snapshot();
-      let found = null;
-      (function walk(n) {
-        if (!n) return;
-        if ((n.role === 'searchbox' || n.role === 'textbox') && !found) found = n.name;
-        (n.children || []).forEach(walk);
-      })(snap);
-      return found;
+      const { nodes } = await cdp.send('Accessibility.getFullAXTree');
+      const box = nodes.find((n) => !n.ignored && n.role && /^(searchbox|textbox)$/.test(n.role.value));
+      return box && box.name ? box.name.value : null;
     };
     const first = await nameOf();
     await page.waitForTimeout(4200);
@@ -211,8 +208,9 @@ const ph = (page) => page.$eval('#search-input', (el) => el.placeholder);
         text: el.textContent.replace(/\s+/g, ' ').trim()
       };
     });
-    ok('footer keeps only Terms and Privacy: ' + path,
-      f && f.links.join('|') === 'Terms|Privacy', f ? f.links.join(' | ') : 'no footer');
+    // The homepage also leads sellers to the free POS (#228).
+    ok('footer keeps only Terms and Privacy (and Free POS on the homepage): ' + path,
+      f && f.links.join('|') === (path === '/index.html' ? 'Free POS|Terms|Privacy' : 'Terms|Privacy'), f ? f.links.join(' | ') : 'no footer');
     ok('and none of the removed links survive: ' + path,
       f && !/Browse All Stores|Vendor Login|Enquiry|Help and support/.test(f.text), f && f.text);
     await ctx.close();

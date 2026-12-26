@@ -131,7 +131,7 @@ ok('messengerUrl still normalizes a legacy bare handle on read',
 
 /* ---------- live ---------- */
 (async () => {
-  const browser = await chromium.launch({ executablePath: '/opt/pw-browsers/chromium' });
+  const browser = require('./lib/no-google.js')(await chromium.launch({ executablePath: '/opt/pw-browsers/chromium' }));
   const ctx = await browser.newContext({ viewport: { width: 390, height: 844 } });
   let posted = null;
   await ctx.route('**/macros/s/**', (r) => {

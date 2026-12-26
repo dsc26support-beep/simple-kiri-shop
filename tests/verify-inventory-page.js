@@ -58,6 +58,8 @@ const ITEMS = [
   await page.fill('#inv-search', '');
 
   // Receive: first attempt has no connection -> honest error, then retry with the same request id.
+  // Clear of the bottom bar first, as a person would scroll it.
+  await page.$eval('.inv-row[data-variant-id="v1"] [data-act="receive"]', (b) => b.scrollIntoView({ block: 'center' }));
   await page.click('.inv-row[data-variant-id="v1"] [data-act="receive"]');
   ok('panel opens with the current numbers', /10 in stock, 2 held by orders, 8 available/.test(await page.textContent('#inv-panel-sub')));
   await page.click('#inv-submit');

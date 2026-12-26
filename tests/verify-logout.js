@@ -57,8 +57,11 @@ const tokenOf = (page) => page.evaluate(() => {
   try { return localStorage.getItem('skiri_customer_token'); } catch (e) { return 'ERR'; }
 });
 
+// What Google's script leaves behind, near enough: a button in our box.
+const GOOGLE_STAND_IN = 'window.google={accounts:{id:{initialize(){},renderButton(h){h.appendChild(document.createElement("div")).style.height="40px";}}}};';
+
 (async () => {
-  const browser = await chromium.launch({ executablePath: '/opt/pw-browsers/chromium' });
+  const browser = require('./lib/no-google.js')(await chromium.launch({ executablePath: '/opt/pw-browsers/chromium' }));
 
   // --- the button is there and wired ---------------------------------------
   {
@@ -149,6 +152,7 @@ const tokenOf = (page) => page.evaluate(() => {
     const ctx = await browser.newContext({ viewport: { width: 390, height: 844 } });
     await ctx.route('**/script.google.com/**', (r) => r.fulfill({ status: 200,
       contentType: 'application/json', body: JSON.stringify({ ok: true }) }));
+    await ctx.route('https://accounts.google.com/**', (r) => r.fulfill({ contentType: 'text/javascript', body: GOOGLE_STAND_IN }));
     const page = await ctx.newPage();
     await page.goto(BASE + '/index.html', { waitUntil: 'domcontentloaded' });
     await page.evaluate(() => { try {
@@ -169,6 +173,29 @@ const tokenOf = (page) => page.evaluate(() => {
     // button sideways. Both of those were real measured shifts on the way here:
     // 0.0124 from a deferred un-hide, then 0.0027 horizontal from the text fill.
     ok('pre-filling shifts nothing at all', cls === 0, 'CLS ' + cls.toFixed(4));
+    await ctx.close();
+  }
+
+  // --- Google's button arriving late must not push "Continue as guest" -------
+  for (const google of ['late', 'blocked']) {
+    const ctx = await browser.newContext({ viewport: { width: 390, height: 844 }, serviceWorkers: 'block' });
+    await ctx.route('**/script.google.com/**', (r) => r.fulfill({ status: 200, contentType: 'application/json', body: '{"ok":true}' }));
+    await ctx.route('https://accounts.google.com/**', async (r) => {
+      if (google === 'blocked') return r.abort();
+      await new Promise((d) => setTimeout(d, 1200));
+      return r.fulfill({ contentType: 'text/javascript', body: GOOGLE_STAND_IN });
+    });
+    const page = await ctx.newPage();
+    await page.addInitScript(() => { try { localStorage.setItem('skiri_cookie_consent', 'true'); } catch (e) {} });
+    await page.goto(BASE + '/customer-login.html', { waitUntil: 'domcontentloaded' });
+    await page.waitForTimeout(700);
+    const top = () => page.$eval('#guest-continue', (e) => Math.round(e.getBoundingClientRect().top));
+    const before = await top();
+    await page.waitForTimeout(1300);
+    const after = await top();
+    const shown = await page.isVisible('#google-signin-wrap');
+    if (google === 'late') ok('Google arriving late: "Continue as guest" stays where it was', shown && before === after, before + ' -> ' + after);
+    else ok('Google blocked: no gap is left where its button would be', !shown && await page.$eval('#google-signin-wrap', (e) => e.offsetHeight === 0));
 
     const inlineGuard = require('fs')
       .readFileSync('/home/user/simple-kiri-shop/customer-login.html', 'utf8');

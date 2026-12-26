@@ -19,7 +19,7 @@
 // PREVIOUS stylesheet and only refreshes it in the background - the change
 // appears one load late, which reads as "my fix didn't ship". Renaming the
 // cache makes activate() drop the old one, so the next load fetches fresh.
-var CACHE = 'mwakete-v264';
+var CACHE = 'mwakete-v265';
 
 // Separate cache for cross-origin product/logo photos. Cache-first is safe here
 // because every uploaded image has a unique URL (Drive file id / Cloudinary
@@ -228,12 +228,17 @@ self.addEventListener('fetch', function (event) {
   // the load after that is fresh.
   if (req.mode === 'navigate') {
     event.respondWith(
-      caches.match(req).then(function (cached) {
+      // One saved copy per page, whatever follows the "?": store.html?store=a
+      // and store.html?store=b are the same file, and the page reads the
+      // address itself. Matched with the "?" part, a store or product nobody
+      // had opened yet was never found here: a network wait on every first
+      // visit, and the offline page instead of the store's own when offline.
+      caches.match(req, { ignoreSearch: true }).then(function (cached) {
         var network = fetch(req)
           .then(function (res) {
             if (res && res.status === 200) {
               var copy = res.clone();
-              caches.open(CACHE).then(function (cache) { cache.put(req, copy); });
+              caches.open(CACHE).then(function (cache) { cache.put(req.url.split(/[?#]/)[0], copy); });
             }
             return res;
           })
