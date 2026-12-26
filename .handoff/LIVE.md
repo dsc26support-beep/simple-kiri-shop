@@ -1,6 +1,6 @@
 # LIVE handoff — Firebase sign-in deploy confirmed
 
-**Updated:** 2026-12-25 · branch `claude/tasks-fbsignin-deploy-note-1798160859`
+**Updated:** 2026-12-26 · branch `claude/tasks-fbsignin-deploy-note-1798160859`
 
 ## Goal
 Get the merged "Sign in with Mwakete" Firebase bridge (#239 + #243)
@@ -22,7 +22,8 @@ deployed to the live Apps Script backend, and track it in TASKS.md.
   console `await firebase.auth().currentUser.getIdToken()`. Expect
   {ok:true,uid,email,emailVerified,name}. Add -L if empty (302 to googleusercontent).
 - firebaseSignIn is live-but-dormant until POS frontend calls it.
-- PR #258 merge is owner's call (left draft).
+- PR #258 marked READY FOR REVIEW (draft:false, via CCR ready_for_review route);
+  merge is owner's call. gitleaks re-runs on new head.
 
 ## Decisions (why)
 - Deploy is owner-only: done on their machine, not here.
