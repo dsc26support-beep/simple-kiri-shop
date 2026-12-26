@@ -1,5 +1,5 @@
 # LIVE handoff (telegraphic)
-updated: 2026-12-26 04:43 (2 cloud build sessions running: Phase A + categories; this session held open to relay both pings)
+updated: 2026-12-26 04:54 (Phase A build DONE -> PR #24 draft/green; categories build still running; holding for both pings)
 
 ## goal
 Mwakete marketplace (mwakete.com, Apps Script + Sheet) + POS (mwakete-pos.web.app,
@@ -10,12 +10,13 @@ free tier) in a spawned cloud session.
 1. TWO cloud build sessions running (report to THIS parent session_01LL4zeXbguGkxEngs6QC8bj;
    check via get_session / list_sessions(children:true)). This session is being
    KEPT OPEN to relay their pings to the owner:
-   a. PHASE A: session_01QFKXAMEudxvEB7dkSfGn4J — builds Firebase Phase A in
-      mwakete-pos per docs/firebase-phase-a-onboarding.md -> draft PR. Don't enable
-      for a real vendor without owner OK.
-   b. CATEGORIES: session_01QFKXAM7JVQR3owwSJNTz4i — single-source categories:
-      marketplace upload uses assets/js/categories.js; POS product form tags a
-      marketplace category (POS sync mechanism = session's call). Draft PR per repo.
+   a. PHASE A: session_01QFKXAMEudxvEB7dkSfGn4J — DONE/idle. Opened mwakete-pos
+      PR #24 (draft, CI green, mergeable, branch claude/firebase-phase-a-17982466164048).
+      Review + owner merges. Don't enable for a real vendor without owner OK.
+   b. CATEGORIES: session_01QFKXAM7JVQR3owwSJNTz4i — STILL RUNNING (pushing POS
+      branch). Marketplace side committed onto the SHARED dev branch
+      claude/kiribati-shoppers-landing-bpvk5q (commit 2c51db9) -> expect a
+      marketplace PR + a mwakete-pos PR. Owner wants a ping when BOTH done.
    When a PR lands: review, owner merges.
 2. HUB PUSH Steps 3-4 (owner-side): reminder trig_018kChvPxdjp8CNdEWyhke6F fires
    2027-02-25 09:00 Pacific/Tarawa. Tick POS Settings toggle per device + test sale.
