@@ -21,7 +21,8 @@ Owner: website + POS functional and in sync; tills linked safely for all stores.
 
 ## decisions (why)
 - Erase: preview + backup first, because this session cannot see the Sheet (not in the connected Google account), so "all mine or tests" is unchecked. Advised hiding stores instead (Status -> expired, reversible, StoreExpiry.gs); owner may still choose it.
-- No store delete exists in the backend: product delete only archives, admin can suspend (revokes sessions, emails the seller).
+- Tool design: steps 1-3 run by the owner only; photos are a separate later step because Cloudinary deletes cannot be undone; refuses if data changed since the preview; keeps the admin's Owners row or the owner is locked out.
+- No store delete existed in the backend: product delete only archives, admin can suspend (revokes sessions, emails the seller).
 - #32 differs from mwakete-pos#2: one refused entry is passed over (lost answer + new person on a shared till would block the log for good); marker kept per business (another business must not get the earlier one's entries); administrator role left out (not live).
 - Log copy runs with FirebaseBackend only, not #24's stores backend (no audit support there).
 - #31: #2's version alone would get genuine sales refused (other writer, or mwakete notes on the sale) and drop them from reports.
@@ -40,7 +41,9 @@ Owner: website + POS functional and in sync; tills linked safely for all stores.
 - Formatter rewrites whole JS files on Edit/Write: patch with a script.
 - Other sessions push to and merge in the same repos: fetch before every push.
 - Bash hook: <=10 separators, <=500 chars, no inline Python; use scratchpad scripts. gh api REST only.
+- Clean-up undo: Sheet version history after step 2 (tills relink, keys removed). A new backend tab must go on one of CleanUp.gs's two lists (test-cleanup.js fails otherwise).
 
 ## open-questions
+- simple-kiri-shop#279 (task list + this file) is an open draft: merge on the owner's ask.
 - Is any store or order in the preview real?
 - Did the owner mean to merge mwakete-pos#24, and pilot it?
