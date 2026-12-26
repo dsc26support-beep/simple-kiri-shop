@@ -1,19 +1,18 @@
 # LIVE handoff (telegraphic)
-updated: 2026-12-26 (owner wants mwakete.com's stores and records erased; plan given, NOTHING deleted)
+updated: 2026-12-26 (clean-up tool deployed, owner to run the preview; NOTHING erased)
 
 ## goal
 Owner: website + POS functional and in sync; tills linked safely for all stores. Repos: simple-kiri-shop (Apps Script + Pages), mwakete-pos (Firebase PWA).
 
 ## next-steps  <!-- resume here -->
-1. Owner asked to erase all stores and contents of mwakete.com; chose "Delete everything for good" and says all stores are theirs or tests. Asked: build the clean-up tool? WAIT for yes. Building deletes nothing.
-2. If yes: editor-only tool like apps-script/TestData.gs (not reachable from the web): preview (store names + counts per tab) -> owner checks the list -> tool copies the Sheet (dated), refuses without a backup -> typed confirmation -> delete. Then photos/documents in Drive + Cloudinary.
-   Keep: owner's admin row (ADMIN_EMAILS), Categories, BadgeConfig, Script Properties, tab headers, site pages, backend, POS and its Firebase data.
+1. Clean-up tool live (#278, apps-script/CleanUp.gs, docs/clean-up.md), owner chose "Delete everything for good". Owner runs cleanUpStep1_Preview in the Apps Script editor and sends the store list (no personal details).
+2. Go through the list with the owner BEFORE step 2: any paid order or a store they do not know = stop. Step 2 and 3 are the owner's to run. After step 2: check the site is empty and admin can sign in.
 3. Owner to report the till's "Cloud copy" line (rules published 26 Dec per owner, not verified) and whether the PIN worked.
 4. Do NOT link a till before the clean-up: links and matched products go with the stores. Test with a new store after.
 5. Google sign-in on a phone (#271). Offered, not asked: a screen to read other tills' logs.
 
 ## state
-- live: backend postill1-2026-12-26 = repo, 58 of 58 files identical (check run 51907853873)
+- live: backend cleanup1-2026-12-26, version 115 (run 52003406714, confirmed) = repo, 59 files
 - live: POS #25-#32 + #24, cache v52. Site: #268, #269, #271, sw v265
 - #30: PBKDF2 PINs, "Forgot the PIN?" by account password. #31: restored records pending, cloud copy read when a re-send is refused, sync in rounds of 200
 - #24 (vendor sign-up, central stores): merged 26 Dec 06:34 UTC from the owner's GitHub account, NOT by this session. Flag off by default. Owner told, not yet confirmed.
@@ -43,5 +42,5 @@ Owner: website + POS functional and in sync; tills linked safely for all stores.
 - Bash hook: <=10 separators, <=500 chars, no inline Python; use scratchpad scripts. gh api REST only.
 
 ## open-questions
-- Build the clean-up tool, or hide the stores instead?
+- Is any store or order in the preview real?
 - Did the owner mean to merge mwakete-pos#24, and pilot it?
