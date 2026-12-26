@@ -1,19 +1,19 @@
 # LIVE handoff (telegraphic)
-updated: 2026-12-27 (cleanup2 deployed; owner may erase now, then load the test data)
+updated: 2026-12-27 (owner reports the erase DONE, all 3 steps, backup deleted; next: admin back in + test data)
 
 ## goal
 Owner: website + POS functional and in sync. Now: erase all stores/records of mwakete.com, load the test data, test everything, then real sellers. Repos: simple-kiri-shop (Apps Script + Pages), mwakete-pos (Firebase PWA).
 
 ## next-steps  <!-- resume here -->
-1. #279 merged and deployed (cleanup2). Owner erases: preview again (older than 24 h or changed), type the words, step 2.
-2. Steps given in chat 27 Dec (erase, admin back in, Nei Recharge + addTestProducts). Awaiting: step 2 log, admin opened?, 150 products seen? If step 2 ran with cleanup1: empty CustomerId on the ADMIN row (Owners tab) first.
-3. After the erase: seller store named exactly "Nei Recharge", run addTestProducts (editor), later removeTestProducts. Test data added before the erase would be erased.
-4. Owner by hand: real order on a phone incl. both emails, Google sign-in, link one real till (only after the erase) + online count, printer, till's "Cloud copy" line + PIN.
-5. cleanUpStep3_DeletePhotos only days later: Cloudinary deletes are final. Old Pos* and Meetings tabs: owner may delete by hand, they are in the backup.
+1. Owner says cleanUpStep1-3 all ran fine and the backup copy is deleted (no log seen; not verified from here). Which version ran step 2 is unknown.
+2. Awaiting from the owner: stores page empty? admin opened (new account with the admin email -> seller portal -> second code)? If "no store": empty CustomerId on the ADMIN row, Owners tab.
+3. Then: different email, store named exactly "Nei Recharge", island/village + pick-up on, run addTestProducts (TestData.gs) until 150. Later removeTestProducts, before real sellers.
+4. Then by hand with the owner: real order on a phone incl. both emails, Google sign-in, one real till linked with a code + online count, printer, till's "Cloud copy" line + PIN.
+5. Old Pos* and Meetings tabs: owner may delete by hand; no backup copy any more, only version history.
 
 ## state
 - live: backend cleanup2-2026-12-27, version 116 (run 52011127027, confirmed). Site sw v265. POS #25-#32 + #24, cache v52, firestore.rules published by the owner (not verified)
-- preview 26 Dec: 7 stores, 577 rows, 45 orders (24 under none of the 7), 1 paid at Nei Recharge. Owner: all mine or tests.
+- erased (owner's word, 27 Dec). Recoverable: rows via Sheet version history, backup + Drive files in the bin for 30 days; Cloudinary photos gone. Before: 7 stores, 577 rows, 45 orders (24 under none of the 7), 1 paid at Nei Recharge. Owner: all mine or tests.
 - tested 27 Dec: journey from empty 145/145 (tests/verify-journey.js), website 172, backend 91, POS 549 unit + 71 rules + 29 browser. 3 first-run failures = busy machine or my copy without build tools; pass alone.
 - unverified: live site by hand, real email, Google sign-in, real till/printer/phone, live cloud
 
@@ -37,4 +37,4 @@ Owner: website + POS functional and in sync. Now: erase all stores/records of mw
 ## open-questions
 - simple-kiri-shop#280 (task list + this file): draft, merge on the owner's ask.
 - Google Cloud session control in the Admin console: owner to say what it is set to; do not advise a longer time without weighing security.
-- Was step 2 already run? Did the owner mean to merge mwakete-pos#24?
+- Did the owner mean to merge mwakete-pos#24?
