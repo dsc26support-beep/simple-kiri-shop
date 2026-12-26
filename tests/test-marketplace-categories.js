@@ -29,13 +29,23 @@ const ok = (name, cond, detail) => {
   }
 };
 
-function extractArrayLiteral(src, name, file) {
+// Read these lists out of the source TEXT - never execute any of it (no eval /
+// new Function), so the guard adds no code-injection surface of its own.
+function matchListText(src, name, file) {
   const m = src.match(
     new RegExp("(?:const|var) " + name + " = (\\[[\\s\\S]*?\\];)"),
   );
-  if (!m)
-    throw new Error("Could not find `const " + name + " = [...]` in " + file);
+  if (!m) throw new Error("Could not find `" + name + " = [...]` in " + file);
   return m[1];
+}
+function quotedStrings(text) {
+  const out = [];
+  const re = /'([^']*)'|"([^"]*)"/g;
+  let m;
+  while ((m = re.exec(text)) !== null) {
+    out.push(m[1] !== undefined ? m[1] : m[2]);
+  }
+  return out;
 }
 
 // --- Source of truth: helpers.js CATEGORIES, projected like activeCategories()
@@ -43,14 +53,34 @@ const helpers = fs.readFileSync(
   path.join(ROOT, "assets/js/helpers.js"),
   "utf8",
 );
-const CATEGORIES = new Function(
-  "const ALL_TYPES = " +
-    extractArrayLiteral(helpers, "ALL_TYPES", "helpers.js") +
-    ";\n" +
-    " return " +
-    extractArrayLiteral(helpers, "CATEGORIES", "helpers.js") +
-    ";",
-)();
+const allTypes = quotedStrings(
+  matchListText(helpers, "ALL_TYPES", "helpers.js"),
+);
+const CATEGORIES = [];
+for (const line of matchListText(helpers, "CATEGORIES", "helpers.js").split(
+  "\n",
+)) {
+  if (line.trim().charAt(0) !== "{") continue;
+  const id = /\bid:\s*'([^']*)'/.exec(line);
+  const label = /\blabel:\s*'([^']*)'/.exec(line);
+  if (!id || !label) continue;
+  const order = /\border:\s*(\d+)/.exec(line);
+  const popular = /\bpopular:\s*(true|false)/.exec(line);
+  const activeM = /\bactive:\s*(true|false)/.exec(line);
+  const typesM = /\btypes:\s*(ALL_TYPES|\[[^\]]*\])/.exec(line);
+  CATEGORIES.push({
+    id: id[1],
+    label: label[1],
+    order: order ? Number(order[1]) : 999,
+    popular: popular ? popular[1] === "true" : false,
+    active: activeM ? activeM[1] === "true" : false,
+    types: !typesM
+      ? []
+      : typesM[1] === "ALL_TYPES"
+        ? allTypes.slice()
+        : quotedStrings(typesM[1]),
+  });
+}
 const active = CATEGORIES.filter((c) => c.active).sort(
   (a, b) => a.order - b.order,
 );
@@ -100,9 +130,9 @@ const productsGs = fs.readFileSync(
   path.join(ROOT, "apps-script/Products.gs"),
   "utf8",
 );
-const backendIds = new Function(
-  "return " + extractArrayLiteral(productsGs, "CATEGORY_IDS", "Products.gs"),
-)();
+const backendIds = quotedStrings(
+  matchListText(productsGs, "CATEGORY_IDS", "Products.gs"),
+);
 const activeIds = active.map((c) => c.id).sort();
 const beIds = backendIds.slice().sort();
 ok(
