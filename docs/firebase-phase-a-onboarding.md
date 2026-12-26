@@ -122,9 +122,14 @@ flag. Pilot one vendor, then widen.
   existing Apps Script signer. Only the POS's **own** backend moves to Firestore.
 - Existing Apps Script vendors keep working with no change.
 
-## Open questions for the owner
+## Decisions (agreed with owner, 2026-12-26)
 
-1. **Vendor identity:** email sign-in, or invite codes you issue?
-2. **Hub push during Phase A:** leave it on Apps Script (recommended, $0) or plan
-   to move it too (Phase B, needs Blaze)?
-3. **Pilot vendor:** your own shop first, or a specific friendly vendor?
+1. **Vendor identity: invite codes the owner issues.** Fits a curated
+   marketplace and is paste-one-code simple for the vendor; only vetted vendors
+   get a store. (Rejected: open email sign-up — anyone could create a store.)
+2. **Hub push stays on Apps Script during Phase A.** Keeps Phase A at $0 and
+   leaves the working forwarding untouched; it moves to a Cloud Function in
+   Phase B (Blaze). (Rejected: move it now — needs Blaze + a billing card.)
+3. **Pilot the owner's own shop first,** then one friendly vendor as the true
+   multi-tenant isolation test. (Rejected: friendly vendor first — exposes a
+   real user to early bugs.)
