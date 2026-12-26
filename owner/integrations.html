@@ -48,9 +48,25 @@
       </section>
 
       <div id="hub-main" class="hidden">
+        <section class="dash-section" aria-labelledby="till-heading">
+          <div class="hub-head">
+            <h2 id="till-heading">Mwakete POS tills</h2>
+            <button type="button" class="btn btn-primary" id="till-add">Add a till</button>
+          </div>
+          <p class="helper-text">Link each till once. Your store and all linked tills then share one stock count. You need the <a id="till-pos-link" href="https://mwakete-pos.web.app" target="_blank" rel="noopener">Mwakete POS app</a> open on the till.</p>
+          <div id="till-code-box" class="hub-card hidden" role="status">
+            <p>On the till: <strong>Business setup &rsaquo; Keep in step with mwakete.com</strong>. Type this code:</p>
+            <p><output id="till-code" class="till-code"></output></p>
+            <p id="till-code-note" class="helper-text"></p>
+            <p class="helper-text">Type it only on your own till. It works once. Do not send it to anyone.</p>
+          </div>
+          <p id="till-error" class="form-error" role="alert"></p>
+          <div id="till-list"></div>
+        </section>
+
         <section class="dash-section" aria-labelledby="hub-conn-heading">
           <div class="hub-head">
-            <h2 id="hub-conn-heading">Connected systems</h2>
+            <h2 id="hub-conn-heading">Other systems</h2>
             <button type="button" class="btn btn-primary" id="hub-add">Connect a system</button>
           </div>
           <div id="hub-attention" class="hub-attention hidden" role="status"></div>

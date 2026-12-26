@@ -565,7 +565,7 @@ function actionListInventoryConnections(owner) {
     return { type: k, label: INVENTORY_CONNECTORS[k].label, configured: INVENTORY_CONNECTORS[k].configured(), canWrite: !!INVENTORY_CONNECTORS[k].canWrite };
   });
   var sheet = SpreadsheetApp.getActive().getSheetByName('InventoryConnections');
-  var mine = sheet ? sheetToObjects(sheet).filter(function (c) { return c.OwnerId === owner.OwnerId && c.Status !== 'disconnected' && c.Type !== 'pushApi'; }) : [];
+  var mine = sheet ? sheetToObjects(sheet).filter(function (c) { return c.OwnerId === owner.OwnerId && c.Status !== 'disconnected' && c.Type !== 'pushApi' && c.Type !== 'posTill'; }) : [];
   return ok({ connectors: available, connections: mine.map(publicConnection), shareEmail: mwaketeShareEmail() });
 }
 

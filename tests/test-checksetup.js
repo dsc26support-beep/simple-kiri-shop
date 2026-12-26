@@ -46,7 +46,7 @@ const FILE_PROBES = ['actionRegisterCustomer', 'actionGetTips', 'actionSubmitRev
                      'actionGetSellerDashboard',    // + dashboards (Oct 2026)
                      'actionDriverApply',   // + drivers (Oct 2026)
                      'walletBalance',   // + driver wallet (Oct 2026)
-                     'actionPosPush', 'runPosOutbox',   // + POS & Integrations hub (Oct 2026)
+                     'actionPosPush', 'runPosOutbox', 'actionPosStockSync', 'actionPairPosTill',   // + POS & Integrations hub (Oct 2026)
                      // + storefront/checkout/messaging files (19 Nov 2026, after a
                      // deploy missing Inventory.gs blanked the whole storefront).
                      'availableOf', 'productGalleryOf', 'markPaidFeatured', 'productDetailsListOf',

@@ -106,7 +106,7 @@ function actionPosBrandSync(body) {
   var secret = PropertiesService.getScriptProperties().getProperty(hubSecretKey(connectionId));
   var conRow = secret ? findRowById(getInventoryConnectionsSheet(), 'ConnectionId', connectionId) : null;
   var expected = secret ? hubHmacHex(secret, hubSignedText(connectionId, String(body.timestamp), payloadText)) : '';
-  var good = !!conRow && conRow.Type === 'pushApi' && conRow.Status !== 'disconnected' && hubSafeEqual(expected, signature);
+  var good = posTillOrPush(conRow) && conRow.Status !== 'disconnected' && hubSafeEqual(expected, signature);
   if (!good) {
     if (rateLimitHit('ratelimit:posbrand:bad', HUB_RATE_PER_MINUTE, 60)) return hubPushFail('rate_limited', 'Too many requests. Try again in a minute.');
     return hubPushFail('invalid_signature', 'The signature is not valid.');

@@ -34,30 +34,57 @@ const CHECK = process.argv.includes("--check");
 const SRC = "assets/js/helpers.js";
 const DEST = "assets/data/marketplace-categories.json";
 
-// Pull the two declarations we need straight out of the source text and
-// evaluate just those - rather than running the whole browser module, which
-// reaches for `document` and other globals that do not exist in Node. The
-// closing `];` of each array is the first one after the `const NAME = [`,
-// because the inner `types: [...]` arrays are each closed by `]` followed by a
-// space or brace, never by `];`.
-function extractArrayLiteral(src, name) {
-  const re = new RegExp("const " + name + " = (\\[[\\s\\S]*?\\];)");
-  const m = src.match(re);
-  if (!m)
-    throw new Error("Could not find `const " + name + " = [...]` in " + SRC);
+// Read the CATEGORIES array out of helpers.js by PARSING its text - never by
+// executing any of it (no eval / new Function, which also keeps CodeQL clean).
+// Each entry is a one-line object literal; `types: ALL_TYPES` is expanded from
+// the ALL_TYPES declaration. The closing `];` of each array is the first one
+// after `NAME = [`, because the inner `types: [...]` arrays close with `]`
+// followed by a space or brace, never `];`.
+function matchListText(src, name) {
+  const m = src.match(
+    new RegExp("(?:const|var) " + name + " = (\\[[\\s\\S]*?\\];)"),
+  );
+  if (!m) throw new Error("Could not find `" + name + " = [...]` in " + SRC);
   return m[1];
+}
+
+function quotedStrings(text) {
+  const out = [];
+  const re = /'([^']*)'|"([^"]*)"/g;
+  let m;
+  while ((m = re.exec(text)) !== null) {
+    out.push(m[1] !== undefined ? m[1] : m[2]);
+  }
+  return out;
 }
 
 function readCategories() {
   const src = fs.readFileSync(path.join(ROOT, SRC), "utf8");
-  const allTypesLit = extractArrayLiteral(src, "ALL_TYPES");
-  const categoriesLit = extractArrayLiteral(src, "CATEGORIES");
-  // CATEGORIES references ALL_TYPES by name, so define it first, then return
-  // the evaluated array. Comments inside the literal are fine here.
-  const build = new Function(
-    "const ALL_TYPES = " + allTypesLit + ";\n return " + categoriesLit + ";",
-  );
-  return build();
+  const allTypes = quotedStrings(matchListText(src, "ALL_TYPES"));
+  const out = [];
+  for (const line of matchListText(src, "CATEGORIES").split("\n")) {
+    if (line.trim().charAt(0) !== "{") continue; // skip comment and bracket lines
+    const id = /\bid:\s*'([^']*)'/.exec(line);
+    const label = /\blabel:\s*'([^']*)'/.exec(line);
+    if (!id || !label) continue;
+    const order = /\border:\s*(\d+)/.exec(line);
+    const popular = /\bpopular:\s*(true|false)/.exec(line);
+    const active = /\bactive:\s*(true|false)/.exec(line);
+    const typesM = /\btypes:\s*(ALL_TYPES|\[[^\]]*\])/.exec(line);
+    out.push({
+      id: id[1],
+      label: label[1],
+      order: order ? Number(order[1]) : 999,
+      popular: popular ? popular[1] === "true" : false,
+      active: active ? active[1] === "true" : false,
+      types: !typesM
+        ? []
+        : typesM[1] === "ALL_TYPES"
+          ? allTypes.slice()
+          : quotedStrings(typesM[1]),
+    });
+  }
+  return out;
 }
 
 function buildPayload() {
@@ -81,9 +108,15 @@ function buildPayload() {
 
 const built = JSON.stringify(buildPayload(), null, 2) + "\n";
 const destPath = path.join(ROOT, DEST);
-const existing = fs.existsSync(destPath)
-  ? fs.readFileSync(destPath, "utf8")
-  : null;
+// Read the current file directly and treat not-found as absent, rather than
+// fs.existsSync() then fs.readFileSync() (a check-then-use the scanner flags
+// as a file race).
+let existing = null;
+try {
+  existing = fs.readFileSync(destPath, "utf8");
+} catch (e) {
+  if (e.code !== "ENOENT") throw e;
+}
 
 if (existing === built) {
   if (CHECK) console.log(DEST + " matches " + SRC + ".");
