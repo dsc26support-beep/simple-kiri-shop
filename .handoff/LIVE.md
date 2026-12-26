@@ -1,69 +1,38 @@
 # LIVE handoff (telegraphic)
-updated: 2026-12-26 04:54 (Phase A build DONE -> PR #24 draft/green; categories build still running; holding for both pings)
+updated: 2026-12-26 06:05 UTC (till pairing LIVE; owner to try one real till first)
 
 ## goal
-Mwakete marketplace (mwakete.com, Apps Script + Sheet) + POS (mwakete-pos.web.app,
-Firebase). Now: building Firebase Phase A (central multi-tenant vendor onboarding,
-free tier) in a spawned cloud session.
+Owner: website + POS functional, in sync immediately; now also: link tills safely with no secret to copy, for all existing and future stores. Repos: simple-kiri-shop (Apps Script + Pages), mwakete-pos (Firebase PWA).
 
-## next-steps
-1. TWO cloud build sessions running (report to THIS parent session_01LL4zeXbguGkxEngs6QC8bj;
-   check via get_session / list_sessions(children:true)). This session is being
-   KEPT OPEN to relay their pings to the owner:
-   a. PHASE A: session_01QFKXAMEudxvEB7dkSfGn4J — DONE/idle. Opened mwakete-pos
-      PR #24 (draft, CI green, mergeable, branch claude/firebase-phase-a-17982466164048).
-      Review + owner merges. Don't enable for a real vendor without owner OK.
-   b. CATEGORIES: session_01QFKXAM7JVQR3owwSJNTz4i — STILL RUNNING (pushing POS
-      branch). Marketplace side committed onto the SHARED dev branch
-      claude/kiribati-shoppers-landing-bpvk5q (commit 2c51db9) -> expect a
-      marketplace PR + a mwakete-pos PR. Owner wants a ping when BOTH done.
-   When a PR lands: review, owner merges.
-2. HUB PUSH Steps 3-4 (owner-side): reminder trig_018kChvPxdjp8CNdEWyhke6F fires
-   2027-02-25 09:00 Pacific/Tarawa. Tick POS Settings toggle per device + test sale.
-3. FIREBASE MIGRATION Week 1 reminder trig_01TiiZumSCSBh4ZiHaidpWac fires
-   2027-01-23 09:00 Pacific/Tarawa.
-4. (Optional) "Install Android app" button in POS index.html.
+## next-steps  <!-- resume here -->
+1. Owner: on mwakete.com press Add a till, type the code on a real till, test sale, Fulfilled test, printer test page. Await result.
+2. Wrong number = untick Share stock on that till; get product + both counts.
+3. Check mode of deploy-appscript.yml compares .gs with clasp's .js names: lists all as new, cannot see live-only files. Fix.
+4. Website: 16/172 browser tests untriaged. Start `gis is not defined`. List: 20261226-0322-site-pos-health-check.md.
+5. mwakete-pos#28 + simple-kiri-shop#268 (other session, categories): #28 conflicts with main; that session updates it.
 
 ## state
-- running: Phase A build session_01QFKXAMEudxvEB7dkSfGn4J (opus, mwakete-pos; first
-  try session_01QFKXANBEA3nVeEDfXoGgHS died on shared 5-hr limit, ARCHIVED, relaunched).
-- running: categories build session_01QFKXAM7JVQR3owwSJNTz4i (opus, simple-kiri-shop
-  checkout; adds mwakete-pos itself). Two draft PRs expected.
-- done+merged: Phase A PLAN #264 + decisions #265 (docs/firebase-phase-a-onboarding.md).
-  Hub push code live both sides (#20/#21/#22, marketplace nodiag1-2026-12-16); POS
-  toggle #23 merged+deployed; provisioning Steps 1-2 owner-done; connect guide #263
-  + page claude.ai/artifact/PwA3wnH8Cf1QExDsf6Qbv2; chat chips #262; dead-page fixes
-  #256/#257/#259/#260/#261; APK; clasp.
-- prior full handoffs: .handoff/20261226-0008-* and -0100-* (+ Drive copies).
+- live: backend postill1-2026-12-26 (deploy run 51905556310, version 114, confirmed); seller page #269; POS #25-#27, #29, cache v48
+- mwakete-pos#24: main merged in again, 503 unit pass, cache v49, draft, flag off
+- simple-kiri-shop#270: notes only, draft, owner may merge
+- verified: 23 pairing checks, 88 backend suites, 492 POS unit, 27 POS browser suites (invoices failed once under load, then 3/3), verify-pos-hub 15/15, real seller page + real till vs real backend sources in memory
+- unverified: live site, real till, real printer
 
 ## decisions (why)
-- PHASE A defaults (owner-approved): vendor identity = INVITE CODES; hub push STAYS
-  on Apps Script in Phase A ($0, -> Function in Phase B); PILOT owner's own shop
-  first then a friendly vendor.
-- Onboarding = central ownership, Firebase multi-tenant (vendor=document), NOT
-  per-vendor Sheets. Phase A FREE (Firestore+Rules+client txns, no Functions);
-  Blaze deferred to Phase B. ASK before anything paid.
-- Hub push: server-side signed; secret only in Script Props; match by SKU/barcode/
-  variant never name; cash=paid, card/mobile=recorded.
+- One-time code swapped for a per-till key: no secret to copy, one till removable without relinking the rest, history names the till.
+- Row type posTill accepted by stock + name/logo only; posPush still pushApi only: least privilege.
+- Key kept as non-extractable CryptoKey. Code held as hash in cache, 10 min, single use.
+- Old Connection ID + Secret links keep working.
+- Tills send deltas with ids, never counts. Matched products take the online count. Each variety = one POS product.
+- #2 NOT closed: unshipped finished work (PIN security, admin role, customer prices, compact till, phone home).
 
 ## gotchas
-- *** CROSS-SESSION SendMessage FROM THIS CLOUD SESSION IS BLOCKED (credential only
-  valid for own work). Can't nudge a sibling session -> relaunch fresh, or owner
-  resumes in app. ***
-- *** mwakete-pos LOCAL git fetch serves STALE origin/main. gh api .../commits/main
-  -> sha -> git fetch origin <sha> -> branch off FETCH_HEAD. fresh cloud clone is
-  fine. simple-kiri-shop fetches fine. ***
-- POS/GCP owned by admin@mwakete.com (NOT gmail). Cost: ALWAYS ask.
-- script.google.com + mwakete-pos.web.app NOT reachable from sandbox -> owner-side;
-  verify Firebase deploys via Actions run. NEVER handle the hub Secret.
-- gh api REST only; PR body -F body=@file; ready/merge via .../pulls/N/ccr/
-  ready_for_review + PUT squash + full sha; "Cannot force-push" line benign.
-- simple-kiri-shop squash-merge -> reset --hard origin/main + force-with-lease;
-  mwakete-pos fresh claude/<topic>-<ts> branch.
-- JS/CSS auto-formatter reformats on Edit/Write -> patch via /tmp python script
-  through Bash. Bash hook: <=10 seps, <=500 chars, no inline multi-stmt python.
-- Owner prefers short (10-100 word) chat answers.
+- POS_HUB is one global switch, not per store; pairing and seller page need it on.
+- Every till must be updated: older versions send whole counts.
+- Previews (pr-NN .web.app) hit the REAL store: do not link or publish there.
+- clasp invalid_grant = owner renews env secret CLASPRC_JSON as admin@mwakete.com. Never secrets in chat. Any cost: ASK.
+- Other sessions push to the same repos: fetch before push. Worktree /home/user/pos-pr24 = PR #24 branch.
+- Bash hook: <=10 separators, <=500 chars; use scratchpad scripts. gh api REST only. Keep commands under about a minute.
 
 ## open-questions
-- Review + merge the build's draft PR when it lands? Enable owner's-shop pilot
-  (owner action in Firebase)? Hub Steps 3-4 at Feb reminder or sooner?
+- #24: merge + pilot? #2: which parts to bring over? #258: out of date, close?

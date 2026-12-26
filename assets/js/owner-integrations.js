@@ -25,6 +25,7 @@ async function init() {
   owner = await Auth.guardOwnerAuth();
   if (!owner) return;
   $('store-name-label').textContent = shortStoreName(owner.storeName);
+  $('till-add').addEventListener('click', addTill);
   $('hub-add').addEventListener('click', openWizard);
   $('wiz-cancel').addEventListener('click', closeWizard);
   $('wiz-create').addEventListener('click', createConnection);
@@ -52,12 +53,65 @@ async function refreshAll() {
   show('hub-main', !!res.enabled);
   if (!res.enabled) return;
   renderConnections();
+  await loadTills();
   await loadInventory(); // the matching list needs it for its product choices
   await Promise.all([loadMappings(), loadEvents(), loadOutbox()]);
   if (wizardId && !$('hub-wiz-3').classList.contains('hidden')) {
     const c = (hub.connections || []).find((x) => x.connectionId === wizardId);
     $('wiz-wait').textContent = c && c.verifiedAt ? 'Connected. Mwakete received a correctly signed message.' : 'Waiting for the first message… (nothing is connected until one arrives)';
   }
+}
+
+/* ---------- Mwakete POS tills: linked with a one-time code (PosPairing.gs) ---------- */
+let tillTimer = null;
+async function loadTills() {
+  const res = await call('listPosTills');
+  const box = $('till-list');
+  if (!res.ok) { box.innerHTML = `<p class="form-error">${escapeHtml(res.error || 'Could not load your tills.')}</p>`; return null; }
+  const list = res.tills || [];
+  box.innerHTML = list.length ? list.map((t) => `<article class="hub-card" data-id="${escapeAttr(t.connectionId)}">
+      <header><strong>${escapeHtml(t.name)}</strong></header>
+      <p class="helper-text">${t.lastSeenAt ? 'Last seen ' + escapeHtml(timeAgo(t.lastSeenAt)) : 'Linked, not used yet'}</p>
+      <div class="hub-actions"><button type="button" class="btn btn-small btn-danger">Remove</button></div>
+    </article>`).join('') : '<p class="helper-text">No tills linked yet.</p>';
+  box.querySelectorAll('.hub-card').forEach((card) => {
+    const t = list.find((x) => x.connectionId === card.dataset.id);
+    card.querySelector('button').addEventListener('click', async (e) => {
+      if (!confirm('Remove "' + t.name + '"? It stops sharing stock at once. To use it again, add it with a new code.')) return;
+      const done = setButtonBusy(e.target, 'Removing');
+      const r = await call('removePosTill', { connectionId: t.connectionId });
+      done();
+      $('till-error').textContent = r.ok ? '' : (r.error || 'Could not remove it.');
+      if (r.ok) loadTills();
+    });
+  });
+  return list;
+}
+async function addTill() {
+  if (busy) return;
+  busy = true; const done = setButtonBusy($('till-add'), 'Making a code'); $('till-error').textContent = '';
+  const res = await call('createPosTillCode');
+  busy = false; done();
+  if (!res.ok) { $('till-error').textContent = res.error || 'Could not make a code.'; return; }
+  $('till-code').textContent = res.code;
+  show('till-code-box', true);
+  const before = await loadTills();
+  const known = new Set((before || []).map((t) => t.connectionId));
+  const until = Date.now() + (res.seconds || 600) * 1000; // counted here: this device's clock may be wrong
+  let looks = 0;
+  const finish = (msg) => { clearInterval(tillTimer); tillTimer = null; $('till-code').textContent = ''; $('till-code-note').textContent = msg; };
+  const tick = async () => {
+    const left = Math.max(0, Math.round((until - Date.now()) / 1000));
+    if (!left) { finish('That code has expired. Press Add a till for a new one.'); return; }
+    $('till-code-note').textContent = 'Waiting for the till. The code expires in ' + Math.floor(left / 60) + ':' + String(left % 60).padStart(2, '0') + '.';
+    if (++looks % 5 || document.hidden) return;
+    const mine = tillTimer;
+    const added = ((await loadTills()) || []).find((t) => !known.has(t.connectionId));
+    if (added && tillTimer === mine) finish('Linked: ' + added.name + '.');
+  };
+  clearInterval(tillTimer);
+  tillTimer = setInterval(tick, 1000);
+  tick();
 }
 
 async function loadInventory() {

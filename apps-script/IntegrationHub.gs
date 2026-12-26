@@ -256,7 +256,7 @@ function hubInvalidateExportCache(ownerId) {
 function actionPosHubStatus(owner) {
   if (!posHubEnabled()) return ok({ enabled: false });
   var sheet = SpreadsheetApp.getActive().getSheetByName('InventoryConnections');
-  var mine = sheet ? sheetToObjects(sheet).filter(function (c) { return c.OwnerId === owner.OwnerId && c.Status !== 'disconnected'; }) : [];
+  var mine = sheet ? sheetToObjects(sheet).filter(function (c) { return c.OwnerId === owner.OwnerId && c.Status !== 'disconnected' && c.Type !== 'posTill'; }) : []; // tills: actionListPosTills
   var connections = mine.map(function (row) {
     if (row.Type === 'pushApi') return hubPublicConnection(row);
     // The existing CSV / Google Sheets sources, shown here as they already are (their own page manages them).

@@ -122,7 +122,7 @@ The plan is a single sign-in across both apps, using **Firebase identity** as th
 - Still to come: a vendor opening the POS and being signed in with their marketplace account;
   a POS user creating a marketplace store in one tap; and a **one-time catalogue copy**
   (products, prices, stock, barcodes, photos — not cost prices) on first crossing.
-- There is **no live ongoing sync** between the two; v1 is a one-time copy, not a live mirror.
+- Stock is one shared count once a till is linked: see `pos-shared-stock.md`.
 
 **Why two platforms at all:** the marketplace was built to need no server (Apps Script + a
 Sheet) — cheap and simple, but it can't do real-time or true offline. The POS needs
