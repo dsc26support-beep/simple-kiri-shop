@@ -1,5 +1,7 @@
-# LIVE handoff (telegraphic)
-updated: 2026-12-26 (POS stock link fixed in draft PR; awaiting owner merge)
+# handoff: pos-stock-sync-ready
+project: simple-kiri-shop
+type: code (+ POS repo mwakete-pos)
+generated: 2026-12-26 04:25 UTC
 
 ## goal
 Owner: "I want the website and associated pos to be functional". mwakete.com (Apps Script + Sheet) + POS (mwakete-pos repo, Firebase).
@@ -36,6 +38,8 @@ Owner: "I want the website and associated pos to be functional". mwakete.com (Ap
 - mwakete-pos fetch once served stale main: compare gh api commits/main.
 - POS/GCP owned by admin@mwakete.com. Any cost: ASK. Never handle the hub Secret.
 - gh api REST only. Bash hook: <=10 separators, <=500 chars; use scratchpad scripts. Formatter reformats on Write.
+- PR 25 preview (mwakete-pos--pr-25-zwsxigzd.web.app, 7 days) talks to the REAL store: look only, no connect / publish / sync.
+- Check-in trig_01DenkcwzSQMkycnv6XqfTJk belongs to the old session (04:42 UTC).
 - Owner prefers short answers.
 
 ## open-questions
