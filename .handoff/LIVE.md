@@ -1,20 +1,19 @@
 # LIVE handoff (telegraphic)
-updated: 2026-12-26 11:16 (product-form build relaunched after limit; rules watch CLEAR; parallel session blocked on destructive delete-all-stores)
+updated: 2026-12-26 12:04 (product-form PR #34 UP draft/green; rules watch CLEAR; catalogue build still on hold; parallel session still blocked)
 
 ## goal
 Mwakete marketplace (mwakete.com, Apps Script + Pages) + POS (mwakete-pos.web.app,
 Firebase). Keeping them functional + in sync; migrating onboarding to Firebase.
 
 ## next-steps (mostly automated/background)
-0. PRODUCT-FORM build RELAUNCHED: session_01QFKXAL7MvuC3ygpuvZ7Prw (v1
-   session_01QFKXAMn8MTzt5HFqQRwL1R died on 5-hr limit, 1 unpushed commit, NO PR). Three
-   fixes to POS Add-product form: (1) photo upload as FIRST field (offline, brand.js pattern,
-   cooperate w/ #26 sync), (2) delete category helper text, (3) best-6-by-name category
-   suggestions. Free-tier, DRAFTS-ONLY -> draft PR + messages parent. Owner waiting for PR.
-1. CATALOGUE SYNC-DOWN build ON HOLD. Watch now trig_01GhZedLyp3EvaURUcX5WbqK (~45min,
-   fires 12:02 UTC; replaced trig_01HYogCyz6FYUEGrEH51QqXr which fired once) guards Phase A
-   rules + auto-starts the build once parallel session session_01QFKXAMSqyphREZn6J3Pr31
-   finishes. Spec: docs/pos-catalogue-import-spec.md. Backstop reminder
+0. PRODUCT-FORM PR #34 (mwakete-pos, DRAFT, CI green, mergeable) DELIVERED to owner:
+   photo upload as first field, category helper text removed, best-6-by-name category
+   suggestions. Preview mwakete-pos--pr-34-rvb99b8y.web.app. Owner to merge (deploys live
+   POS). Built by session_01QFKXAL7MvuC3ygpuvZ7Prw (v2; v1 died on 5-hr limit).
+1. CATALOGUE SYNC-DOWN build STILL ON HOLD. Watch now trig_014VuVEc6D3Xu2Z3ufWcxzyW (~45min,
+   fires 12:50 UTC) guards Phase A rules + auto-starts the build once parallel session
+   session_01QFKXAMSqyphREZn6J3Pr31 finishes (it's still BLOCKED, open ask "merge PR 278 +
+   deploy backend?"). Spec: docs/pos-catalogue-import-spec.md. Backstop reminder
    trig_01BDG3MKV3Tb33QwqnNWjueR fires 2026-12-27 07:04 UTC if build still not started.
 2. #274 (simple-kiri-shop, draft): drafts-only CLAUDE.md rule — owner merge.
 3. HUB PUSH Steps 3-4 (owner-side): reminder trig_018kChvPxdjp8CNdEWyhke6F 2027-02-25.
