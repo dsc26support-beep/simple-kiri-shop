@@ -1,17 +1,17 @@
 # LIVE handoff (telegraphic)
-updated: 2026-12-26 22:50 (product-form PR #34 up; Messenger-prefix build spawned; rules watch CLEAR; catalogue build still held)
+updated: 2026-12-27 (Messenger-prefix PR #281 up+DELIVERED; product-form #34 up; rules watch; catalogue held)
 
 ## goal
 Mwakete marketplace (mwakete.com, Apps Script + Pages) + POS (mwakete-pos.web.app,
 Firebase). Keeping them functional + in sync; migrating onboarding to Firebase.
 
 ## next-steps (mostly automated/background)
--1. MESSENGER-PREFIX build spawned: session_01QFKXAPMY4ipXZR1PpCt5Nf (simple-kiri-shop,
-   fresh branch, DRAFTS-ONLY). Register + Settings Facebook field -> locked "https://m.me/"
-   prefix + handle-only box; stores full https://m.me/<handle> (messengerStoredValue already
-   normalizes). Owner decided: locked prefix + correct format. Must update tests
-   verify-messenger.js (placeholder ~98-102, reflect-back ~180 now = handle) + verify-fb-help.js
-   (~44). Will message parent with draft PR link. Owner waiting for it.
+-1. MESSENGER-PREFIX PR #281 (simple-kiri-shop, DRAFT, CI green, mergeable_state clean,
+   +52/-16 10 files) UP + DELIVERED to owner. Register + Settings Facebook field -> locked
+   "https://m.me/" prefix + handle-only box (seller types just last part e.g. bong.store);
+   stores full https://m.me/<handle>. Tests updated (verify-messenger.js, verify-fb-help.js);
+   build:check pass. Branch claude/messenger-prefix-1798325592, session _01QFKXAPMY4ipXZR1PpCt5Nf
+   (now IDLE/done). Owner to review+merge (merge deploys mwakete.com). Offered to diff-walk it.
 0. PRODUCT-FORM PR #34 (mwakete-pos, DRAFT, CI green, mergeable) DELIVERED to owner:
    photo upload as first field, category helper text removed, best-6-by-name category
    suggestions. Preview mwakete-pos--pr-34-rvb99b8y.web.app. Owner to merge (deploys live
