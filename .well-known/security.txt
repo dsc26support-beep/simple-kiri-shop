@@ -1,0 +1,6 @@
+# Found a security problem on mwakete.com or in the Mwakete POS? Please tell us privately.
+Contact: https://github.com/dsc26support-beep/simple-kiri-shop/security/advisories/new
+Expires: 2027-12-01T00:00:00Z
+Preferred-Languages: en
+Canonical: https://mwakete.com/.well-known/security.txt
+Policy: https://github.com/dsc26support-beep/simple-kiri-shop/blob/main/SECURITY.md

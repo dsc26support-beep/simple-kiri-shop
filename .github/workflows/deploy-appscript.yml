@@ -44,8 +44,8 @@ jobs:
     timeout-minutes: 20
     environment: appscript-production
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
         with:
           node-version: '22'
 
@@ -61,6 +61,13 @@ jobs:
             exit 1
           }
 
+      # Exact versions of the tool and of everything it uses (lock file), and no install
+      # scripts: this job can change the live project.
+      - name: Install the deploy tool
+        run: |
+          npm ci --prefix .github/deploy-tools --ignore-scripts --no-audit --no-fund
+          echo "$GITHUB_WORKSPACE/.github/deploy-tools/node_modules/.bin" >> "$GITHUB_PATH"
+
       - name: Sign in to clasp
         env:
           CLASPRC_JSON: ${{ secrets.CLASPRC_JSON }}
@@ -74,7 +81,7 @@ jobs:
           rm -rf /tmp/live && mkdir /tmp/live
           cp .clasp.json /tmp/live/.clasp.json
           sed -i 's#"rootDir": *"apps-script"#"rootDir": "."#' /tmp/live/.clasp.json
-          (cd /tmp/live && npx --yes @google/clasp@2 pull)
+          (cd /tmp/live && clasp pull)
           bash tools/compare-appscript.sh /tmp/live apps-script
 
       - name: Push and publish
@@ -82,8 +89,8 @@ jobs:
         run: |
           want=$(sed -n "s/^var APP_VERSION = '\\(.*\\)';/\\1/p" apps-script/Code.gs)
           test -n "$want" || { echo "::error::Could not read APP_VERSION."; exit 1; }
-          npx --yes @google/clasp@2 push --force
-          npx --yes @google/clasp@2 deploy --deploymentId "$DEPLOYMENT_ID" --description "$want ($GITHUB_SHA)"
+          clasp push --force
+          clasp deploy --deploymentId "$DEPLOYMENT_ID" --description "$want ($GITHUB_SHA)"
           echo "WANT_VERSION=$want" >> "$GITHUB_ENV"
 
       - name: Confirm the live version
