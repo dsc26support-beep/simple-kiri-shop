@@ -41,7 +41,7 @@ const SHOT = process.env.SHOT_DIR || '';
     ok(`${label}: just "Help?" until it is pressed`, help === 'Help?', help);
     ok(`${label}: Help? sits inside the Messenger box, at its right edge`, await p.evaluate((f) => { const i = document.querySelector(f).getBoundingClientRect(), b = document.querySelector(f + ' ~ .fbh-btn').getBoundingClientRect();
       return b.left > i.left + i.width / 2 && b.right <= i.right && i.right - b.right < 12 && b.top >= i.top && b.bottom <= i.bottom; }, field));
-    ok(`${label}: placeholder e.g. https://m.me/username`, (await p.getAttribute(field, 'placeholder')) === 'e.g. https://m.me/username');
+    ok(`${label}: placeholder is a handle hint`, (await p.getAttribute(field, 'placeholder')) === 'your.name');
     ok(`${label}: Help? says it is closed`, (await p.getAttribute(F + ' [data-fb-help]', 'aria-expanded')) === 'false');
     await p.click(F + ' [data-fb-help]');
     const line = await p.evaluate((f) => { const el = document.querySelector(`.field:has(${f}) .fbh-steps`); return el && !el.hidden ? el.textContent : null; }, field);

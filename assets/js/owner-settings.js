@@ -176,7 +176,9 @@ function fillForm(owner) {
   attachStoreNameCounter(document.getElementById('store-name'));
   renderContactEmail(owner);
   document.getElementById('contact-phone').value = owner.phone || '';
-  document.getElementById('contact-messenger').value = owner.messenger || '';
+  // Stored as a full https://m.me/ link; the box shows only the handle, beside
+  // the visible prefix.
+  document.getElementById('contact-messenger').value = (owner.messenger || '').replace(/^https:\/\/m\.me\//, '');
   // Blank is the normal state: an empty box means "same as the contact phone",
   // which is what the customer-facing button falls back to.
   document.getElementById('contact-whatsapp').value = owner.whatsapp || '';
