@@ -1,28 +1,30 @@
 # LIVE handoff (telegraphic)
-updated: 2026-12-27 (Messenger-prefix PR #281 up+DELIVERED; product-form #34 up; rules watch; catalogue held)
+updated: 2026-12-27 ~02:00 (Messenger #281 + spacing #282 BOTH MERGED/live; product-form #34 up; rules watch; catalogue held)
 
 ## goal
 Mwakete marketplace (mwakete.com, Apps Script + Pages) + POS (mwakete-pos.web.app,
 Firebase). Keeping them functional + in sync; migrating onboarding to Firebase.
 
 ## next-steps (mostly automated/background)
--1. MESSENGER-PREFIX PR #281 (simple-kiri-shop, DRAFT, CI green, mergeable_state clean,
-   +52/-16 10 files) UP + DELIVERED to owner. Register + Settings Facebook field -> locked
-   "https://m.me/" prefix + handle-only box (seller types just last part e.g. bong.store);
-   stores full https://m.me/<handle>. Tests updated (verify-messenger.js, verify-fb-help.js);
-   build:check pass. Branch claude/messenger-prefix-1798325592, session _01QFKXAPMY4ipXZR1PpCt5Nf
-   (now IDLE/done). Owner to review+merge (merge deploys mwakete.com). Offered to diff-walk it.
+-1. MESSENGER-PREFIX DONE + LIVE on mwakete.com. #281 (feature: Register+Settings Facebook
+   field -> locked "https://m.me/" prefix + handle-only box, seller types just last part e.g.
+   bong.store, stores full https://m.me/<handle>) merged by OWNER 01:31 UTC. Spacing tweak
+   (prefix right-padding 0.1rem->0.45rem, breathing room before box) was pushed AFTER #281 had
+   merged, so it missed main -> carried forward as #282, owner approved, MERGED 02:00 UTC
+   (sha 81ea601), Pages deploying. Both CSS/tests verified via worktree + diff-walk +
+   screenshots (light). GOTCHA LESSON: owner may merge a draft while a follow-up fix is still
+   in flight -> check PR state before assuming your later push is in prod.
 0. PRODUCT-FORM PR #34 (mwakete-pos, DRAFT, CI green, mergeable) DELIVERED to owner:
    photo upload as first field, category helper text removed, best-6-by-name category
    suggestions. Preview mwakete-pos--pr-34-rvb99b8y.web.app. Owner to merge (deploys live
    POS). Built by session_01QFKXAL7MvuC3ygpuvZ7Prw (v2; v1 died on 5-hr limit).
-1. CATALOGUE SYNC-DOWN build STILL ON HOLD. Watch now trig_011JSCvKS6Na3i4Dy9t4i1UU (~45min,
-   next 22:43 UTC) guards Phase A rules + auto-starts the build once parallel session
-   session_01QFKXAMSqyphREZn6J3Pr31 finishes. As of 21:56 that session RESUMED (owner
-   answered PR-278 ask) and is ACTIVE/pushing again -> cadence tightened 3h->45min (higher
-   collision risk while live). Spec: docs/pos-catalogue-import-spec.md. Backstop reminder
-   trig_01BDG3MKV3Tb33QwqnNWjueR fires 2026-12-27 07:04 UTC if still unstarted.
-   Rules rechecked 21:56 UTC: intact (852 lines, 3 markers) — no collision.
+1. CATALOGUE SYNC-DOWN build STILL ON HOLD. Watch now trig_01UR8an3pZRBB9KnH6GMH8TC (next
+   04:47 UTC, ~3h idle cadence) guards Phase A rules + auto-starts the build once parallel
+   session session_01QFKXAMSqyphREZn6J3Pr31 finishes. As of 01:45 that session is idle/BLOCKED
+   on open owner ask "Shall I merge PR 280 and POS PR 35 now?" -> not done -> hold stays.
+   Rules rechecked 01:45 UTC: intact (852 lines, 3 markers) — no collision. Spec:
+   docs/pos-catalogue-import-spec.md. Backstop reminder trig_01BDG3MKV3Tb33QwqnNWjueR fires
+   2026-12-27 07:04 UTC if build still unstarted.
 2. #274 (simple-kiri-shop, draft): drafts-only CLAUDE.md rule — owner merge.
 3. HUB PUSH Steps 3-4 (owner-side): reminder trig_018kChvPxdjp8CNdEWyhke6F 2027-02-25.
    FIREBASE migration Week 1: reminder trig_01TiiZumSCSBh4ZiHaidpWac 2027-01-23.
