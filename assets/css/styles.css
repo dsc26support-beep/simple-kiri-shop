@@ -7457,7 +7457,7 @@ html.auth-required #google-signin-wrap[hidden] ~ .auth-divider {
    Pressing it shows one line of steps under the box. */
 .fbh-field { position: relative; display: flex; align-items: stretch; }
 .fbh-field input { flex: 1 1 auto; min-width: 0; width: auto; padding-right: 4.75rem; border-top-left-radius: 0; border-bottom-left-radius: 0; }
-/* A locked "https://m.me/" sits flush against the handle box, so the seller
+/* A locked "https://m.me/" sits directly before the handle box, so the seller
    types only their username. The prefix carries the left corners and border,
    the input the right, so the two read as one control. Muted, no-wrap and not
    editable; it must not crowd the Help? button or force a sideways scroll on a
@@ -7466,7 +7466,7 @@ html.auth-required #google-signin-wrap[hidden] ~ .auth-divider {
   display: inline-flex;
   align-items: center;
   white-space: nowrap;
-  padding: 0 0.1rem 0 0.7rem;
+  padding: 0 0.45rem 0 0.7rem;
   min-height: 44px;
   border: 1px solid var(--color-border);
   border-right: 0;
