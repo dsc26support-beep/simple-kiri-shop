@@ -1,5 +1,5 @@
 # LIVE handoff (telegraphic)
-updated: 2026-12-27 ~02:00 (Messenger #281 + spacing #282 BOTH MERGED/live; product-form #34 up; rules watch; catalogue held)
+updated: 2026-12-27 ~04:50 (Messenger #281+#282 LIVE; CATALOGUE build STARTED; rules watch ENDED; product-form #34 up)
 
 ## goal
 Mwakete marketplace (mwakete.com, Apps Script + Pages) + POS (mwakete-pos.web.app,
@@ -18,13 +18,14 @@ Firebase). Keeping them functional + in sync; migrating onboarding to Firebase.
    photo upload as first field, category helper text removed, best-6-by-name category
    suggestions. Preview mwakete-pos--pr-34-rvb99b8y.web.app. Owner to merge (deploys live
    POS). Built by session_01QFKXAL7MvuC3ygpuvZ7Prw (v2; v1 died on 5-hr limit).
-1. CATALOGUE SYNC-DOWN build STILL ON HOLD. Watch now trig_01UR8an3pZRBB9KnH6GMH8TC (next
-   04:47 UTC, ~3h idle cadence) guards Phase A rules + auto-starts the build once parallel
-   session session_01QFKXAMSqyphREZn6J3Pr31 finishes. As of 01:45 that session is idle/BLOCKED
-   on open owner ask "Shall I merge PR 280 and POS PR 35 now?" -> not done -> hold stays.
-   Rules rechecked 01:45 UTC: intact (852 lines, 3 markers) — no collision. Spec:
-   docs/pos-catalogue-import-spec.md. Backstop reminder trig_01BDG3MKV3Tb33QwqnNWjueR fires
-   2026-12-27 07:04 UTC if build still unstarted.
+1. CATALOGUE SYNC-DOWN build STARTED 04:49 UTC: session_01QFKXAN5X7MqzoTQ7DDGt6W (mwakete-pos,
+   free-tier, DRAFTS-ONLY). Hold released because parallel session session_01QFKXAMSqyphREZn6J3Pr31
+   is now ARCHIVED/completed (no open ask) + rules intact at 04:47 (852 lines, 3 markers) -> no
+   collision risk. Rules-collision watch ENDED (stopped re-arming). Build will open a DRAFT PR
+   (one-time "Import my Mwakete products", reverse of Publish link, match SKU->barcode never
+   name, idempotent, category-mapped) + message parent. Spec: docs/pos-catalogue-import-spec.md.
+   RELAY CHECK: trig_01BDG3MKV3Tb33QwqnNWjueR repurposed -> fires 07:04 UTC to grab the build's
+   PR + relay to owner (re-arms 90min if build still running; flags owner if build died).
 2. #274 (simple-kiri-shop, draft): drafts-only CLAUDE.md rule — owner merge.
 3. HUB PUSH Steps 3-4 (owner-side): reminder trig_018kChvPxdjp8CNdEWyhke6F 2027-02-25.
    FIREBASE migration Week 1: reminder trig_01TiiZumSCSBh4ZiHaidpWac 2027-01-23.
