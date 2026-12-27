@@ -1,48 +1,43 @@
 # LIVE handoff (telegraphic)
-updated: 2026-12-27 (security advice given; owner asked: prepare the code-side fixes? and merge #280?)
+updated: 2026-12-27 (security PRs merged + live; 1 store on mwakete.com; owner to load test data and confirm admin)
 
 ## goal
-Owner: website + POS functional and in sync. Now: erase all stores/records of mwakete.com, load the test data, test everything, then real sellers. Repos: simple-kiri-shop (Apps Script + Pages), mwakete-pos (Firebase PWA).
+Owner: website + POS functional, in sync, and as hard to break into as possible. Erase done; now test data, tests by hand, then real sellers. Repos: simple-kiri-shop (Apps Script + Pages), mwakete-pos (Firebase PWA).
 
 ## next-steps  <!-- resume here -->
-1. simple-kiri-shop#280 (live check workflow + notes, draft): merge ONLY on the owner's ask.
-2. Awaiting: admin opened (new account with the admin email -> seller portal -> second code)? If "no store": empty CustomerId on the ADMIN row, Owners tab. Live store list is empty (checked 27 Dec), so the erase worked.
-3. Then: different email, store named exactly "Nei Recharge", island/village + pick-up on, run addTestProducts (TestData.gs) until 150. Later removeTestProducts, before real sellers.
-4. Then by hand with the owner: real order on a phone incl. both emails, Google sign-in, one real till linked with a code + online count, printer, till's "Cloud copy" line + PIN.
-5. Old Pos* and Meetings tabs: owner may delete by hand; no backup copy any more, only version history.
-
-6. Security (owner wants it as hard to break as possible): recommendations given in chat, details NOT here because this repo is public. If yes: PRs for exact versions of deploy tools and actions, dependency alerts, a way to report security problems, POS App Check wiring (off until tested). Owner's own part: account 2-step verification, repo rules, email policy (only after checking that real order emails pass), spreadsheet sharing, weekly backups.
-7. Owner decisions, always ask: Cloudflare in front of the site, DNSSEC, paid independent security test.
+1. Awaiting owner: does admin open? If "no store": empty CustomerId on the ADMIN row, Owners tab. Is the 1 live store "Nei Recharge" (exact)? Then run addTestProducts (TestData.gs) until 150. removeTestProducts before real sellers.
+2. Awaiting owner: are the POS changes by other sessions theirs (#36, #37 live; #33, #34, #39 open)? Not made here.
+3. Then by hand: real order on a phone incl. both emails, finished Google sign-in, one real till linked with a code, printer, till's "Cloud copy" line + PIN.
+4. Owner's security part: details only in chat (this repo is public). Accounts first, then repo and deploy settings, email policy only after real order emails are seen to pass, weekly Sheet backups.
+5. Offered, not asked: fix SMS app publishing; test Dependabot PRs mwakete-pos#38, #40; keyboard scrolling for two lists; POS App Check numbers before enforcing.
+6. Owner decisions, always ask: Cloudflare in front, DNSSEC, paid independent security test.
 
 ## state
-- live: backend cleanup2-2026-12-27, version 116 (run 52011127027, confirmed). Site sw v265. POS #25-#32 + #24, cache v52, firestore.rules published by the owner (not verified)
-- erased (owner's word, 27 Dec). Recoverable: rows via Sheet version history, backup + Drive files in the bin for 30 days; Cloudinary photos gone. Before: 7 stores, 577 rows, 45 orders (24 under none of the 7), 1 paid at Nei Recharge. Owner: all mine or tests.
-- tested 27 Dec: journey from empty 145/145 (tests/verify-journey.js), website 172, backend 91, POS 549 unit + 71 rules + 29 browser. 3 first-run failures = busy machine or my copy without build tools; pass alone.
-- tested 27 Dec, second round: live site + backend + POS 66/66 from GitHub (run 52022179384), Google's sign-in window opens; 269 backend actions by outsiders + harmful text 40/40; two tills + real backend sources 20/20 (about 5 s to follow a sale); accessibility 87 page views, 3 minor.
-- unverified: real emails, a finished Google sign-in, real till/printer, POS cloud account (rules published by the owner)
+- live: backend cleanup2-2026-12-27, version 116. Site sw v265, main 8005f70 (#280). POS cache v54, main b041bfa (#35)
+- #280 + mwakete-pos#35: deploy tools from lock files (.github/deploy-tools, npm ci, no install scripts), actions pinned to commits, Dependabot monthly, security.txt, Live check workflow. POS live deploy with the pinned tool worked; clasp proven in check mode only.
+- live check 66/66 after the merge (run 52049567097). security.txt on the live site not looked at yet.
+- red after merge, not from the pinning: "Android app" cannot replace the asset of release android-latest (releases now immutable), old SMS APK of 25 Nov stays. Dependabot could not open its PR for /.github/deploy-tools here (clasp 3).
+- erased: rows only in Sheet version history; backup + Drive files in the bin 30 days; Cloudinary photos gone.
+- tested 27 Dec: journey 145, website 172, backend 91, POS 549 + 71 rules + 29 browser, outsiders 40/40, two tills 20/20.
+- unverified: real emails, finished Google sign-in, real till/printer, POS cloud account
 
 ## decisions (why)
-- #279: clean-up erases Mwakete accounts, and admin signs in through one. actionOwnerFromCustomer matches CustomerId first and email only for unlinked rows, so the ADMIN row must be untied. Test signs in as admin after the erase.
-- Test products: cards show the description by design, all 150 had the same one, so the description now starts with the item.
-- Clean-up runs by the owner only: this session cannot see the Sheet. Photos are a separate later step.
-- #24 (vendor sign-up) merged from the owner's GitHub account, not by this session; flag off. Owner not yet confirmed.
+- Pinned because @latest tools ran with deploy rights: a hacked release would have gone live by itself.
+- clasp 2.5.0 kept: its high finding needs a malicious script project, we pull only our own; 3.x is a major change, try separately.
+- App Check: site key is in the code since 26 Nov; not enforced. Enforcing unseen could block real tills.
+- Clean-up unties the ADMIN row from the erased account (#279), else admin is locked out.
 - mwakete-pos#2 stays open: administrator role, per-product customer prices, compact till, phone home screen, 16 categories.
 - Tills send deltas with ids, never counts. Per-till key from a one-time code.
-- Security order: accounts and settings first. Code held up (269 actions tried by outsiders), so the likelier way in is a login that can deploy or open the data.
 
 ## gotchas
-- brandsync.e2e (POS) fails under load: the test's own check lands while the debounced one runs and is skipped. Test race, till retries by itself.
-- mwakete.com and script.google.com are unreachable here, but GitHub runners reach them: use Actions > Live check (tests/live/live-check.js, read-only; runner's own Chrome, Playwright cannot install a browser there).
-- Online orders show on tills as "held", stock drops at handover (by design). Live backend answers in 1-4 s.
-- Order rooms: only the seller can cancel. Invoices: seller switches them on and the buyer asks for one.
-- Every till must be updated; below v50 upgraded PINs are unreadable. After a restore the OWNER syncs first. Previews (pr-NN .web.app) hit the REAL store.
-- A new backend tab must go on one of CleanUp.gs's two lists. Undo of step 2: Sheet version history; tills relink.
-- clasp invalid_grant = owner renews env secret CLASPRC_JSON; the login lasted about 16 h on 26 Dec, probably Google Workspace session control (not confirmed). So: check and deploy right after a renewal. Never secrets in chat. Any cost: ASK.
-- Browser suites: servers on 8099 and 8100, 4 at a time, about 25 minutes with other work running.
-- Formatter rewrites whole JS files on Edit/Write: patch with a script. Fetch before every push. Bash hook: <=10 separators, <=500 chars. gh api REST only.
-- dns.google was added to this environment's allowed hosts on 27 Dec (owner approved), for DNS checks.
+- Other sessions push to and merge in both repos: fetch before every push. mwakete-pos#24 was merged that way too, flag off.
+- mwakete.com and script.google.com unreachable here: use Actions > Live check (read-only).
+- clasp invalid_grant = owner renews env secret CLASPRC_JSON; lasted about 16 h on 26 Dec. Deploy right after a renewal. Never secrets in chat. Any cost: ASK.
+- Previews (pr-NN .web.app) hit the REAL store. After a restore the OWNER syncs first. Below v50 upgraded PINs are unreadable.
+- Online orders show on tills as "held" until handover. Only the seller can cancel in order rooms.
+- A new backend tab must go on one of CleanUp.gs's two lists.
+- brandsync.e2e fails under load (test race). Site browser suites: servers on 8099 + 8100, 4 at a time.
+- Formatter rewrites whole files on Edit/Write: patch with a script. Bash hook: <=10 separators, <=500 chars. gh api REST only.
 
 ## open-questions
-- Offered, not asked: keyboard scrolling for the order-room list and an admin list.
-- Google Cloud session control in the Admin console: owner to say what it is set to; do not advise a longer time without weighing security.
-- Did the owner mean to merge mwakete-pos#24?
+- Google Cloud session control in the Admin console: what is it set to?
