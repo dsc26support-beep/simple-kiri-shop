@@ -1,5 +1,5 @@
 # LIVE handoff (telegraphic)
-updated: 2026-12-27 (platform tested incl. the live site, no serious faults; owner asked to merge #280)
+updated: 2026-12-27 (security advice given; owner asked: prepare the code-side fixes? and merge #280?)
 
 ## goal
 Owner: website + POS functional and in sync. Now: erase all stores/records of mwakete.com, load the test data, test everything, then real sellers. Repos: simple-kiri-shop (Apps Script + Pages), mwakete-pos (Firebase PWA).
@@ -10,6 +10,9 @@ Owner: website + POS functional and in sync. Now: erase all stores/records of mw
 3. Then: different email, store named exactly "Nei Recharge", island/village + pick-up on, run addTestProducts (TestData.gs) until 150. Later removeTestProducts, before real sellers.
 4. Then by hand with the owner: real order on a phone incl. both emails, Google sign-in, one real till linked with a code + online count, printer, till's "Cloud copy" line + PIN.
 5. Old Pos* and Meetings tabs: owner may delete by hand; no backup copy any more, only version history.
+
+6. Security (owner wants it as hard to break as possible): recommendations given in chat, details NOT here because this repo is public. If yes: PRs for exact versions of deploy tools and actions, dependency alerts, a way to report security problems, POS App Check wiring (off until tested). Owner's own part: account 2-step verification, repo rules, email policy (only after checking that real order emails pass), spreadsheet sharing, weekly backups.
+7. Owner decisions, always ask: Cloudflare in front of the site, DNSSEC, paid independent security test.
 
 ## state
 - live: backend cleanup2-2026-12-27, version 116 (run 52011127027, confirmed). Site sw v265. POS #25-#32 + #24, cache v52, firestore.rules published by the owner (not verified)
@@ -25,6 +28,7 @@ Owner: website + POS functional and in sync. Now: erase all stores/records of mw
 - #24 (vendor sign-up) merged from the owner's GitHub account, not by this session; flag off. Owner not yet confirmed.
 - mwakete-pos#2 stays open: administrator role, per-product customer prices, compact till, phone home screen, 16 categories.
 - Tills send deltas with ids, never counts. Per-till key from a one-time code.
+- Security order: accounts and settings first. Code held up (269 actions tried by outsiders), so the likelier way in is a login that can deploy or open the data.
 
 ## gotchas
 - brandsync.e2e (POS) fails under load: the test's own check lands while the debounced one runs and is skipped. Test race, till retries by itself.
@@ -36,6 +40,7 @@ Owner: website + POS functional and in sync. Now: erase all stores/records of mw
 - clasp invalid_grant = owner renews env secret CLASPRC_JSON; the login lasted about 16 h on 26 Dec, probably Google Workspace session control (not confirmed). So: check and deploy right after a renewal. Never secrets in chat. Any cost: ASK.
 - Browser suites: servers on 8099 and 8100, 4 at a time, about 25 minutes with other work running.
 - Formatter rewrites whole JS files on Edit/Write: patch with a script. Fetch before every push. Bash hook: <=10 separators, <=500 chars. gh api REST only.
+- dns.google was added to this environment's allowed hosts on 27 Dec (owner approved), for DNS checks.
 
 ## open-questions
 - Offered, not asked: keyboard scrolling for the order-room list and an admin list.
