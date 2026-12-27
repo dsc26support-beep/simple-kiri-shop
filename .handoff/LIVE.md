@@ -1,11 +1,12 @@
 # LIVE handoff (telegraphic)
-updated: 2026-12-27 (security PRs merged + live; 1 store on mwakete.com; owner to load test data and confirm admin)
+updated: 2026-12-27 (test data not loaded yet: the live store has another name than Nei Recharge)
 
 ## goal
 Owner: website + POS functional, in sync, and as hard to break into as possible. Erase done; now test data, tests by hand, then real sellers. Repos: simple-kiri-shop (Apps Script + Pages), mwakete-pos (Firebase PWA).
 
 ## next-steps  <!-- resume here -->
-1. Awaiting owner: does admin open? If "no store": empty CustomerId on the ADMIN row, Owners tab. Is the 1 live store "Nei Recharge" (exact)? Then run addTestProducts (TestData.gs) until 150. removeTestProducts before real sellers.
+1. addTestProducts refused: no store called "Nei Recharge". Told the owner: if the 1 live store is their own test store, put its name in TestData.gs line 20 (editor), run again until 150; if it is a real seller's, make a separate Nei Recharge store. Awaiting: store name + whose, log, does admin open (if "no store": empty CustomerId on the ADMIN row, Owners tab).
+   Once named: change TEST_DATA_STORE_NAME in the repo (+ test-testdata.js), else the next deploy undoes the editor change and removeTestProducts looks in the wrong store.
 2. Awaiting owner: are the POS changes by other sessions theirs (#36, #37 live; #33, #34, #39 open)? Not made here.
 3. Then by hand: real order on a phone incl. both emails, finished Google sign-in, one real till linked with a code, printer, till's "Cloud copy" line + PIN.
 4. Owner's security part: details only in chat (this repo is public). Accounts first, then repo and deploy settings, email policy only after real order emails are seen to pass, weekly Sheet backups.
