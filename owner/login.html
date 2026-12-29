@@ -61,10 +61,15 @@
             <p id="login-error" class="form-error" role="alert"></p>
             <div id="login-signin" hidden>
               <p class="helper-text">Sign in with the Google or email account you use on Mwakete. Your store opens straight away.</p>
-              <a class="btn btn-primary btn-block" id="login-signin-link" href="../customer-login.html?next=owner%2Flogin.html">Sign in with Google or email</a>
+              <a class="btn btn-primary btn-block btn-auth-solid" id="login-signin-link" href="../customer-login.html?next=owner%2Flogin.html">Sign in with Google or email</a>
+              <!-- Brand-new users: a way to CREATE a Mwakete account first. Same
+                   create-account page the Register gate uses; styled as a
+                   secondary button under the solid sign-in one. -->
+              <p class="helper-text auth-signup-line">New to Mwakete?</p>
+              <a class="btn btn-primary btn-block" id="login-signup-link" href="../customer-login.html?next=owner%2Flogin.html">Sign Up</a>
             </div>
-            <button type="button" id="login-continue" class="btn btn-primary btn-block" hidden>Continue to my store</button>
-            <button type="button" id="login-open-store" class="btn btn-primary btn-block" hidden>Open my store</button>
+            <button type="button" id="login-continue" class="btn btn-primary btn-block btn-auth-solid" hidden>Continue to my store</button>
+            <button type="button" id="login-open-store" class="btn btn-primary btn-block btn-auth-solid" hidden>Set up my store</button>
             <div id="google-signin-wrap" class="auth-social shopper-switch" hidden>
               <!-- Our pill with plain words; Google's own button (which would
                    print the account name + email) sits invisibly on top so the
@@ -108,17 +113,30 @@
                 <input type="radio" name="storeType" value="retailer" checked>
                 <span><strong>Retailer</strong> - you sell to shoppers</span>
               </label>
-              <!-- One choice for both (owner request, Oct 2026). The backend
-                   already treats wholesaler and distributor alike (isBulkSeller):
+              <!-- One choice for both wholesaler and distributor (owner request,
+                   Oct 2026). The backend already treats them alike (isBulkSeller):
                    verification call, Food & Groceries anywhere, locations and
-                   transfers. Older distributor stores keep their type. -->
+                   transfers. Older distributor stores keep their type. The
+                   visible label is just "Wholesaler" (owner, Dec 2026); the
+                   value stays "wholesaler". -->
               <label class="store-type-option">
                 <input type="radio" name="storeType" value="wholesaler">
-                <span><strong>Wholesaler / Distributor</strong> - you sell in bulk, or run several shops, branches or warehouses. Can list Food &amp; Groceries on any island.</span>
+                <span><strong>Wholesaler</strong> - you sell in bulk, or run several shops, branches or warehouses. Can list Food &amp; Groceries on any island.</span>
               </label>
               <p id="wholesaler-note" class="wholesaler-note" role="status" hidden>
                 Mwakete.com will schedule a verification call with you to confirm your business. We'll reach you on the phone number and email you enter below.
               </p>
+              <!-- Counter (owner, Dec 2026): a simple in-person till shop. NOTE:
+                   the Apps Script backend's storeTypeOf() normalizes anything
+                   that isn't wholesaler/distributor to 'retailer', so a "counter"
+                   store is stored as a retailer server-side for now (fine for the
+                   marketplace). The raw "counter" value is still sent, so a future
+                   backend + POS change can carry the POS mode forward. Do NOT
+                   change the backend for this. -->
+              <label class="store-type-option">
+                <input type="radio" name="storeType" value="counter">
+                <span><strong>Counter</strong> - a simple in-person counter shop; you sell at the till.</span>
+              </label>
             </fieldset>
             <div class="field">
               <label for="register-email">Store Email</label>
