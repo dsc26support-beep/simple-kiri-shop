@@ -112,10 +112,11 @@ let who = { OwnerId: 'own_d', StoreSlug: 'd', StoreType: 'distributor' };
   out.on('pageerror', (e) => errors.push(String(e)));
   await out.goto(BASE + '/owner/login.html', { waitUntil: 'load' });
   const types = await out.$$eval('input[name="storeType"]', (r) => r.map((x) => x.value));
-  // One combined choice since Oct 2026 (owner request): stored as wholesaler,
-  // which gets the same locations and transfers (isBulkSeller).
-  ok('sign-up offers Retailer and one Wholesaler / Distributor choice', types.join() === 'retailer,wholesaler', types.join());
-  ok('...labelled for bulk and for branches', /Wholesaler \/ Distributor[\s\S]*several shops, branches or warehouses/.test(
+  // Three choices since Dec 2026 (owner request): Retailer, Wholesaler (stored
+  // as wholesaler, same locations/transfers via isBulkSeller) and Counter (a
+  // till shop; normalized to retailer server-side by storeTypeOf).
+  ok('sign-up offers Retailer, Wholesaler and Counter', types.join() === 'retailer,wholesaler,counter', types.join());
+  ok('...the Wholesaler choice is labelled for bulk and for branches', /Wholesaler[\s\S]*several shops, branches or warehouses/.test(
     await out.$eval('input[name="storeType"][value="wholesaler"]', (r) => r.parentElement.textContent)));
   await out.evaluate(() => { const r = document.querySelector('input[name="storeType"][value="wholesaler"]'); r.checked = true; r.dispatchEvent(new Event('change', { bubbles: true })); });
   ok('picking it shows the verification-call note', !(await out.$eval('#wholesaler-note', (n) => n.hidden)));

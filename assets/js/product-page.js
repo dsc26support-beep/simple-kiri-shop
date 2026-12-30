@@ -116,6 +116,8 @@ function paintProduct(res, productId, statusEl, first) {
   // scope by the time a request is sent.
   storeContact = { phone: res.storePhone || '', whatsapp: res.storeWhatsapp || '',
                    messenger: res.storeMessenger || '' };
+  // Floating Messenger button, shown only when the store has a handle.
+  wireStoreMessengerFab(res.storeMessenger);
 
   document.getElementById('store-name-tagline').textContent = shortStoreName(res.storeName) || 'Store';
   if (res.storeLogoUrl) {

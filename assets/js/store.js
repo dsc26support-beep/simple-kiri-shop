@@ -59,6 +59,8 @@ async function init() {
 
   currentStorePhone = res.storePhone || null;
   currentStoreMessenger = res.storeMessenger || null;
+  // Floating Messenger button, shown only when the store has a handle.
+  wireStoreMessengerFab(currentStoreMessenger);
   currentStoreWhatsapp = res.storeWhatsapp || null;
 
   const phoneLine = document.getElementById('store-phone-line');

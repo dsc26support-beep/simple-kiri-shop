@@ -97,26 +97,30 @@ const look = (page, sel) => page.$eval(sel, (b) => {
   ok('phone search button: outlined, magnifier visible (purple on white)', !!disc && disc.bg === WHITE && disc.color === PURPLE, JSON.stringify(disc));
   await ctx.close();
 
-  /* store login page on a computer: no outline, see-through; hover unchanged (Oct 2026) */
+  /* store login page: the sign-in / signed-in CTAs are now SOLID/FILLED for
+     strong contrast (owner, Dec 2026). On a computer (white page): purple
+     fill, white text. On a phone (purple page): white fill, purple text. The
+     secondary Create Store Account button keeps the see-through treatment on a
+     computer (Oct 2026). */
   {
     const c2 = await browser.newContext({ viewport: { width: 1280, height: 800 } });
     const p2 = await c2.newPage();
     await p2.goto(BASE + '/owner/login.html', { waitUntil: 'load' });
     const cs = (sel) => p2.$eval(sel, (b) => { const c = getComputedStyle(b); return { bg: c.backgroundColor, border: c.borderTopColor, color: c.color }; });
     const idle = await cs('#login-signin-link');
-    ok('store login (computer): Log In has no outline and a see-through background', idle.bg === 'rgba(0, 0, 0, 0)' && idle.border === 'rgba(0, 0, 0, 0)' && idle.color === PURPLE, JSON.stringify(idle));
+    ok('store login (computer): Log In is SOLID purple with white text', idle.bg === PURPLE && idle.border === PURPLE && idle.color === WHITE, JSON.stringify(idle));
     const reg = await p2.$eval('#register-submit-btn', (b) => getComputedStyle(b).backgroundColor);
-    ok('store login (computer): Create Store Account looks the same', reg === 'rgba(0, 0, 0, 0)', reg);
+    ok('store login (computer): the secondary Create Store Account stays see-through', reg === 'rgba(0, 0, 0, 0)', reg);
     await p2.hover('#login-signin-link');
     await p2.waitForTimeout(200);
-    ok('store login (computer): hover still fills light purple', (await cs('#login-signin-link')).bg === SOFT);
+    ok('store login (computer): hover darkens the solid fill', (await cs('#login-signin-link')).bg === 'rgb(69, 61, 128)');
     await c2.close();
     const c3 = await browser.newContext({ viewport: { width: 390, height: 844 } });
     const p3 = await c3.newPage();
     await p3.goto(BASE + '/owner/login.html', { waitUntil: 'load' });
-    const phone = await p3.$eval('#login-signin-link', (b) => ({ border: getComputedStyle(b).borderTopColor, bg: getComputedStyle(b).backgroundColor }));
-    // On a phone the page is all purple (Oct 2026), so the outline is white there.
-    ok('store login (phone): keeps its outline (white, on the purple page)', phone.border === 'rgb(255, 255, 255)' && phone.bg === 'rgba(0, 0, 0, 0)', JSON.stringify(phone));
+    const phone = await p3.$eval('#login-signin-link', (b) => ({ border: getComputedStyle(b).borderTopColor, bg: getComputedStyle(b).backgroundColor, color: getComputedStyle(b).color }));
+    // On a phone the page is all purple, so the solid CTA is white-filled, purple text.
+    ok('store login (phone): the Log In CTA is SOLID white with purple text on the purple page', phone.border === 'rgb(255, 255, 255)' && phone.bg === 'rgb(255, 255, 255)' && phone.color === PURPLE, JSON.stringify(phone));
     await c3.close();
   }
 
