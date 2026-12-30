@@ -303,7 +303,7 @@ function invEmail(doc) {
   var what = doc.Kind === 'invoice' ? 'Invoice' : 'Receipt';
   var subject = what + ' ' + doc.Number + ' from ' + (store.businessName || store.name);
   var text = what + ' ' + doc.Number + ' from ' + (store.businessName || store.name) + ' for order ' + doc.OrderId + '.\n' +
-    'Total: $' + invMoney(doc.Total).toFixed(2) + (doc.Kind === 'invoice' && doc.DueDate ? '\nPlease pay by ' + invDate(doc.DueDate) + '.' : '') +
+    'Total: AUD ' + invMoney(doc.Total).toFixed(2) + (doc.Kind === 'invoice' && doc.DueDate ? '\nPlease pay by ' + invDate(doc.DueDate) + '.' : '') +
     (link ? '\n\nView, print, save as PDF or check it is genuine: ' + link : '');
   return sendAppEmail(doc.BuyerEmail, subject, text, invRender(doc, { link: link }));
 }
@@ -381,7 +381,7 @@ function invRender(doc, opts) {
   var tpl = INV_TEMPLATES[doc.Template] ? doc.Template : 'classic';
   var isInv = doc.Kind === 'invoice';
   var title = isInv ? 'INVOICE' : 'RECEIPT';
-  var money = function (n) { return '$' + invMoney(n).toFixed(2); };
+  var money = function (n) { return 'AUD ' + invMoney(n).toFixed(2); };
   var items = [];
   try { items = JSON.parse(doc.ItemsJson || '[]') || []; } catch (err) { items = []; }
   var name = store.businessName || store.name || '';

@@ -125,7 +125,7 @@ var DELIVERY_COST_FIELD = { truck: 'DeliveryTruckCost', ship: 'DeliveryShipCost'
 var DELIVERY_METHOD_LABEL = { truck: 'Truck', ship: 'Boat / Ship', airCargo: 'Air Cargo', pickPay: 'Pick & Pay (in-person pickup)' };
 
 function orderMoney(n) {
-  return '$' + (Number(n) || 0).toFixed(2);
+  return 'AUD ' + (Number(n) || 0).toFixed(2);
 }
 
 // Plain-text order notification sent to the seller the moment an order is

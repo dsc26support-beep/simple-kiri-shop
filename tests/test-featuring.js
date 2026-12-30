@@ -47,7 +47,7 @@ ok('no OCR at all (Drive API off) -> Pending review, never Rejected', decide(nul
 ok('overpaying still counts', decide(goodReceipt.replace('$1.05', '$2.00')).status === 'Approved');
 
 d = decide(goodReceipt.replace('$1.05', '$1.00'));
-ok('5c short is Rejected - no underpayment tolerance on featuring', d.status === 'Rejected' && /full amount of \$1\.05/.test(d.message), d.message);
+ok('5c short is Rejected - no underpayment tolerance on featuring', d.status === 'Rejected' && /full amount of AUD 1\.05/.test(d.message), d.message);
 d = decide(goodReceipt.replace('MWFABC234', 'MWFZZZ999'));
 ok('wrong reference is Rejected and says which', d.status === 'Rejected' && /reference MWFABC234/.test(d.message), d.message);
 d = decide(goodReceipt.replace('906149', '786149'));
@@ -111,7 +111,7 @@ d = decide(anz(anzToday).replace('Reference Number AQC84078', ''));
 ok('2: no bank Reference Number readable -> Pending review, never auto-approved', d.status === 'Pending review' && /no receipt number read/.test(d.notes), JSON.stringify(d));
 // 4. weekly caps
 d = box.decideFeaturePayment(anz(anzToday), purchase, false, { weekApproved: 4.5, paidApprovedCount: 0 });
-ok('4: a new store over its $5 weekly auto limit waits for a human', d.status === 'Pending review' && /weekly auto limit \$5/.test(d.notes), d.notes);
+ok('4: a new store over its $5 weekly auto limit waits for a human', d.status === 'Pending review' && /weekly auto limit AUD 5/.test(d.notes), d.notes);
 ok('4: a new store under $5 is approved', box.decideFeaturePayment(anz(anzToday), purchase, false, { weekApproved: 3.9, paidApprovedCount: 0 }).status === 'Approved');
 ok('4: an established store (3+ paid) gets $20 a week',
   box.decideFeaturePayment(anz(anzToday), purchase, false, { weekApproved: 18, paidApprovedCount: 3 }).status === 'Approved'
@@ -184,7 +184,7 @@ box.siteBaseUrl = () => 'https://mwakete.com';
 const mail = box.featureRenewalEmailBody({ StoreName: 'Bong' }, { purchaseId: 'fp 1', productIds: ['p1', 'p2'], productNames: ['Rice', 'Flour'],
   days: 7, endsAt: new Date(now + 20 * H).toISOString() });
 ok('renewal email links to the renew page with the purchase id', mail.includes('https://mwakete.com/owner/feature.html?renew=fp%201'), mail);
-ok('renewal email names the products and the renewal price', /- Rice\n- Flour/.test(mail) && mail.includes('$0.70'));
+ok('renewal email names the products and the renewal price', /- Rice\n- Flour/.test(mail) && mail.includes('AUD 0.70'));
 box.siteBaseUrl = () => '';
 ok('renewal email without SITE_BASE_URL says where to go instead of a broken link',
   /open Feature products from your store dashboard/.test(box.featureRenewalEmailBody({ StoreName: 'B' }, { purchaseId: 'x', productIds: ['p1'], productNames: ['R'], days: 1, endsAt: new Date().toISOString() })));

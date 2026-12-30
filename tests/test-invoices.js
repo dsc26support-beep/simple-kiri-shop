@@ -80,9 +80,9 @@ ok('...with a long random token for its QR code and link', /^[a-f0-9]{40}$/.test
 const im = mailsTo('tia@x.test')[0];
 ok('...emailed to the buyer, designed, with the link', im && /Invoice INV-BONG-0001 from Bong Trading Ltd/.test(im[1]) && /invoice\.html\?d=/.test(im[2]) && im[3] && /INVOICE/.test(im[3].htmlBody || im[3]));
 const html = (im[3] && im[3].htmlBody) || '';
-ok('...items, totals, due date, payment options, VAT and the note', /Rice/.test(html) && /\$45\.00/.test(html) && /Pay by/.test(html) && /We accept:<\/strong> IB, MPaisa/.test(html)
-  && /Includes VAT \(12\.5%\)/.test(html) && /\$5\.00<\/td>/.test(html) && /Pay to ANZ 1234/.test(html), html.slice(0, 200));
-ok('VAT is shown as included - the total is what the buyer pays', /\$45\.00/.test(html) && Math.abs(Number(inv.VatAmount) - 5) < 0.01, inv.VatAmount);
+ok('...items, totals, due date, payment options, VAT and the note', /Rice/.test(html) && /AUD 45\.00/.test(html) && /Pay by/.test(html) && /We accept:<\/strong> IB, MPaisa/.test(html)
+  && /Includes VAT \(12\.5%\)/.test(html) && /AUD 5\.00<\/td>/.test(html) && /Pay to ANZ 1234/.test(html), html.slice(0, 200));
+ok('VAT is shown as included - the total is what the buyer pays', /AUD 45\.00/.test(html) && Math.abs(Number(inv.VatAmount) - 5) < 0.01, inv.VatAmount);
 ok('the buyer\'s name is escaped', html.includes('Tia &lt;b&gt;Ioane&lt;/b&gt;') && !html.includes('<b>Ioane'));
 ok('Modern template in the store colours, text readable on the gold accent', /background:#0b3d91;color:#ffffff/.test(html) && /border-radius:18px/.test(html));
 box.__mail.length = 0;

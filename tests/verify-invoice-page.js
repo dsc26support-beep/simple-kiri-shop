@@ -65,7 +65,7 @@ const PNG = Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR
   ok('the genuine banner names the document and the store', /Genuine Mwakete invoice.*INV-BONG-0001.*Bong Trading Ltd/.test(await p.textContent('#inv-genuine')), await p.textContent('#inv-genuine'));
   await p.waitForFunction(() => { const d = document.getElementById('inv-frame').contentDocument; return d && d.querySelector('.inv-qr svg'); }, null, { timeout: 10000 });
   const t = await frameText(p);
-  ok('the invoice: number, items, total, VAT, due date, payment options, note', /INV-BONG-0001/.test(t) && /Rice/.test(t) && /\$45\.00/.test(t) && /Includes VAT \(12\.5%\)/.test(t)
+  ok('the invoice: number, items, total, VAT, due date, payment options, note', /INV-BONG-0001/.test(t) && /Rice/.test(t) && /AUD 45\.00/.test(t) && /Includes VAT \(12\.5%\)/.test(t)
     && /Pay by/.test(t) && /IB, MPaisa, Cash/.test(t) && /pay by MPaisa/.test(t), t.slice(0, 300));
   ok('the frame runs no scripts (sandboxed)', (await p.getAttribute('#inv-frame', 'sandbox')) === 'allow-same-origin');
   const qr = await p.evaluate(() => { const d = document.getElementById('inv-frame').contentDocument; const s = d.querySelector('.inv-qr svg'); const logo = d.querySelector('.inv-qr img');
