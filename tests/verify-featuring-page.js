@@ -70,6 +70,13 @@ const PNG = Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR
   await page.waitForSelector('#feature-pay:not(.hidden)', { timeout: 6000 });
   const box = await page.evaluate(() => ['pay-account-name', 'pay-account-number', 'pay-reference', 'pay-amount'].map((id) => document.getElementById(id).textContent));
   ok('pay step shows account, number, reference and amount', JSON.stringify(box) === '["Mwakete","906149","MWFABC234","AUD 0.70"]', JSON.stringify(box));
+  const copied = await page.evaluate(async () => {
+    const got = [];
+    Object.defineProperty(navigator, 'clipboard', { configurable: true, value: { writeText: (t) => { got.push(t); return Promise.resolve(); } } });
+    document.querySelectorAll('.feature-pay-box [data-copy]').forEach((b) => b.click());
+    return got;
+  });
+  ok('Copy gives what the bank app takes: the amount is the number only', JSON.stringify(copied) === '["Mwakete","906149","MWFABC234","0.70"]', JSON.stringify(copied));
   const words = await page.evaluate(() => ({
     heading: document.getElementById('feature-pay-heading').textContent.replace(/\s+/g, ' ').trim(),
     intro: document.querySelector('#feature-pay-steps > p').textContent.trim(),
