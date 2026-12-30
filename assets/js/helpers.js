@@ -1740,6 +1740,25 @@ function messengerUrl(handle) {
   return 'https://m.me/' + encodeURIComponent(trimmed.replace(/^@/, '').replace(/^m\.me\//i, ''));
 }
 
+/**
+ * Floating Messenger button on the store and product pages (#store-messenger-fab).
+ * Shown only when the store has a Messenger handle: point it at the m.me link
+ * and unhide it; otherwise leave it hidden. Called by store.js / product-page.js
+ * once the store profile has loaded, so the button never flashes for a store
+ * with no Messenger.
+ */
+function wireStoreMessengerFab(handle) {
+  const fab = document.getElementById('store-messenger-fab');
+  if (!fab) return;
+  const url = messengerUrl(handle);
+  if (url) {
+    fab.href = url;
+    fab.hidden = false;
+  } else {
+    fab.hidden = true;
+  }
+}
+
 /* ===================== Seller contact buttons =====================
  *
  * Call / WhatsApp / Messenger, shown once a customer has sent a booking

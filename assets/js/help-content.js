@@ -399,7 +399,7 @@ const HELP_FAQS = [
     id: 'business-products', category: 'business',
     title: 'Can I manage many products?',
     subtitle: 'Yes, with stock tracking built in',
-    description: 'Yes. Your store dashboard lists all your products, and Inventory lets you track stock, see what is held for open orders, and get low-stock warnings.',
+    description: 'Yes. Your store dashboard lists all your products, and Stock lets you track stock, see what is held for open orders, and get low-stock warnings.',
     keywords: ['many products', 'inventory', 'stock', 'manage', 'catalogue', 'bulk'],
     related: ['business-inventory']
   },
@@ -423,7 +423,7 @@ const HELP_FAQS = [
     id: 'business-inventory', category: 'business',
     title: 'Can Mwakete connect with my existing stock records?',
     subtitle: 'Yes - CSV files and Google Sheets',
-    description: 'Yes. Under Inventory, Import & Sync can read a CSV file from Excel, your till or another system, or link a Google Sheet. You see every change before anything is applied. Direct links to other systems are not available yet.',
+    description: 'Yes. Under Stock, Import & Sync can read a CSV file from Excel, your till or another system, or link a Google Sheet. You see every change before anything is applied. Direct links to other systems are not available yet.',
     keywords: ['inventory', 'stock', 'sync', 'csv', 'excel', 'google sheet', 'spreadsheet', 'pos', 'till', 'import'],
     related: ['guide-connect-stock']
   },
@@ -632,7 +632,7 @@ const HELP_GUIDES = [
     id: 'guide-connect-stock', category: 'business', minutes: 4,
     title: 'Connect your stock to Mwakete',
     subtitle: 'CSV files, Google Sheets and stock words explained',
-    description: 'The full seller guide to Inventory and Import & Sync.',
+    description: 'The full seller guide to Stock and Import & Sync.',
     keywords: ['inventory', 'stock', 'csv', 'google sheets', 'sync', 'import', 'excel'],
     url: 'owner/inventory-help.html',
     related: ['business-inventory']

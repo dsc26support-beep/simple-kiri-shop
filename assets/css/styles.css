@@ -1323,6 +1323,38 @@ footer.site-footer .copyright {
   }
 }
 
+/* Facebook Messenger FAB on store.html / product.html (owner, Dec 2026): a
+   round button stacked directly ABOVE the Mwakete chat FAB, bottom-right.
+   store.js / product-page.js set its href and unhide it only when the store has
+   a Messenger handle. It shares the chat FAB's right offset and bottom anchor
+   (both via .floating-action-btn--right, including the has-bottom-nav lift), and
+   sits one FAB-height-plus-gap higher via translateY so the two never overlap. */
+.store-msgr-fab {
+  bottom: max(var(--space-3), env(safe-area-inset-bottom));
+  width: 56px;
+  height: 56px;
+  padding: 0;
+  justify-content: center;
+  border: none;
+  background: #0084ff;   /* Messenger blue */
+  color: #fff;
+  transform: translateY(-64px);   /* 56px FAB height + 8px gap, clear of the chat FAB */
+  transition: transform 0.15s ease, box-shadow 0.15s ease;
+}
+.store-msgr-fab[hidden] { display: none; }
+.store-msgr-fab svg { width: 28px; height: 28px; }
+@media (hover: hover) {
+  .store-msgr-fab:hover {
+    transform: translateY(-64px) scale(1.05);
+    box-shadow: 0 6px 16px rgba(0, 0, 0, 0.35);
+  }
+}
+.store-msgr-fab:active { transform: translateY(-64px) scale(0.95); }
+.store-msgr-fab:focus-visible {
+  outline: 3px solid var(--color-focus-soft);
+  outline-offset: 2px;
+}
+
 /* Unread badge on the chat FAB - .chat-fab-btn's own `position:fixed` already
    establishes the containing block this positions against. */
 .chat-unread-badge {
@@ -2603,6 +2635,23 @@ footer.site-footer .copyright {
 .btn-solid:hover,
 .btn-solid:focus-visible {
   background: #453d80;
+}
+
+/* Solid auth CTA (owner, Dec 2026): the seller login's sign-in and signed-in
+   buttons were a thin see-through outline that read as broken. Filled instead,
+   for strong contrast. The seller login page overrides the fill per background
+   (white-on-purple on the phone/tablet page, purple-on-white on a computer -
+   see the owner-login-page rules below); this is the default fill elsewhere. */
+.btn-auth-solid {
+  background: var(--color-purple);
+  color: #fff;
+  border-color: var(--color-purple);
+}
+.btn-auth-solid:hover,
+.btn-auth-solid:focus-visible,
+.btn-auth-solid:active {
+  background: #453d80;
+  border-color: #453d80;
 }
 
 /* SAVE, AND ONLY SAVE. The three buttons that store what somebody has typed:
@@ -7243,6 +7292,20 @@ html.auth-required #google-signin-wrap[hidden] ~ .auth-divider {
   .owner-login-page .btn-primary:active {
     background: var(--color-purple-soft);
   }
+  /* The solid auth CTAs keep a real fill on a computer too (owner, Dec 2026):
+     purple with white text, overriding the see-through treatment above so the
+     main sign-in / signed-in actions stand out. */
+  .owner-login-page .btn-primary.btn-auth-solid {
+    background: var(--color-purple);
+    border-color: var(--color-purple);
+    color: #fff;
+  }
+  .owner-login-page .btn-primary.btn-auth-solid:hover,
+  .owner-login-page .btn-primary.btn-auth-solid:focus-visible,
+  .owner-login-page .btn-primary.btn-auth-solid:active {
+    background: #453d80;
+    border-color: #453d80;
+  }
 }
 
 /* ==========================================================================
@@ -8051,6 +8114,20 @@ html.auth-signup .auth-divider {
   :where(html:not(.auth-for-store)) .auth-page .auth-card .btn:not(.btn-save):hover,
   :where(html:not(.auth-for-store)) .auth-page .auth-card .btn:not(.btn-save):focus-visible {
     background: rgba(255, 255, 255, 0.14);
+  }
+  /* The solid auth CTAs are white-filled with purple text here (owner, Dec
+     2026), so the main sign-in / signed-in buttons stand out strongly against
+     the white-outlined secondary buttons on the purple page. */
+  :where(html:not(.auth-for-store)) .auth-page .auth-card .btn.btn-auth-solid {
+    background: #fff;
+    border-color: #fff;
+    color: var(--color-purple);
+  }
+  :where(html:not(.auth-for-store)) .auth-page .auth-card .btn.btn-auth-solid:hover,
+  :where(html:not(.auth-for-store)) .auth-page .auth-card .btn.btn-auth-solid:focus-visible,
+  :where(html:not(.auth-for-store)) .auth-page .auth-card .btn.btn-auth-solid:active {
+    background: rgba(255, 255, 255, 0.88);
+    border-color: rgba(255, 255, 255, 0.88);
   }
   :where(html:not(.auth-for-store)) .auth-page .auth-panel-title {
     font-size: 0.77rem;   /* 1.5 times smaller than the band's 1.15rem */
