@@ -1,9 +1,14 @@
 /**
- * The universal loading message and busy buttons (owner request, Oct 2026),
- * on every page: "Loading" + the red/gold/purple moving dots from the first
- * paint, "Please wait" after 3 seconds; buttons show their word + dots, are
- * disabled while busy, say "Please wait" after 3 seconds and come back as
- * they were. Also POS and Integrations, which used to start blank.
+ * The universal loading indicator and busy buttons.
+ *
+ * Full-page / empty-state loader (owner request, Dec 2026): a page or content
+ * region that is empty while it waits for its first data shows the dots ALONE
+ * - the visible "Loading / Please wait" words are dropped. Accessibility is
+ * kept: the loader carries role="status" with a visually hidden (.sr-only)
+ * "Loading" label and aria-hidden dots, and it clears once the page loads.
+ * Inline helpers are unchanged: loadingMessageHtml() still returns its word +
+ * dots then "Please wait"; busy buttons still show their word + dots; the chat
+ * spinner is untouched.
  */
 const { chromium } = require('/opt/node22/lib/node_modules/playwright');
 // The email form waits behind "Continue with email" (Oct 2026).
@@ -35,8 +40,19 @@ const J = (x) => JSON.stringify(x).slice(0, 300);
     const errors = []; page.on('pageerror', (e) => errors.push(String(e)));
     return { ctx, page, waiting, errors, release: () => waiting.splice(0).forEach((f) => f()) };
   };
-  const msg = (page, sel) => page.$eval(sel, (el) => ({ text: el.textContent.trim(), dots: el.querySelectorAll('.loading-dots span').length,
-    colour: el.querySelector('.loading-dots span') ? getComputedStyle(el.querySelector('.loading-dots span')).animationName : '' }));
+  // The full-page / empty-state loader: dots only, no visible words, with an
+  // .sr-only "Loading" label under role="status" and aria-hidden dots.
+  const loader = (page, sel) => page.$eval(sel, (el) => {
+    const dot = el.querySelector('.loading-dots span');
+    const sr = el.querySelector('.sr-only');
+    // Visible text = everything outside the screen-reader-only label; after
+    // dropping the "Loading / Please wait" words there must be none.
+    const clone = el.cloneNode(true);
+    clone.querySelectorAll('.sr-only').forEach((n) => n.remove());
+    return { role: el.getAttribute('role'), srText: sr ? sr.textContent.trim() : null,
+      visible: clone.textContent.replace(/\s+/g, ''), dots: el.querySelectorAll('.loading-dots span').length,
+      colour: dot ? getComputedStyle(dot).animationName : '' };
+  });
 
   // ---- the helpers themselves ----
   {
@@ -68,15 +84,19 @@ const J = (x) => JSON.stringify(x).slice(0, 300);
     await ctx.close();
   }
 
-  // ---- placeholders in the HTML: from the first paint, then Please wait ----
+  // ---- full-page empty-state loader in the HTML: dots only from the first
+  // paint, an sr-only "Loading" under role=status, and NO visible words even
+  // after 3 seconds (the old "Loading -> Please wait" text is gone) ----
   for (const [pagePath, sel, owner, driver] of [['/index.html', '#trending-stores-status'], ['/stores.html', '#stores-status'], ['/driver.html', '#drv-status', false, true],
     ['/owner/dashboard.html', '#recent-orders', true], ['/owner/integrations.html', '#hub-status', true]]) {
     const { ctx, page, release } = await stalled({ owner, driver, answer: { getOwnerProfile: { ok: true, owner: { ownerId: 'o1', storeName: 'Bong Store', storeSlug: 'bong', status: 'active' } } } });
     await page.goto(BASE + pagePath, { waitUntil: 'domcontentloaded' });
-    const a = await msg(page, sel);
+    // The loader is a self-contained .page-loader element inside the region.
+    const a = await loader(page, sel + ' .page-loader');
     await page.waitForTimeout(3400);
-    const b = await msg(page, sel);
-    ok(`${pagePath}: "Loading" with the coloured moving dots, then "Please wait"`, /^Loading/.test(a.text) && a.dots === 3 && /loading-dots/.test(a.colour) && /^Please wait/.test(b.text) && b.dots === 3, J({ a, b }));
+    const b = await loader(page, sel + ' .page-loader');
+    ok(`${pagePath}: dots-only loader - role=status, sr-only "Loading", 3 coloured dots, no visible words now or after 3s`,
+      a.role === 'status' && a.srText === 'Loading' && a.visible === '' && a.dots === 3 && /loading-dots/.test(a.colour) && b.visible === '' && b.dots === 3, J({ a, b }));
     release();
     await ctx.close();
   }
@@ -90,8 +110,8 @@ const J = (x) => JSON.stringify(x).slice(0, 300);
     await page.goto(BASE + pagePath, { waitUntil: 'load' });
     await page.waitForTimeout(400);
     release(); await page.waitForTimeout(500);
-    const t = await page.$eval(sel, (el) => el.textContent.trim());
-    ok(`${pagePath}: the Loading message goes once the page has loaded`, t === '' && errors.length === 0, J({ t, errors }));
+    const after = await page.$eval(sel, (el) => ({ text: el.textContent.trim(), dots: el.querySelectorAll('.loading-dots span').length }));
+    ok(`${pagePath}: the loader (dots and all) clears once the page has loaded`, after.text === '' && after.dots === 0 && errors.length === 0, J({ after, errors }));
     await ctx.close();
   }
 

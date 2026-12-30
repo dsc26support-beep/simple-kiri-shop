@@ -138,6 +138,27 @@ window.addEventListener('resize', () => {
 // than static periods, so it visibly moves instead of just sitting there.
 const LOADING_MESSAGE_STAGE2_DELAY_MS = 3000;
 const LOADING_DOTS_HTML = '<span class="loading-dots"><span></span><span></span><span></span></span>';
+// Same dots, marked aria-hidden, for the standalone page loader below: its own
+// role="status" + visually hidden "Loading" label carry the announcement, so a
+// screen reader need not read three empty dot spans.
+const LOADING_DOTS_ARIA_HIDDEN_HTML = '<span class="loading-dots" aria-hidden="true"><span></span><span></span><span></span></span>';
+
+/**
+ * The standalone full-page / empty-state loader (owner request, Dec 2026):
+ * the red -> gold -> purple dots ALONE, with no visible "Loading / Please
+ * wait" words. .page-loader (styles.css) centres and enlarges the dots; the
+ * visually hidden ".sr-only" label under role="status" keeps the screen-reader
+ * announcement. Pass full=true for the taller full-viewport height, otherwise
+ * a section/widget gets the shorter height. Used both by the placeholders
+ * written into each page's HTML and by startLoadingMessage for a container
+ * marked data-page-loader. The inline message, busy buttons and chat spinner
+ * are deliberately NOT changed - see their own helpers below.
+ */
+function pageLoaderHtml(full) {
+  return '<span class="page-loader' + (full ? ' page-loader--full' : '') +
+    '" role="status"><span class="sr-only">Loading</span>' +
+    LOADING_DOTS_ARIA_HIDDEN_HTML + '</span>';
+}
 
 /**
  * Slugs this device has a non-empty cart for. Carts are per-store
@@ -250,6 +271,18 @@ function whenIdle(fn, timeoutMs) {
  */
 function startLoadingMessage(el) {
   if (!el) return () => {};
+  // Full-page / empty-state loaders (marked data-page-loader in the page,
+  // owner Dec 2026) show the dots alone - centred and enlarged by .page-loader,
+  // with a visually hidden "Loading" label under role="status". No two-stage
+  // text and no "Please wait": the dots are the whole indicator. Every other
+  // caller - inline status lines, the chat loading text - keeps the words.
+  const pageLoaderKind = el.dataset && el.dataset.pageLoader;
+  if (pageLoaderKind) {
+    el.innerHTML = pageLoaderHtml(pageLoaderKind === 'full');
+    return function stopLoadingMessage() {
+      el.classList.remove('is-reserving-space');
+    };
+  }
   el.innerHTML = 'Loading' + LOADING_DOTS_HTML;
   const timer = setTimeout(() => {
     el.innerHTML = 'Please wait' + LOADING_DOTS_HTML;
