@@ -1,58 +1,60 @@
 # LIVE handoff (telegraphic)
-updated: 2026-12-30 ~00:25 (free-pos #283 MERGED/live; 3 build PRs cooking; integration plan locked; hub+verify tomorrow)
+updated: 2026-12-30 ~04:05 (#284+#285 draft+green; 2 currency builds running; catalogue DIED again; hub+verify at 23:00 UTC)
 
 ## goal
 Mwakete marketplace (mwakete.com, Apps Script + Pages) + POS (mwakete-pos.web.app,
 Firebase). Keep both functional + in sync; complete the POS↔marketplace integration.
+Owner wants PINGS when each draft PR lands + a roll-up.
 
 ## next-steps (mostly automated/background)
-PING OWNER when each draft PR lands; send a ROLL-UP when all 3 are up (owner asked). 3 relays:
-0. CATALOGUE sync-down (mwakete-pos) build session_01QFKXALS55Q2CADTNwuHjYw — relay
-   trig_01Q5VLBtdp4Dhw6YEd2WVrKq fires 00:39 UTC. (relaunch; prior died on weekly limit.)
-1. OWNER-LOGIN/store UI build session_01QFKXAMaPv2HtG3bEWS2VTF (simple-kiri-shop) — relay
-   trig_01UF2xpHkxNVYBZb53fqr96D 01:15 UTC. Scope: Log In solid buttons + Sign Up + consistent
-   signed-in btns; Register 3 types (Retailer/Wholesaler/Counter); floating Messenger btn above
-   chat FAB on store.html+product.html (shown when store has m.me handle).
-2. INVENTORY→STOCK rename build session_01QFKXAJoHE5wZqM7of8HF9N (simple-kiri-shop) — relay
-   trig_012jVht6L1n8ArkMFt51USNi 01:49 UTC. Rename seller-visible "Inventory"→"Stock"
-   (owner-nav + owner/inventory*.html + JS + help); keep URLs/code/admin.
-3. HUB PROVISIONING + VERIFY 1-3: reminder trig_01RRzwCkBq3VQqtcuDxaWeWD fires 2026-12-30
-   23:00 UTC (= Dec 31 11am Kiribati). Provision Integration Hub (owner-side) → set up TEST
-   store → verify integration items 1→2→3 → then build item4, item5. Plan:
-   docs/pos-integration-completion-plan.md. NEVER paste hub Secret in chat.
-4. BACKEND "counter" storeType: owner-side Apps Script change needed so Counter isn't
-   normalized to retailer (storeTypeOf, Admin.gs:29) + expose store profile for POS pre-fill.
-   Owner said WAIT for the frontend PR first. Then give deploy steps.
+AWAITING OWNER: (a) relaunch catalogue build? (b) is mwakete-pos #45 theirs (overlaps POS
+currency)? Asked in chat.
+0. CURRENCY→AUD builds BOTH RUNNING (restarted after infra blip), no PR yet. Marketplace
+   session_01QFKXAL29AKGMSpoeFF2fem (simple-kiri-shop, branch claude/currency-aud-1798590942:
+   AUD display + hub force-AUD, Apps Script deploy needed). POS session_01QFKXAKZoe7N6evXaHywhac
+   (mwakete-pos: lock AUD + AUD display). Relay trig_0171jWKxsePCD6vbr9nwx3ew fires 05:34 UTC.
+1. HUB PROVISIONING + VERIFY integration 1-3: reminder trig_01RRzwCkBq3VQqtcuDxaWeWD fires
+   2026-12-30 23:00 UTC (= Dec 31 11am Kiribati). Plan: docs/pos-integration-completion-plan.md.
+   NEVER paste hub Secret. item4=minimal held-order contact; item5=near-real-time free; TEST store.
+2. BACKEND "counter" storeType (owner-side Apps Script): so Counter≠normalized-to-retailer
+   (storeTypeOf, Admin.gs:29) + expose store profile for POS pre-fill. Owner said WAIT for the
+   frontend PR (#284) first → then give deploy steps.
+3. HYPERLINK PASS (not started): owner wants helper/subtitle/help/guide/support text that
+   mentions another page to get a hyperlink (on best word, else end). Approach=PROPOSE A LIST
+   FIRST (scan all 3 surfaces: customer+seller+admin; ~277 helper-texts/43 files), owner
+   approves, then apply. NOT YET DONE.
+4. LOADING dots (not started): empty-page loader = DOTS ONLY (drop "Loading"/"Please wait"
+   text), centered middle, bigger (I choose size, show screenshot). Universal loader =
+   loadingMessageHtml() + .loading-dots (styles.css ~2745); keep red/gold/purple color.
 
-## state (DONE + merged, recent)
-- MESSENGER prefix #281 + spacing #282 LIVE on mwakete.com.
-- FREE-POS #283 MERGED (889d3cd): "Forever Free for Everyone", single Install App btn → PWA
-  (mwakete-pos.web.app), removed "Open in browser" btns, swept "sellers"→"everyone" copy.
-  (.apk link removed from that page — flagged to owner.)
-- INTEGRATION AUDIT done (both repos). Two modes: Connect-to-Mwakete (mwakete.js, items 1&2,
-  no hub) vs Integration Hub push (mwakete-push.js + IntegrationHub.gs, item 3, needs hub on).
+## state (DONE/UP)
+- #284 (simple-kiri-shop, DRAFT, CI GREEN, clean): seller login solid CTAs + Sign Up + 3 store
+  types (Retailer/Wholesaler/Counter) + floating Messenger FAB (store+product, when m.me set).
+- #285 (simple-kiri-shop, DRAFT, CI GREEN, clean): Inventory→Stock seller rename. Build had
+  marked it READY (drafts-only violation) → I converted back to draft. No merge happened.
+- MERGED/live earlier: Messenger #281/#282; free-pos #283 (AUD not involved).
+- CATALOGUE sync-down build DIED AGAIN: session_01QFKXALS55Q2CADTNwuHjYw NOT FOUND, no PR
+  (2nd death; infra/limit). Needs relaunch — flagged to owner, not auto-retried.
+- mwakete-pos #45 (branch fervent-keller, DRAFT): bundles "AUD only"+App Install+page links+
+  Send Email+Connect-by-code — a DIFFERENT session's work, overlaps POS currency build. Flagged.
 
 ## decisions (why)
-- Integration completion = DEPENDENCY ORDER not 1→5. item4=minimal (buyer name+contact on POS
-  held order only, privacy-safe); item5=near-real-time FREE-tier (polling+outbox, no paid
-  infra); verify on a dedicated TEST store (not live vendor). Items 1-3 are VERIFICATION
-  (need hub provisioned + test store + owner hands) → paired with tomorrow's session.
-- Register Store 3 types: Retailer / Wholesaler / Counter (dropped "/Distributor"). Backend
-  normalizes non-wholesaler→retailer, so Counter saved as retailer until backend updated —
-  frontend ships safe (Counter acts as retailer online). Carry-forward=Both (profile + POS).
-- Messenger btn: floating, above chat FAB, only when store has m.me handle.
-- Context very large (~320k); owner chose "keep going". Builds spawned drafts-only to keep
-  parent context lean + reviewable PRs.
+- Currency: AUD only BOTH sides; display "AUD 12.00"; hub force-AUD (IntegrationHub.gs ~676,
+  owner-deploy); campaigns/wallet already AUD. POS locks + never sends non-AUD.
+- Register 3 types Retailer/Wholesaler/Counter; backend normalizes non-wholesaler→retailer so
+  Counter=retailer online until backend updated (safe). Carry-forward=Both (profile+POS).
+- Integration completion = dependency order; verify on TEST store; near-real-time free-tier.
+- Context huge (~420k+); owner keeps choosing "keep going". All builds drafts-only.
 
 ## gotchas
-- mwakete-pos git fetch STALE: gh api .../commits/main → sha → git fetch origin <sha>.
-- gh api REST only; PR body -F body=@file; ready/merge via .../pulls/N/ccr/ready_for_review +
-  PUT merge squash + full sha. Bash hook ≤10 seps/≤500 chars. Repo JS edits auto-formatter.
-- Apps Script deploys owner-side/unverifiable: give steps + ?action=getVersion, never claim.
-- Cost: ALWAYS ask. NEVER handle hub Secret. Weekly limit reset Dec 29 23:00 UTC (fresh quota;
-  catalogue build v1 had died on it). Account was near 7-day warning.
+- mwakete-pos git fetch STALE: gh api .../commits/main → sha → fetch origin <sha>.
+- gh api REST only; ready via .../pulls/N/ccr/ready_for_review; convert_to_draft via
+  .../pulls/N/ccr/convert_to_draft; merge = PUT squash + full sha. Bash hook ≤10 seps/≤500 ch.
+- Apps Script deploys owner-side/unverifiable: give steps + ?action=getVersion.
+- Cost: ALWAYS ask. NEVER hub Secret. 5-hr + weekly limits can kill builds (catalogue died 2x).
 - Shared dev branch claude/kiribati-shoppers-landing-bpvk5q: fetch before every push.
+- Spawned builds sometimes mark PR ready despite drafts-only → check + convert_to_draft.
 
 ## open-questions
-- Merge #274 (drafts-only CLAUDE rule)? Merge the 3 cooking PRs once reviewed? Proceed with
-  hub provisioning + verify tomorrow (reminder will confirm)?
+- Relaunch catalogue? #45 owner's (cancel POS currency build if so)? Merge #284/#285/#274?
+  Proceed hub+verify at 23:00 UTC? Start hyperlink-list pass + loading-dots build?
