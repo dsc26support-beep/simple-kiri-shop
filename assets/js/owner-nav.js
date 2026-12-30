@@ -69,7 +69,7 @@ const SellerShell = (() => {
   };
   const svg = (name) => `<svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" focusable="false">${ICON[name]}</svg>`;
   const ITEMS = [
-    ['dashboard.html', 'Dashboard', 'dashboard'], ['products.html', 'Products', 'products'], ['inventory.html', 'Inventory', 'inventory'],
+    ['dashboard.html', 'Dashboard', 'dashboard'], ['products.html', 'Products', 'products'], ['inventory.html', 'Stock', 'inventory'],
     ['orders.html', 'Orders', 'orders'], ['bookings.html', 'Bookings', 'bookings'], ['messages.html', 'Messages', 'messages'],
     ['feature.html', 'Feature products', 'feature'], ['campaigns.html', 'My Campaigns', 'campaigns'], ['invoices.html', 'Invoices', 'invoices'], ['settings.html', 'Settings', 'settings']
   ];
