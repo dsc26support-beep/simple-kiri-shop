@@ -46,7 +46,7 @@ const J = (x) => JSON.stringify(x);
       links: Array.from(document.querySelectorAll('.seller-sidebar .seller-link-label')).map((s) => s.textContent),
       inView: document.querySelector('.seller-sidebar').getBoundingClientRect().left >= -1 }));
     ok('tapping ☰ slides in the full store menu', o.open && o.inView && o.exp === 'true' && o.moreExp === 'true', J(o));
-    ok('...with every page in it, keyboard focus on the first', o.focus && J(o.links) === J(['Dashboard', 'Products', 'Inventory', 'Orders', 'Bookings', 'Messages', 'Feature products', 'My Campaigns', 'Invoices', 'Settings']), J(o.links));
+    ok('...with every page in it, keyboard focus on the first', o.focus && J(o.links) === J(['Dashboard', 'Products', 'Stock', 'Orders', 'Bookings', 'Messages', 'Feature products', 'My Campaigns', 'Invoices', 'Settings']), J(o.links));
     await p.keyboard.press('Escape');
     await p.waitForTimeout(250);
     ok('Escape closes it and focus goes back to ☰', await p.evaluate(() => !document.body.classList.contains('seller-drawer-open')
