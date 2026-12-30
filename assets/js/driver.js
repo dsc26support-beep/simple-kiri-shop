@@ -151,7 +151,7 @@ const DriverPage = (() => {
       <p><strong>Delivery fee ${formatMoney(f.amount)}</strong> · <span class="helper-text">${esc(state)}</span></p>
       ${!f.locked && j.status === 'accepted' ? '<p class="helper-text">You can collect the goods once you and the seller have both agreed the fee.</p>' : ''}
       ${f.canAgree ? `<button type="button" class="btn btn-small btn-primary" data-jc="agree" data-job-id="${id}" data-fee="${esc(f.amount)}">Agree to ${formatMoney(f.amount)}</button>` : ''}
-      ${f.canPropose ? `<div class="tx-jc-form"><label class="helper-text" for="jcfee-${id}">Propose a different fee ($)</label>
+      ${f.canPropose ? `<div class="tx-jc-form"><label class="helper-text" for="jcfee-${id}">Propose a different fee (AUD)</label>
         <input id="jcfee-${id}" type="number" min="0.5" max="500" step="0.5" inputmode="decimal">
         <button type="button" class="btn btn-small btn-outline" data-jc="propose" data-job-id="${id}">Propose</button></div>` : ''}
       <ul class="tx-jc-list">${msgs}</ul>

@@ -40,7 +40,7 @@ const ITEMS = [
   await page.waitForSelector('.inv-row', { timeout: 6000 });
 
   const tiles = await page.$$eval('.inv-tile', (t) => t.map((x) => x.textContent.replace(/\s+/g, ' ').trim()));
-  ok('summary tiles: tracked, low, out, held, value (* = partial)', tiles.join('|') === '3tracked items|1low stock|1out of stock|2held by orders|$15.00*stock value (cost)', tiles.join('|'));
+  ok('summary tiles: tracked, low, out, held, value (* = partial)', tiles.join('|') === '3tracked items|1low stock|1out of stock|2held by orders|AUD 15.00*stock value (cost)', tiles.join('|'));
   ok('loading text is cleared once the list is in', (await page.textContent('#inv-status')).trim() === '');
   ok('all 4 rows shown', (await page.$$('.inv-row')).length === 4);
   const r1 = await page.$eval('.inv-row[data-variant-id="v1"]', (r) => r.textContent.replace(/\s+/g, ' '));

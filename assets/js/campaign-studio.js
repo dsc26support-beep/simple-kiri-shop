@@ -74,7 +74,7 @@ function showView(id) {
 }
 
 function csMoney(n) {
-  const label = (cs.cfg && cs.cfg.currencyLabel) || 'A$';
+  const label = APP_CONFIG.CURRENCY_CODE + ' ';
   const v = Math.round(Number(n || 0) * 100) / 100;
   return (v < 0 ? '-' : '') + label + Math.abs(v).toFixed(2);
 }
@@ -822,7 +822,7 @@ function renderReview() {
     ['Who receives it', aud ? aud.label + (d.audience === 'CATEGORY_INTEREST' && cat ? ' (' + cat.label + ')' : '') : '-'],
     ['Design', tpl ? tpl.label : 'Custom'], ['Subject line', fillVars(d.subject)],
     ['Start', d.startDate + ' (after payment is verified and the campaign approved)'], ['Active days', String(d.days)],
-    ['Daily price', csMoney(cs.cfg.dailyRate) + ' (' + cs.cfg.currency + ')'], ['Estimated total', csMoney(d.days * cs.cfg.dailyRate)],
+    ['Daily price', csMoney(cs.cfg.dailyRate)], ['Estimated total', csMoney(d.days * cs.cfg.dailyRate)],
     ['Payment', CS_STATUS_LABEL[d.status] || d.status]
   ];
   document.getElementById('cs-review').innerHTML = rows.map(([k, v]) => `<div><dt>${escapeHtml(k)}</dt><dd>${escapeHtml(v)}</dd></div>`).join('')
@@ -909,7 +909,7 @@ async function openPay(campaignId) {
     if (!payment) { errEl.textContent = 'There is no payment waiting for this campaign.'; document.getElementById('cs-upload-btn').hidden = true; return; }
   }
   document.getElementById('cs-thanks').textContent = thanks;
-  document.getElementById('cs-pay-amount').textContent = csMoney(payment.amount) + ' ' + instructions.currency;
+  document.getElementById('cs-pay-amount').textContent = csMoney(payment.amount);
   document.getElementById('cs-pay-ref').textContent = payment.reference;
   document.getElementById('cs-pay-bank').textContent = instructions.bank;
   document.getElementById('cs-pay-name').textContent = instructions.accountName;

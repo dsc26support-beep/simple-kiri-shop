@@ -3,6 +3,7 @@
 const APP_CONFIG = {
   APPS_SCRIPT_URL: 'https://script.google.com/macros/s/AKfycby70Y4gCJtA5g2-4hKjdKoAxSJG22T0Tm_9bgup4fmPyid8YVdoYr23BbkB6Nh-kaSn/exec',
   CURRENCY_SYMBOL: '$',
+  CURRENCY_CODE: 'AUD',
   SITE_NAME: 'Mwakete',
 
   // The Mwakete POS (point of sale) now lives in its own app on Firebase

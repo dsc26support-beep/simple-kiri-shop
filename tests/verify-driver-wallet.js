@@ -100,8 +100,8 @@ const ledger = () => (box.__sheets.DriverLedger ? box.__sheets.DriverLedger.obje
   await dp.waitForSelector('[data-accept]', { timeout: 8000 });
   await dp.click('[data-accept]');
   await dp.waitForSelector('.drv-job.is-mine', { timeout: 8000 });
-  ok('the driver\'s balance panel appears (wallet covers them) and starts at zero', await dp.isVisible('#drv-wallet') && /\$0\.00/.test(await dp.textContent('#drv-wallet-body')));
-  ok('chat panel shows the seller\'s $5 offer, with an Agree button', /Delivery fee \$5\.00/.test(await dp.textContent('.tx-jobchat')) && !!(await dp.$('.tx-jobchat [data-jc="agree"]')));
+  ok('the driver\'s balance panel appears (wallet covers them) and starts at zero', await dp.isVisible('#drv-wallet') && /AUD 0\.00/.test(await dp.textContent('#drv-wallet-body')));
+  ok('chat panel shows the seller\'s $5 offer, with an Agree button', /Delivery fee AUD 5\.00/.test(await dp.textContent('.tx-jobchat')) && !!(await dp.$('.tx-jobchat [data-jc="agree"]')));
 
   // 2. chat and fee: driver messages and proposes $6, seller agrees
   await dp.fill('[data-chat-input]', 'It is a long way, can we say $6?');
@@ -110,7 +110,7 @@ const ledger = () => (box.__sheets.DriverLedger ? box.__sheets.DriverLedger.obje
   ok('driver\'s message appears in their chat and is cleared from the box', (await dp.inputValue('[data-chat-input]')) === '');
   await dp.fill('[id^="jcfee-"]', '6');
   await dp.click('.tx-jobchat [data-jc="propose"]');
-  await dp.waitForFunction(() => /Delivery fee \$6\.00/.test(document.querySelector('.tx-jobchat').textContent), null, { timeout: 8000 });
+  await dp.waitForFunction(() => /Delivery fee AUD 6\.00/.test(document.querySelector('.tx-jobchat').textContent), null, { timeout: 8000 });
   ok('driver proposes $6; waiting for the seller', /Waiting for the seller to agree/.test(await dp.textContent('.tx-jobchat')) && job().Fee === 6);
   await sp.reload({ waitUntil: 'load' });
   await sp.waitForSelector('.tx-jobchat', { timeout: 8000 });
@@ -126,7 +126,7 @@ const ledger = () => (box.__sheets.DriverLedger ? box.__sheets.DriverLedger.obje
   ok('seller agrees: the fee is locked at $6', job().FeeLocked === 'yes' && job().Fee === 6 && !(await sp.$('.tx-jobchat [data-jc="agree"]')) && !(await sp.$('#jc-fee')));
 
   // 3. the seller pays Mwakete
-  ok('seller sees the amount, the reference and the bank details', /MWK-[A-Z0-9]{8}/.test(await sp.textContent('.tx-jc-pay')) && /ANZ Bank, Mwakete Ltd, account 000111222/.test(await sp.textContent('.tx-jc-pay')) && /\$6\.00/.test(await sp.textContent('.tx-jc-pay')));
+  ok('seller sees the amount, the reference and the bank details', /MWK-[A-Z0-9]{8}/.test(await sp.textContent('.tx-jc-pay')) && /ANZ Bank, Mwakete Ltd, account 000111222/.test(await sp.textContent('.tx-jc-pay')) && /AUD 6\.00/.test(await sp.textContent('.tx-jc-pay')));
   await dp.reload({ waitUntil: 'load' });
   await dp.waitForSelector('.drv-job.is-mine', { timeout: 8000 });
   const mineText = await dp.textContent('#drv-mine');
@@ -148,7 +148,7 @@ const ledger = () => (box.__sheets.DriverLedger ? box.__sheets.DriverLedger.obje
   await ap.selectOption('#dlv-filter', 'payments');
   await ap.waitForSelector('[data-pay="confirm"]', { timeout: 8000 });
   const row = await ap.textContent('#dlv-jobs');
-  ok('the admin row shows the reference, the seller\'s bank reference and the amount', new RegExp(job().PayRef).test(row) && /ANZ-TRANSFER-9911/.test(row) && /\$6\.00/.test(row));
+  ok('the admin row shows the reference, the seller\'s bank reference and the amount', new RegExp(job().PayRef).test(row) && /ANZ-TRANSFER-9911/.test(row) && /AUD 6\.00/.test(row));
   await ap.click('[data-pay="confirm"]');
   await ap.waitForFunction(() => !document.querySelector('[data-pay="confirm"]'), null, { timeout: 8000 });
   ok('admin confirms: payment received', job().PayStatus === 'received' && job().PayCheckedBy === 'own_a');
@@ -178,7 +178,7 @@ const ledger = () => (box.__sheets.DriverLedger ? box.__sheets.DriverLedger.obje
   await dp.reload({ waitUntil: 'load' });
   await dp.waitForSelector('#drv-wallet-body .kpi-card', { timeout: 8000 });
   let w = (await dp.innerText('#drv-wallet-body')).replace(/\s+/g, ' ');
-  ok('driver\'s balance: $6.00 in the 48-hour hold, nothing to claim yet, the credit listed', /In the 48-hour hold \$6\.00/i.test(w) && /Available to claim \$0\.00/i.test(w) && /Delivery fee/.test(w) && await dp.isDisabled('[data-wallet="claim"]'), w);
+  ok('driver\'s balance: $6.00 in the 48-hour hold, nothing to claim yet, the credit listed', /In the 48-hour hold AUD 6\.00/i.test(w) && /Available to claim AUD 0\.00/i.test(w) && /Delivery fee/.test(w) && await dp.isDisabled('[data-wallet="claim"]'), w);
 
   // 7. time passes; the driver saves payout details and claims
   box.sheetToObjects(box.getSheet('DriverLedger')).forEach((e) => box.updateRowFromObject(box.getSheet('DriverLedger'), e.__row, { AvailableAt: new Date(Date.now() - HOUR).toISOString() }));
@@ -187,7 +187,7 @@ const ledger = () => (box.__sheets.DriverLedger ? box.__sheets.DriverLedger.obje
   await dp.reload({ waitUntil: 'load' });
   await dp.waitForSelector('[data-wallet="save"]', { timeout: 8000 });
   w = (await dp.innerText('#drv-wallet-body')).replace(/\s+/g, ' ');
-  ok('after the hold: $6.00 available, but Claim stays off until payout details are saved', /Available to claim \$6\.00/i.test(w) && await dp.isDisabled('[data-wallet="claim"]'), w);
+  ok('after the hold: $6.00 available, but Claim stays off until payout details are saved', /Available to claim AUD 6\.00/i.test(w) && await dp.isDisabled('[data-wallet="claim"]'), w);
   await dp.fill('#drv-payout-input', 'ANZ Bank, Dan Driver, account 123456789');
   await dp.click('[data-wallet="save"]');
   await dp.waitForFunction(() => { const b = document.querySelector('[data-wallet="claim"]'); return b && !b.disabled; }, null, { timeout: 8000 });
@@ -201,15 +201,15 @@ const ledger = () => (box.__sheets.DriverLedger ? box.__sheets.DriverLedger.obje
   await ap.waitForSelector('[data-payout="paid"]', { timeout: 10000 });
   const pay = (await ap.innerText('#dlv-payouts')).replace(/\s+/g, ' ');
   const hold = (await ap.innerText('#dlv-holding')).replace(/\s+/g, ' ');
-  ok('admin sees the claim with the driver\'s bank details', /Dan Driver/.test(pay) && /\$6\.00/.test(pay) && /account 123456789/.test(pay));
-  ok('admin sees what Mwakete should hold: $6.00 (the claim still to pay)', /Mwakete should hold \$6\.00/.test(hold) && /Claims to pay \$6\.00/.test(hold), hold);
+  ok('admin sees the claim with the driver\'s bank details', /Dan Driver/.test(pay) && /AUD 6\.00/.test(pay) && /account 123456789/.test(pay));
+  ok('admin sees what Mwakete should hold: $6.00 (the claim still to pay)', /Mwakete should hold AUD 6\.00/.test(hold) && /Claims to pay AUD 6\.00/.test(hold), hold);
   await ap.click('[data-payout="paid"]');
   await ap.waitForFunction(() => !document.querySelector('[data-payout="paid"]'), null, { timeout: 8000 });
-  ok('admin pays it with a bank reference; Mwakete should now hold $0.00', ledger().some((e) => e.EntryType === 'PAYOUT_PAID' && e.Reference === 'ANZ-PAYOUT-77') && /Mwakete should hold \$0\.00/i.test((await ap.innerText('#dlv-holding')).replace(/\s+/g, ' ')), (await ap.innerText('#dlv-holding')).replace(/\s+/g, ' '));
+  ok('admin pays it with a bank reference; Mwakete should now hold $0.00', ledger().some((e) => e.EntryType === 'PAYOUT_PAID' && e.Reference === 'ANZ-PAYOUT-77') && /Mwakete should hold AUD 0\.00/i.test((await ap.innerText('#dlv-holding')).replace(/\s+/g, ' ')), (await ap.innerText('#dlv-holding')).replace(/\s+/g, ' '));
   await dp.reload({ waitUntil: 'load' });
   await dp.waitForSelector('#drv-wallet-body .kpi-card', { timeout: 8000 });
   w = (await dp.innerText('#drv-wallet-body')).replace(/\s+/g, ' ');
-  ok('the driver sees it paid, with the reference, and $6.00 paid so far', /Paid to you so far \$6\.00/i.test(w) && /paid/.test(w) && /ANZ-PAYOUT-77/.test(w), w);
+  ok('the driver sees it paid, with the reference, and $6.00 paid so far', /Paid to you so far AUD 6\.00/i.test(w) && /paid/.test(w) && /ANZ-PAYOUT-77/.test(w), w);
 
   // 8b. the screens after everything is settled (found by looking at screenshots)
   await sp.reload({ waitUntil: 'load' });
@@ -222,7 +222,7 @@ const ledger = () => (box.__sheets.DriverLedger ? box.__sheets.DriverLedger.obje
   await dp.reload({ waitUntil: 'load' });
   await dp.waitForSelector('#drv-wallet-body .kpi-card', { timeout: 8000 });
   const kp = (await dp.innerText('.kpi-grid')).replace(/\s+/g, ' ');
-  ok('driver: the old "Marked paid by sellers" card is now "Paid out by Mwakete $6.00"', /Paid out by Mwakete \$6\.00/.test(kp) && !/Marked paid by sellers/.test(kp), kp);
+  ok('driver: the old "Marked paid by sellers" card is now "Paid out by Mwakete $6.00"', /Paid out by Mwakete AUD 6\.00/.test(kp) && !/Marked paid by sellers/.test(kp), kp);
   ok('driver: the balance history is a readable list (not a squashed table)', !!(await dp.$('#drv-wallet-body .drv-ledger li')) && !(await dp.$('#drv-wallet-body table')));
   ok('driver: past jobs say the fee was credited, not "Not marked paid yet"', /Credited to your balance/.test(await dp.innerText('#drv-hist')) && !/Not marked paid yet/.test(await dp.innerText('#drv-hist')));
 

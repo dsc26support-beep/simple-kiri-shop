@@ -75,7 +75,7 @@ const png = () => { const b = Buffer.alloc(20000); b.set([0x89, 0x50, 0x4e, 0x47
   await p.goto(BASE + '/owner/campaigns.html', { waitUntil: 'load' });
   await p.waitForSelector('#cs-overview:not([hidden]) .cs-empty', { timeout: 10000 }).catch(() => {});
   ok('a seller with no campaigns sees a clear empty state', /No campaigns yet/.test(await p.textContent('#cs-list').catch(() => '')));
-  ok('...with the price per day', /A\$0\.10 per active day/.test(await p.textContent('#cs-overview')));
+  ok('...with the price per day', /AUD 0\.10 per active day/.test(await p.textContent('#cs-overview')));
   ok('a store without a logo is told to add one for its store colour', /Add your logo in Settings/.test(await p.textContent('#cs-brand')));
   await shot(p, 'empty');
 
@@ -147,9 +147,9 @@ const png = () => { const b = Buffer.alloc(20000); b.set([0x89, 0x50, 0x4e, 0x47
 
   /* ---------- schedule and review ---------- */
   await p.waitForSelector('.cs-step[data-step="schedule"]:not([hidden])');
-  ok('the schedule shows the price calculation (7 x A$0.10 = A$0.70)', /7 active days × A\$0\.10 = A\$0\.70/.test(await p.textContent('#cs-price-calc')));
+  ok('the schedule shows the price calculation (7 x A$0.10 = A$0.70)', /7 active days × AUD 0\.10 = AUD 0\.70/.test(await p.textContent('#cs-price-calc')));
   await p.fill('#cs-days', '10');
-  ok('changing days updates the price and the summary at once', /A\$1\.00/.test(await p.textContent('#cs-price-calc')) && (await p.textContent('#cs-sum-total')) === 'A$1.00'
+  ok('changing days updates the price and the summary at once', /AUD 1\.00/.test(await p.textContent('#cs-price-calc')) && (await p.textContent('#cs-sum-total')) === 'AUD 1.00'
     && /10 active days/.test(await p.textContent('#cs-description')));
   await p.click('#cs-next-btn');
   await p.waitForSelector('.cs-step[data-step="review"]:not([hidden])');
@@ -163,7 +163,7 @@ const png = () => { const b = Buffer.alloc(20000); b.set([0x89, 0x50, 0x4e, 0x47
   await p.waitForSelector('#cs-pay:not([hidden])');
   await p.waitForFunction(() => /MWC/.test(document.getElementById('cs-pay-ref').textContent), null, { timeout: 8000 }).catch(() => {});
   ok('payment opens with the thank-you message', /Thank You for supporting this project!/.test(await p.textContent('#cs-thanks')));
-  ok('...the exact amount, an MWC reference and the bank details', (await p.textContent('#cs-pay-amount')) === 'A$1.00 AUD' && /^MWC[A-Z0-9]{6}$/.test(await p.textContent('#cs-pay-ref'))
+  ok('...the exact amount, an MWC reference and the bank details', (await p.textContent('#cs-pay-amount')) === 'AUD 1.00' && /^MWC[A-Z0-9]{6}$/.test(await p.textContent('#cs-pay-ref'))
     && (await p.textContent('#cs-pay-number')) === box.FEATURE_PAY_ACCOUNT_NUMBER);
   await shot(p, 'pay');
   await p.setInputFiles('#cs-receipt', { name: 'receipt.png', mimeType: 'image/png', buffer: png() });

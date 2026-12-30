@@ -116,7 +116,7 @@ const cart = (page, slug) => page.evaluate((s) => JSON.parse(localStorage.getIte
   ok('no description -> the name', noDesc === 'Rice', noDesc);
   ok('a rental has no cart button', !(await page.$('.product-card[data-product-id="p3"] .card-cart-btn')));
   const fit = await page.$eval('.product-card[data-product-id="p4"] .product-price', (e) => ({ cut: e.scrollWidth > e.clientWidth + 1, text: e.textContent }));
-  ok('a long price range is shrunk to fit, never cut', !fit.cut && fit.text === '$219.99-500.00', JSON.stringify(fit));
+  ok('a long price range is shrunk to fit, never cut', !fit.cut && fit.text === 'AUD 219.99-500.00', JSON.stringify(fit));
 
   /* ---------- one option: adds at once ---------- */
   await page.click('.product-card[data-product-id="p1"] .card-cart-btn');
@@ -147,7 +147,7 @@ const cart = (page, slug) => page.evaluate((s) => JSON.parse(localStorage.getIte
       expanded: document.querySelector('.product-card[data-product-id="p2"] .card-cart-btn').getAttribute('aria-expanded') };
   });
   ok('several options: a picker opens on the card', !!picker && picker.opts.length === 3 && picker.expanded === 'true', JSON.stringify(picker));
-  ok('...with each price, and sold-out options disabled', picker && picker.opts[0] === '1kg $2.50' && picker.opts[1] === '5kg Sold out [off]' && picker.opts[2] === '25kg $50.00', JSON.stringify(picker));
+  ok('...with each price, and sold-out options disabled', picker && picker.opts[0] === '1kg AUD 2.50' && picker.opts[1] === '5kg Sold out [off]' && picker.opts[2] === '25kg AUD 50.00', JSON.stringify(picker));
   ok('...focus moves into it', picker && picker.focus);
   ok('...nothing added yet', (await cart(page, 'bong')).length === 1);
   await page.keyboard.press('Escape');

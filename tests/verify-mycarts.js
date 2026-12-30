@@ -65,8 +65,8 @@ const rows = (page) => page.evaluate(() => ({
   let s = await rows(page);
   ok('a row per cart store', s.count === 2, String(s.count));
   ok('both cart stores listed', s.slugs.sort().join(',') === 'bong,tab', s.slugs.join(','));
-  ok('item count and subtotal are shown', s.metas.some((m) => /3 items · \$22\.00/.test(m)), s.metas.join(' | '));
-  ok('singular item is not pluralised', s.metas.some((m) => /1 item · \$4\.00/.test(m)), s.metas.join(' | '));
+  ok('item count and subtotal are shown', s.metas.some((m) => /3 items · AUD 22\.00/.test(m)), s.metas.join(' | '));
+  ok('singular item is not pluralised', s.metas.some((m) => /1 item · AUD 4\.00/.test(m)), s.metas.join(' | '));
   ok('real store names replace the slug', s.names.every((n) => /^Store /.test(n)), s.names.join(','));
   ok('store logos hydrate in', s.logos === 2, String(s.logos));
   ok('View Cart names the store', s.viewHrefs.includes('cart.html?store=bong'), s.viewHrefs.join(','));

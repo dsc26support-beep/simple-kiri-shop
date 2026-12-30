@@ -90,7 +90,7 @@ const DeliveriesAdmin = (() => {
     let action, payload;
     if (kind === 'confirm') {
       if (!confirm('Only confirm after you have checked the REAL bank statement (not a screenshot) and the money is in Mwakete’s account. Continue?')) return;
-      const got = prompt('Amount that arrived ($):', b.dataset.fee);
+      const got = prompt('Amount that arrived (AUD):', b.dataset.fee);
       if (got === null || got === '') return;
       action = 'adminConfirmJobPayment'; payload = { amountReceived: got, checkedStatement: true };
     } else if (kind === 'reject') {

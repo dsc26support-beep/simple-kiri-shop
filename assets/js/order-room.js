@@ -251,7 +251,7 @@ const OrderRoom = (function () {
       <p><strong>Delivery fee ${formatMoney(f.amount)}</strong> · <span class="helper-text">${esc(state)}</span></p>
       ${f.canAgree ? `<button type="button" class="btn btn-small btn-primary" data-jc="agree" data-fee="${esc(f.amount)}">Agree to ${formatMoney(f.amount)}</button>` : ''}
       ${payHtml(c.payment)}
-      ${f.canPropose ? `<form class="tx-jc-form" data-jc-form="propose"><label class="helper-text" for="jc-fee">Propose a different fee ($)</label>
+      ${f.canPropose ? `<form class="tx-jc-form" data-jc-form="propose"><label class="helper-text" for="jc-fee">Propose a different fee (AUD)</label>
         <input id="jc-fee" type="number" min="0.5" max="500" step="0.5" inputmode="decimal" required>
         <button type="submit" class="btn btn-small btn-outline">Propose</button></form>` : ''}
       <ul class="tx-jc-list">${msgs}</ul>
@@ -657,7 +657,7 @@ const OrderRoom = (function () {
       <p class="tx-warn"><strong>Hide sensitive details</strong> (full account numbers, balances) before adding a screenshot. Your order is marked paid only when the seller confirms the money arrived in their account.</p>
       ${field('f-method', 'How did you pay?', select('f-method', METHODS, 'bank_transfer'))}
       ${field('f-reference', 'Transfer reference', text('f-reference', 'maxlength="60" autocomplete="off"'), room.policy.paymentNeedsProof ? 'Give the reference, a receipt, or both.' : '')}
-      ${field('f-amount', 'Amount paid ($)', '<input id="f-amount" type="number" min="0" step="0.01" inputmode="decimal">', 'Order total: ' + formatMoney(room.total))}
+      ${field('f-amount', 'Amount paid (AUD)', '<input id="f-amount" type="number" min="0" step="0.01" inputmode="decimal">', 'Order total: ' + formatMoney(room.total))}
       ${field('f-note', 'Note (optional)', area('f-note', 'maxlength="500"'))}
       ${filesBlock('f-files', 'payment', 'receipt or transfer screenshot')}`,
     verifyPayment: () => `
@@ -669,7 +669,7 @@ const OrderRoom = (function () {
       </fieldset>
       ${field('f-method', 'How it arrived', select('f-method', METHODS, (room.paymentSubmission && room.paymentSubmission.method) || 'bank_transfer'))}
       ${field('f-reference', 'Reference shown in your account', text('f-reference', 'maxlength="60" autocomplete="off"'), 'Not needed for cash.')}
-      ${field('f-amount', 'Amount that arrived ($)', '<input id="f-amount" type="number" min="0" step="0.01" inputmode="decimal">', 'Order total: ' + formatMoney(room.total))}
+      ${field('f-amount', 'Amount that arrived (AUD)', '<input id="f-amount" type="number" min="0" step="0.01" inputmode="decimal">', 'Order total: ' + formatMoney(room.total))}
       ${check('f-checked', 'I checked my own account (or counted the cash) and the money has arrived')}
       ${check('f-accept', 'Accept a different amount (explain below)')}
       ${field('f-reason', 'Reason or note for the buyer', area('f-reason', 'maxlength="500"'), 'Needed when declining, asking for more, or accepting a different amount.')}`,
@@ -702,7 +702,7 @@ const OrderRoom = (function () {
       ${field('f-date', 'Date of handover', `<input id="f-date" type="date" value="${today()}">`)}
       ${field('f-notes', 'Notes (optional)', area('f-notes', 'maxlength="500"'))}
       ${room.payment.state !== 'verified' ? `${check('f-cash', 'I received the payment in cash at handover')}
-        ${field('f-amount', 'Cash received ($)', '<input id="f-amount" type="number" min="0" step="0.01" inputmode="decimal">')}
+        ${field('f-amount', 'Cash received (AUD)', '<input id="f-amount" type="number" min="0" step="0.01" inputmode="decimal">')}
         ${check('f-unpaid', 'Hand over before payment (agreed with the buyer)')}` : ''}
       ${reqList(room.policy.handover)}
       ${filesBlock('f-files', 'handover', 'optional')}`,
@@ -749,7 +749,7 @@ const OrderRoom = (function () {
     adminNote: () => field('f-text', 'Note (only admins see it)', area('f-text', 'maxlength="1500"')),
     requestDriver: () => `
       <p class="helper-text">An approved independent driver on ${esc((room.delivery && room.delivery.island) || 'your island')} collects from you and delivers. Drivers only deliver within one island. If a driver is booked through Mwakete\'s payments, you and the driver agree the final fee in the chat, you pay it to Mwakete, and Mwakete pays the driver after the buyer confirms (see the Terms); otherwise you pay the driver directly. The driver sees the buyer's name, phone and village once they accept.</p>
-      ${field('f-fee', 'Fee you will pay the driver ($)', '<input id="f-fee" type="number" min="0" max="500" step="0.5" inputmode="decimal">')}
+      ${field('f-fee', 'Fee you will pay the driver (AUD)', '<input id="f-fee" type="number" min="0" max="500" step="0.5" inputmode="decimal">')}
       ${field('f-pickup', 'Where the driver collects the goods', area('f-pickup', 'maxlength="300"'))}
       ${field('f-notes', 'Notes for the driver (optional)', area('f-notes', 'maxlength="300"'), 'For example: fragile, call on arrival.')}`,
     cancelDriverJob: () => field('f-reason', 'Why cancel the driver job?', area('f-reason', 'maxlength="300"')),
