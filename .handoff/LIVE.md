@@ -11,8 +11,10 @@ NOTHING RUNNING now. Named prepare-handoff saved: .handoff/20261230-1935-mwakete
 + Drive (Claude Handoffs/mwakete). Owner can "continue" in a fresh session.
 0. D4 /stores-rules: relaunched build opened draft PR #51 (mwakete-pos, branch
    claude/stores-rules-harden-1798659217) — OWNER CLOSED IT UNMERGED. Parked; nothing deployed.
-   Do NOT reopen/rebuild unless owner asks. Asked owner if the approach was off or just set aside,
-   and whether to delete the stale branch. (Relay trig_01VBKxLvvTr6DKdJ1NhjJPzx already fired/done.)
+   Do NOT reopen/rebuild unless owner asks. (Relay trig_01VBKxLvvTr6DKdJ1NhjJPzx fired/done.)
+   Branch stays: owner asked to delete it but the proxy REFUSES branch-ref delete
+   (gh api -X DELETE .../git/refs/heads/... → 403 "Write access not permitted"). Can't delete
+   branches from this session — owner uses the PR page "Delete branch" button, or leave it (harmless).
 2. NEXT HANDS-ON BLOCK (reminder trig_01RRzwCkBq3VQqtcuDxaWeWD fires 2026-12-30 23:00 UTC = Dec 31
    11am Kiribati): (a) deploy #286 counter + #287 hub-AUD (owner Apps Script: clasp push+Deploy+
    ?action=getVersion); (b) provision Integration Hub (NEVER paste Secret; doc mwakete-pos
@@ -50,6 +52,8 @@ NOTHING RUNNING now. Named prepare-handoff saved: .handoff/20261230-1935-mwakete
   via PATCH state=closed; comment via issues/N/comments -F body=@file. Bash hook ≤10 seps/≤500ch.
   Apps Script deploys owner-side. NEVER hub Secret. Cost ALWAYS ask. Shared dev branch: fetch
   before push. Spawned builds may mark PR ready despite drafts-only → convert_to_draft.
+- CANNOT delete branches from this session: proxy 403 on gh api DELETE git/refs/heads/* (owner
+  deletes via PR "Delete branch" button).
 
 ## open-questions
 - Relaunch P0/D4 rules build? Deploy #286/#287 + provision hub at 11am? Fresh session for
