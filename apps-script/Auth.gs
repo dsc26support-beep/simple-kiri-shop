@@ -425,7 +425,9 @@ function actionRegisterOwner(body) {
   var token = issueSession(owner.OwnerId);
   // Outside the lock - an email send is slow and must never hold it.
   notifySellerApplication(owner, 'opened');
-  if (storeType !== 'retailer') notifyAdminsOfWholesaler(owner);
+  // Only wholesalers/distributors get the verification-call notice. A counter
+  // store follows retailer rules, so it must not trigger it.
+  if (storeType === 'wholesaler' || storeType === 'distributor') notifyAdminsOfWholesaler(owner);
   return ok({ token: token, owner: publicOwnerFields(owner), application: sellerApplicationView(owner) });
 }
 
