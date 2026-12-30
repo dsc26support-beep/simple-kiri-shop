@@ -216,7 +216,8 @@ function showPayStep(p) {
 
 async function copyText(text, btn) {
   try {
-    await navigator.clipboard.writeText(text.replace(/^\$/, ''));
+    // The amount is shown as "AUD 1.05"; a bank app's amount box takes only the number.
+    await navigator.clipboard.writeText(text.replace(/^AUD (?=\d)/, ''));
     const was = btn.textContent;
     btn.textContent = 'Copied';
     setTimeout(() => { btn.textContent = was; }, 1500);
