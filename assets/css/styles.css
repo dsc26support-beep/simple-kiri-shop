@@ -2829,6 +2829,48 @@ footer.site-footer .copyright {
 }
 
 /*
+ * Standalone empty-state loader (owner, Dec 2026): a page or content region
+ * that is empty while it waits for its first data shows the red -> gold ->
+ * purple dots ALONE - the visible "Loading / Please wait" words are dropped.
+ * Accessibility is kept: the loader carries role="status" with a visually
+ * hidden (.sr-only) "Loading" label, so a screen reader still announces it,
+ * while the dots are marked aria-hidden. This is for the full-page / empty
+ * state only; the inline status text (loadingMessageHtml), the two-stage
+ * inline message (startLoadingMessage on a plain element), the busy-button
+ * dots (.btn-saving-dots) and the chat spinner all keep their words and are
+ * not affected.
+ *
+ * The loader is a self-contained element so the styling never lingers on the
+ * container that holds it: when the page's real content replaces the loader,
+ * the flex centring and height go with it. The dots are enlarged (~2.6x the
+ * inline 5px dot and 3px gap) so the loader reads as a prominent indicator.
+ */
+.page-loader {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  min-height: 160px;
+  margin: 0;
+}
+
+/* Full page: the dots sit in the middle of the empty page/viewport area,
+   centred both horizontally and vertically. */
+.page-loader--full {
+  min-height: 60vh;
+}
+
+.page-loader .loading-dots {
+  gap: 8px;
+  margin-left: 0;
+}
+
+.page-loader .loading-dots span {
+  width: 13px;
+  height: 13px;
+}
+
+/*
  * "Refresh page" failed-state dots (loadFailedMessageHtml in helpers.js) -
  * deliberately the opposite of .loading-dots: no animation, one plain
  * currentColor, so a failed load reads as "stopped," not "still working."
