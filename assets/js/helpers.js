@@ -1,11 +1,11 @@
 function formatMoney(amount) {
-  return APP_CONFIG.CURRENCY_SYMBOL + Number(amount || 0).toFixed(2);
+  return APP_CONFIG.CURRENCY_CODE + ' ' + Number(amount || 0).toFixed(2);
 }
 
 /**
  * The price label on a product card, from its variants' prices. A range
  * repeats neither the currency symbol nor spaces around the dash
- * ("$10.02-14.32", not "$10.02 – $14.32") - the spaced form ran the full
+ * ("AUD 10.02-14.32", not "AUD 10.02 – AUD 14.32") - the spaced form ran the full
  * width of a half-width grid card with no slack, and wrapped onto a second
  * line as soon as the numbers grew past two digits.
  */

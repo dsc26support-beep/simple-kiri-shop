@@ -44,7 +44,7 @@ box.ContentService = { createTextOutput: (s) => ({ s, setMimeType() { return thi
   let { ctx, p } = await open(1280, 900);
   await p.waitForSelector('.dash-table', { timeout: 10000 });
   const kpi = await p.evaluate(() => ['kpi-orders-today', 'kpi-sales-today', 'kpi-low-stock', 'kpi-needs-action'].map((id) => document.getElementById(id).textContent.trim()));
-  ok('KPI cards show the server\'s numbers (2 orders, $10.00 confirmed, 1 low, 1 to act on)', kpi.join('|') === '2|$10.00|1|1', kpi.join('|'));
+  ok('KPI cards show the server\'s numbers (2 orders, $10.00 confirmed, 1 low, 1 to act on)', kpi.join('|') === '2|AUD 10.00|1|1', kpi.join('|'));
   ok('another store\'s order never appears', !(await p.textContent('#recent-orders')).includes('B-1'));
   ok('customer names are shown as text, not markup', (await p.textContent('#recent-orders')).includes('Tia <b>'));
   ok('attention list names the low-stock item and the order to confirm', /Low stock: Rice/.test(await p.textContent('#dash-alerts')) && /confirm payment/.test(await p.textContent('#dash-alerts')));

@@ -46,7 +46,7 @@ let who = { OwnerId: 'own_d', StoreSlug: 'd', StoreType: 'distributor' };
 
   await page.click('[data-tool="locations"]');
   await page.waitForSelector('#inv-locations .inv-move', { timeout: 4000 });
-  ok('locations list starts with the main location holding everything', /Main location.*100 units across 1 item.*\$2,?000\.00 at cost/s.test(await page.textContent('#inv-locations')), await page.textContent('#inv-locations'));
+  ok('locations list starts with the main location holding everything', /Main location.*100 units across 1 item.*AUD 2,?000\.00 at cost/s.test(await page.textContent('#inv-locations')), await page.textContent('#inv-locations'));
   await page.fill('#inv-loc-name', 'Bairiki warehouse');
   await page.click('#inv-location-form button[type="submit"]');
   await page.waitForFunction(() => document.querySelectorAll('#inv-locations .inv-move').length === 2, null, { timeout: 4000 }).catch(() => {});

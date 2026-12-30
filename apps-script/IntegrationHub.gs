@@ -673,7 +673,7 @@ function hubNormalizeSale(p) {
   var tax = Math.max(0, roundMoney(hubNum(p.tax) || 0));
   var total = isFinite(hubNum(p.total)) ? roundMoney(hubNum(p.total)) : roundMoney(sub - discount + tax);
   return { sale: { id: id, version: hubStr(p.version, 40), occurredAt: new Date(at).toISOString(), storeId: hubStr(p.storeId, 80), registerId: hubStr(p.registerId, 80),
-    currency: hubStr(p.currency, 8).toUpperCase() || 'AUD', lines: out, subtotal: sub, discount: discount, tax: tax, total: total, status: status,
+    currency: 'AUD', lines: out, subtotal: sub, discount: discount, tax: tax, total: total, status: status,
     payment: { method: hubStr(pay.method, 30).toLowerCase() || 'unknown', status: ['paid', 'pending', 'failed', 'reversed', 'refunded'].indexOf(pstatus) !== -1 ? pstatus : 'unknown' },
     correlationId: hubStr(p.correlationId, 80), origin: hubStr(p.origin, 30) } };
 }

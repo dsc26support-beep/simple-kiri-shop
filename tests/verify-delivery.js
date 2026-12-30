@@ -68,14 +68,14 @@ const STORE = (over) => Object.assign({
   let s = await state(page);
   ok('CASE 1: Pick & Pay auto-selected', s.checked === 'pickPay', s.checked);
   ok('CASE 1: shown as Free', /Free/.test(s.labels.join('|')), s.labels.join('|'));
-  ok('CASE 1: total = subtotal', s.total === '$100.00', s.total);
+  ok('CASE 1: total = subtotal', s.total === 'AUD 100.00', s.total);
   await ctx.close();
 
   // CASE 2 - fixed truck fee
   ({ ctx, page } = await checkout(STORE({ deliveryTruck: true, deliveryTruckCost: 15 })));
   s = await state(page);
-  ok('CASE 2: fixed fee shown', /\$15\.00/.test(s.labels.join('|')), s.labels.join('|'));
-  ok('CASE 2: fee added to total', s.total === '$115.00', s.total);
+  ok('CASE 2: fixed fee shown', /AUD 15\.00/.test(s.labels.join('|')), s.labels.join('|'));
+  ok('CASE 2: fee added to total', s.total === 'AUD 115.00', s.total);
   await ctx.close();
 
   // CASE 3/4 - truck enabled, cost never set -> negotiated (the money bug)
@@ -84,7 +84,7 @@ const STORE = (over) => Object.assign({
   ok('CASE 3: labelled To Be Negotiated', /To Be Negotiated/.test(s.labels.join('|')), s.labels.join('|'));
   ok('CASE 3: never shows Free', !/Free/.test(s.labels.join('|')), s.labels.join('|'));
   ok('CASE 3: review cell = To Be Negotiated', s.deliveryCell === 'To Be Negotiated', s.deliveryCell);
-  ok('CASE 3: unknown fee excluded from total', s.total === '$100.00', s.total);
+  ok('CASE 3: unknown fee excluded from total', s.total === 'AUD 100.00', s.total);
   ok('CASE 3: negotiation note shown', s.noteVisible && /Chat with store/.test(s.noteText), s.noteText);
   await ctx.close();
 

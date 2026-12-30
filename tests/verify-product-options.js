@@ -61,7 +61,7 @@ async function page(browser, handler, path, seed) {
   let { ctx, pg, errs } = await page(browser, store, '/product.html?store=bong&product=p_shirt');
   const add = () => pg.$eval('#product-detail .add-to-cart-btn', (b) => b.disabled);
   ok('PDP: nothing pre-selected, Add to Cart waits', (await add()) === true && /Choose colour and size/.test(await pg.textContent('.option-status')), await pg.textContent('.option-status'));
-  ok('PDP: price range shown until chosen', /\$12\.00-13\.00|12\.00.?-.?13\.00/.test(await pg.textContent('.option-status')));
+  ok('PDP: price range shown until chosen', /AUD 12\.00-13\.00|12\.00.?-.?13\.00/.test(await pg.textContent('.option-status')));
   ok('PDP: Red is marked sold out (all its sizes are), Blue and Green are not', await pg.$eval('[data-option="o_col"] [data-value="v_red"]', (b) => b.classList.contains('is-soldout') && !b.disabled)
     && !(await pg.$eval('[data-option="o_col"] [data-value="v_blu"]', (b) => b.classList.contains('is-soldout'))));
   ok('PDP: gallery has arrows + counter + thumbnails', await pg.$('#product-detail .carousel-next') !== null && /1 of \d/.test(await pg.textContent('#product-detail .carousel-count'))
@@ -74,7 +74,7 @@ async function page(browser, handler, path, seed) {
   await pg.click('[data-option="o_siz"] [data-value="v_mm"]');
   await pg.waitForTimeout(150);
   let st = await pg.textContent('.option-status');
-  ok('PDP: Blue / M shows its price, stock and SKU, and can be added', /\$13\.00/.test(st) && /In stock/.test(st) && /TS-BM/.test(st) && (await add()) === false, st);
+  ok('PDP: Blue / M shows its price, stock and SKU, and can be added', /AUD 13\.00/.test(st) && /In stock/.test(st) && /TS-BM/.test(st) && (await add()) === false, st);
   ok('PDP: quantity is capped at the stock (8)', (await pg.getAttribute('#qty-p_shirt', 'max')) === '8');
   await pg.click('[data-option="o_col"] [data-value="v_red"]');
   await pg.waitForTimeout(150);

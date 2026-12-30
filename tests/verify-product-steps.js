@@ -84,7 +84,7 @@ const fillBasics = async (page, name, cat) => {
     ok('on to Details', J(await visibleSteps(page)) === '[4]');
     let keys = await page.$$eval('#pf-details [data-detail]', (els) => els.map((e) => e.dataset.detail));
     ok('Food shows food details: weight, sold by, best before, storage, brand, availability', J(keys) === J(['netQuantity', 'unitOfSale', 'bestBefore', 'storage', 'brand', 'availability']), J(keys));
-    ok('...and the store\'s own delivery, read from Settings', /Pick up and pay/.test(await page.textContent('#pf-delivery')) && /Truck \(\$5\.00\)/.test(await page.textContent('#pf-delivery')), await page.textContent('#pf-delivery'));
+    ok('...and the store\'s own delivery, read from Settings', /Pick up and pay/.test(await page.textContent('#pf-delivery')) && /Truck \(AUD 5\.00\)/.test(await page.textContent('#pf-delivery')), await page.textContent('#pf-delivery'));
     await page.fill('#pd-netQuantity', '185g');
     await page.selectOption('#pd-storage', 'Room temperature');
     await page.fill('#pd-brand', 'Sunbell');
@@ -103,7 +103,7 @@ const fillBasics = async (page, name, cat) => {
       && !(await page.$eval('#save-product-btn', (b) => b.classList.contains('pf-save-early'))) && await shown(page, '#pf-save-hidden'));
     const review = await page.textContent('#pf-review');
     ok('the review says it is not saved yet', /Preview - not saved yet/.test(review));
-    ok('...and lists name, category, price, details and who can see it', /Tuna in oil 185g/.test(review) && /Electronics/.test(review) && /\$2\.50/.test(review)
+    ok('...and lists name, category, price, details and who can see it', /Tuna in oil 185g/.test(review) && /Electronics/.test(review) && /AUD 2\.50/.test(review)
       && /Brand\s*Sunbell/.test(review) && /Condition\s*New/.test(review) && /Visible to shoppers once saved/.test(review), review);
     const meter = await page.textContent('#pf-quality');
     ok('listing quality is shown with what would help (never blocking)', /Listing quality: \d+%/.test(meter) && /A cover photo/.test(meter) && /description/.test(meter), meter);

@@ -133,7 +133,7 @@ function updateTotal() {
     return;
   }
   const total = Math.round(n * days * PRICE_PER_PRODUCT_DAY * 100) / 100;
-  out.textContent = `${what} × $0.05 = ${formatMoney(total)}`
+  out.textContent = `${what} × ${formatMoney(PRICE_PER_PRODUCT_DAY)} = ${formatMoney(total)}`
     + (freeAvailable ? ` - choose ${freeMaxProducts} or fewer to feature them free` : '');
 }
 

@@ -35,7 +35,7 @@ const ProductSteps = (() => {
     serviceArea: { label: 'Service area', hint: 'e.g. Betio to Bairiki', max: 80 },
     duration: { label: 'Duration', hint: 'e.g. about 2 hours, per day', max: 40 },
     pricingModel: { label: 'Priced', options: ['Fixed price', 'Per hour', 'Per day', 'Per job', 'By quote'] },
-    deposit: { label: 'Deposit', hint: 'e.g. $50, returned on return', max: 30 },
+    deposit: { label: 'Deposit', hint: 'e.g. AUD 50, returned on return', max: 30 },
     bookingNotes: { label: 'Booking notes', hint: 'e.g. book a day ahead', max: 120 },
     availability: { label: 'Availability', options: ['Ready now', 'Ready in 1-2 days', 'Ready in 3-7 days', 'Made to order'] }
   };

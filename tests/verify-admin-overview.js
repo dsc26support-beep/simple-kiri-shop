@@ -48,7 +48,7 @@ const call = (b) => { try { return box.doPost({ postData: { contents: b } }).s; 
   let { ctx, p } = await open(1280, 'tok-adm', ADMIN);
   await p.waitForFunction(() => document.getElementById('ov-orders').textContent.trim() !== '–', null, { timeout: 10000 });
   const v = await p.evaluate(() => ['ov-orders', 'ov-sales', 'ov-stores', 'ov-customers'].map((id) => document.getElementById(id).textContent.trim()));
-  ok('KPI cards show the server\'s numbers', v.join('|') === '2|$510.00|2|1', v.join('|'));
+  ok('KPI cards show the server\'s numbers', v.join('|') === '2|AUD 510.00|2|1', v.join('|'));
   ok('Overview is first in the admin section menu', (await p.$eval('.admin-jump a', (a) => a.getAttribute('href'))) === '#ov-heading');
   const work = await p.$$eval('#ov-work a', (as) => as.map((a) => a.getAttribute('href') + ' ' + a.textContent));
   ok('work queue links each item to its admin section', work.some((x) => x.startsWith('#feature-payments-heading') && /1 featuring payment/.test(x))

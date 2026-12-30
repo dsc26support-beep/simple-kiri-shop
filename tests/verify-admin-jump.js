@@ -66,7 +66,7 @@ const RESULTS = {
   await page.click('.admin-search-hit[data-order]');
   await page.waitForTimeout(300);
   let panel = await page.textContent('#admin-analytics');
-  ok('order: shows store, customer, status, total and items', /Order SKS-bong-20261001-1111/.test(panel) && /73009999/.test(panel) && /\$27\.00/.test(panel) && /2× Rice/.test(panel), panel);
+  ok('order: shows store, customer, status, total and items', /Order SKS-bong-20261001-1111/.test(panel) && /73009999/.test(panel) && /AUD 27\.00/.test(panel) && /2× Rice/.test(panel), panel);
   await page.click('.admin-search-hit[data-payment]');
   await page.waitForTimeout(300);
   ok('payment: shows its details', /Featuring payment MWFAB23CD/.test(await page.textContent('#admin-analytics')));

@@ -54,14 +54,14 @@ const ANALYTICS = {
   const text = await page.textContent('#admin-analytics');
   ok('basics: type, status, contact, place', /Wholesaler \(call pending\)/.test(text) && /featured by admin/.test(text) && /b@x\.com/.test(text) && /Betio, Tarawa/.test(text), text.slice(0, 200));
   ok('stats: visits, views, orders, sales, rating, featuring spend',
-    ['41', '60', '$15.30', '4.5 ★ (2)', '$0.70'].every((v) => text.includes(v)), text);
+    ['41', '60', 'AUD 15.30', '4.5 ★ (2)', 'AUD 0.70'].every((v) => text.includes(v)), text);
   ok('order statuses listed', /Paid 1 · Cancelled 3/.test(text));
   ok('no bookings says "none yet"', /Bookings:\s*none yet/.test(text));
   const tableRows = await page.$$eval('.admin-table tbody tr', (rows) => rows.map((r) => r.textContent.replace(/\s+/g, ' ').trim()));
   ok('product table: most viewed first, price/stock/views, untracked stock "-"',
-    /^Flour \(archived\) \$3\.00 - 50$/.test(tableRows[0]) && /^Rice \$7\.50 8 10$/.test(tableRows[1]), JSON.stringify(tableRows));
+    /^Flour \(archived\) AUD 3\.00 - 50$/.test(tableRows[0]) && /^Rice AUD 7\.50 8 10$/.test(tableRows[1]), JSON.stringify(tableRows));
   ok('the product picked from search is highlighted', await page.$eval('.admin-table tr.is-picked', (r) => /Rice/.test(r.textContent)).catch(() => false));
-  ok('"featured now" badge and featuring history shown', /featured now/.test(text) && /MWFA · Approved · \$0\.70 for 7 days/.test(text));
+  ok('"featured now" badge and featuring history shown', /featured now/.test(text) && /MWFA · Approved · AUD 0\.70 for 7 days/.test(text));
   ok('"View store" links to the store page', await page.$eval('.admin-analytics-head a', (a) => a.getAttribute('href')) === '../store.html?store=bong');
   ok('no horizontal page scroll at 390px', !(await page.evaluate(() => document.documentElement.scrollWidth > window.innerWidth)));
 

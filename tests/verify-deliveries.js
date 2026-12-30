@@ -125,7 +125,7 @@ function realPng(w, h) {
   await dp.fill('[id^="rcpt-"]', 'Tia');
   await dp.click('[data-act="delivered"]');
   await dp.waitForFunction(() => /Driver reports delivered/.test(document.getElementById('drv-hist').textContent), null, { timeout: 8000 });
-  ok('delivered with a photo -> job in history, location wiped', job().Status === 'delivered' && job().LastLat === '' && /\$5\.00/.test(await dp.textContent('#drv-k-fees')));
+  ok('delivered with a photo -> job in history, location wiped', job().Status === 'delivered' && job().LastLat === '' && /AUD 5\.00/.test(await dp.textContent('#drv-k-fees')));
 
   // 5. buyer confirms, seller pays driver
   await bp.reload({ waitUntil: 'load' });
@@ -144,7 +144,7 @@ function realPng(w, h) {
   await sp.waitForFunction(() => /marked paid/.test(document.querySelector('.tx-delivery').textContent), null, { timeout: 8000 });
   await dp.reload({ waitUntil: 'load' });
   await dp.waitForSelector('#drv-app:not([hidden])', { timeout: 8000 });
-  ok('seller marks the driver paid; the driver sees it', (await dp.textContent('#drv-k-paid')).trim() === '$5.00');
+  ok('seller marks the driver paid; the driver sees it', (await dp.textContent('#drv-k-paid')).trim() === 'AUD 5.00');
 
   // 6. layout
   for (const [ctx, url] of [[driverCtx, 'driver.html'], [buyerCtx, `order-room.html?order=${orderId}&as=buyer`]]) {

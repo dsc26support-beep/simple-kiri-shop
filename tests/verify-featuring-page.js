@@ -52,7 +52,7 @@ const PNG = Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR
   await page.check('#feature-product-list input[value="p2"]');
   await page.fill('#feature-days', '7');
   const total = await page.textContent('#feature-total');
-  ok('total previews 2 x 7 x 5c = $0.70', /2 products × 7 days × \$0\.05 = \$0\.70/.test(total), total);
+  ok('total previews 2 x 7 x 5c = $0.70', /2 products × 7 days × AUD 0\.05 = AUD 0\.70/.test(total), total);
   await page.fill('#feature-days', '0');
   await page.click('#feature-continue-btn');
   ok('0 days is refused before any server call', /between 1 and 60/.test(await page.textContent('#feature-select-error'))
@@ -69,7 +69,7 @@ const PNG = Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR
   ({ ctx, page } = await open('/owner/feature.html?purchase=fp1', st));
   await page.waitForSelector('#feature-pay:not(.hidden)', { timeout: 6000 });
   const box = await page.evaluate(() => ['pay-account-name', 'pay-account-number', 'pay-reference', 'pay-amount'].map((id) => document.getElementById(id).textContent));
-  ok('pay step shows account, number, reference and amount', JSON.stringify(box) === '["Mwakete","906149","MWFABC234","$0.70"]', JSON.stringify(box));
+  ok('pay step shows account, number, reference and amount', JSON.stringify(box) === '["Mwakete","906149","MWFABC234","AUD 0.70"]', JSON.stringify(box));
   const words = await page.evaluate(() => ({
     heading: document.getElementById('feature-pay-heading').textContent.replace(/\s+/g, ' ').trim(),
     intro: document.querySelector('#feature-pay-steps > p').textContent.trim(),
@@ -99,7 +99,7 @@ const PNG = Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR
   ok('the example asks for the date and the bank\'s Reference Number (step 5)', /date.*Reference Number/.test(await page.textContent('.feature-example-list li:nth-child(5)')));
   ok('upload hint: whole screen, not cropped or edited', /not cropped or edited/.test(await page.textContent('.feature-pay-shot-hint')));
   ok('the example never shows this purchase\'s reference or amount, and says EXAMPLE',
-    !/MWFABC234|\$0\.70/.test(ex.svgText) && /EXAMPLE/.test(ex.svgText), ex.svgText.replace(/\s+/g, ' '));
+    !/MWFABC234|AUD 0\.70/.test(ex.svgText) && /EXAMPLE/.test(ex.svgText), ex.svgText.replace(/\s+/g, ' '));
   await page.screenshot({ path: process.env.SHOT_DIR ? process.env.SHOT_DIR + '/feature-example.png' : '/dev/null', fullPage: true }).catch(() => {});
   ok('example fits the phone screen', ex.w > 200 && ex.w <= 300 && await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), String(ex.w));
   await page.click('#feature-example-btn');
@@ -183,7 +183,7 @@ const PNG = Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR
   ok('free: lands on "Free - featured until", no bank details, no ?, no upload',
     /^Free - featured until/.test(await page.textContent('#feature-pay-result')) && !(await page.isVisible('#feature-pay-steps'))
     && !(await page.isVisible('#feature-example-btn')) && /Featured for free/.test(await page.textContent('#feature-pay-heading')));
-  ok('free: history shows Free, not $0.00', /Free · ref/.test(await page.textContent('#feature-history')) && !/\$0\.00/.test(await page.textContent('#feature-history')));
+  ok('free: history shows Free, not $0.00', /Free · ref/.test(await page.textContent('#feature-history')) && !/AUD 0\.00/.test(await page.textContent('#feature-history')));
   ok('no page errors (free)', st.errors.length === 0, st.errors.join('; '));
   await ctx.close();
   // 4 products with the offer still open: normal price, plus a hint.
@@ -197,7 +197,7 @@ const PNG = Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR
     list.dispatchEvent(new Event('change', { bubbles: true }));
   });
   ft = await page.textContent('#feature-total');
-  ok('free: 4 products is priced normally, with a "3 or fewer" hint', /4 products × 7 days × \$0\.05 = \$1\.40/.test(ft) && /choose 3 or fewer/.test(ft)
+  ok('free: 4 products is priced normally, with a "3 or fewer" hint', /4 products × 7 days × AUD 0\.05 = AUD 1\.40/.test(ft) && /choose 3 or fewer/.test(ft)
     && (await page.textContent('#feature-continue-btn')) === 'Continue to payment', ft);
   await ctx.close();
   st = { calls: [], purchases: [] };
@@ -250,7 +250,7 @@ const PNG = Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR
   await page.waitForTimeout(500);
   const set = st.calls.find((c) => c.action === 'setFeaturePurchaseStatus');
   ok('Seen in bank & approve sends the bank tick with the approval', set && set.purchaseId === 'fp1' && set.approve === true && set.bankSeen === true, JSON.stringify(set));
-  ok('admin: unmatched paid payments are counted at the top', /2 payments \(\$1\.40\) not yet matched to the bank/.test(await page.textContent('#feature-payments-unmatched')),
+  ok('admin: unmatched paid payments are counted at the top', /2 payments \(AUD 1\.40\) not yet matched to the bank/.test(await page.textContent('#feature-payments-unmatched')),
     await page.textContent('#feature-payments-unmatched'));
   ok('admin: each paid row says it is not matched, with a Seen in bank button',
     (await page.$$('.feature-payment-row [data-bank="true"]')).length === 2 && /Not yet matched to the bank/.test(await rows[0].textContent()));

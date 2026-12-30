@@ -19,7 +19,7 @@ const CampaignsAdmin = (() => {
   };
   const FINAL = ['COMPLETED', 'STOPPED'];
   const REFUNDABLE = ['PAUSED', 'EXHAUSTED', 'COMPLETED', 'STOPPED'];
-  let label = 'A$';
+  let label = APP_CONFIG.CURRENCY_CODE + ' ';
   let openId = '';
   let current = null;
 
@@ -32,7 +32,6 @@ const CampaignsAdmin = (() => {
     $('scad-status').innerHTML = loadingMessageHtml();
     const res = await Api.post('adminListCampaigns', { token: Auth.getToken(), q: $('scad-q').value.trim(), filter: $('scad-filter').value });
     if (!res.ok) { $('scad-status').textContent = res.error || 'Could not load campaigns.'; return; }
-    label = res.currencyLabel || label;
     const list = res.campaigns || [];
     $('scad-status').textContent = list.length ? `${list.length} campaign(s).` : 'Nothing here.';
     $('scad-list').innerHTML = list.length ? `<table class="dash-table"><thead><tr><th scope="col">Campaign</th><th scope="col">Store</th><th scope="col">Days</th><th scope="col">Status</th><th scope="col"></th></tr></thead><tbody>${list.map((c) => `<tr>

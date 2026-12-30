@@ -148,8 +148,8 @@ const pay = (id) => box.sheetToObjects(box.scPaymentsSheet()).find((p) => p.Paym
   await p.click('#scad-refund button[type=submit]');
   await waitMsg(p, 'Refund recorded');
   const led = box.sheetToObjects(box.scLedgerSheet()).filter((l) => l.CampaignId === one.id && l.EntryType === 'REFUND');
-  ok('refund: 2 days, -A$0.20 in the ledger, paid days 5', led.length === 1 && Number(led[0].Days) === -2 && Math.abs(Number(led[0].Amount) + 0.2) < 1e-9 && Number(camp(one.id).PaidDays) === 5);
-  ok('...shown in Billing as -A$0.20', /-A\$0\.20/.test(await p.textContent('#scad-detail')));
+  ok('refund: 2 days, -AUD 0.20 in the ledger, paid days 5', led.length === 1 && Number(led[0].Days) === -2 && Math.abs(Number(led[0].Amount) + 0.2) < 1e-9 && Number(camp(one.id).PaidDays) === 5);
+  ok('...shown in Billing as -AUD 0.20', /-AUD 0\.20/.test(await p.textContent('#scad-detail')));
   answers.push('Policy breach confirmed');
   await p.click('[data-act="stop"]');
   await waitMsg(p, 'Stopped');
