@@ -1,5 +1,5 @@
 # LIVE handoff (telegraphic)
-updated: 2026-12-30 ~21:10 (D4 rules PR #51 built+CLOSED unmerged by owner—parked; nothing running; named handoff saved; next=11am deploys+hub)
+updated: 2026-12-30 ~23:00 (HUB BLOCK IN PROGRESS: #286/#287 Apps Script DEPLOYED by owner; provisioning fresh hub connection — awaiting test-store-vs-main choice; POS Edit-btn build running)
 
 ## goal
 Mwakete marketplace (mwakete.com, Apps Script + Pages) + POS (mwakete-pos.web.app, Firebase).
@@ -7,8 +7,20 @@ One connected ecosystem w/ standalone-POS option, one inventory authority for co
 businesses, reliable online+physical sync. PRESERVE existing; audit before changing. PAUSE fan-out.
 
 ## next-steps
-NOTHING RUNNING now. Named prepare-handoff saved: .handoff/20261230-1935-mwakete-integration.md
-+ Drive (Claude Handoffs/mwakete). Owner can "continue" in a fresh session.
+HUB BLOCK LIVE (owner hands-on; 23:00 reminder trig_01RRzwCkBq3VQqtcuDxaWeWD DELETED — doing it now):
+- Step1 DONE: owner deployed marketplace Apps Script (brings in #286 counter + #287 hub-AUD).
+  Still to verify #286 behaviourally (register a Counter test store → Owners sheet StoreType=counter).
+- Step2 IN PROGRESS: provision FRESH hub connection. owner/integrations.html wizard: Connect a
+  system → name → Create connection → copy Connection ID (conn_…, owner pastes to me) + Secret
+  (shown ONCE, goes into POS backend, NEVER in chat). Needs POS_HUB=on first. AWAITING owner
+  answer: connect from a fresh TEST store (recommended, register as Counter) vs main store.
+- Step3 NEXT: POS's own Apps Script Script Properties MWAKETE_URL + MWAKETE_CONN_ID +
+  MWAKETE_SECRET, re-deploy POS backend. Step4: POS app mwaketeHubPush=true. Then test sale →
+  Connected + stock drops = verifies items 1-3 + #287 AUD.
+- POS EDIT-BTN build running: session_01QFKXAKaJtb9j1LsF4iwEr6 (mwakete-pos, drafts-only; shrink
+  Products Edit btn to Remove's size). Relay trig_01HyjLnzHJSNEhoTxBUPvfaG ~00:13 UTC.
+- #257 (simple-kiri-shop) owner asked to merge but it's ALREADY MERGED (Dec 25) — told owner.
+- Named prepare-handoff saved: .handoff/20261230-1935-mwakete-integration.md + Drive.
 0. D4 /stores-rules: relaunched build opened draft PR #51 (mwakete-pos, branch
    claude/stores-rules-harden-1798659217) — OWNER CLOSED IT UNMERGED. Parked; nothing deployed.
    Do NOT reopen/rebuild unless owner asks. (Relay trig_01VBKxLvvTr6DKdJ1NhjJPzx fired/done.)
