@@ -521,7 +521,7 @@ function featureBankReminderBody(items, whenText, storeNames) {
     ' unless the money is found in the bank account and ticked in Admin.\n\n' +
     items.map(function (it) {
       var r = it.row;
-      return '- ' + (storeNames[r.OwnerId] || r.StoreSlug) + ': ref ' + r.Reference + ', $' + Number(r.Amount).toFixed(2) +
+      return '- ' + (storeNames[r.OwnerId] || r.StoreSlug) + ': ref ' + r.Reference + ', AUD ' + Number(r.Amount).toFixed(2) +
         (r.ReceiptNo ? ', bank Reference Number ' + r.ReceiptNo : '') +
         ' - stops ' + new Date(it.deadline).toISOString().slice(0, 16).replace('T', ' ') + ' UTC';
     }).join('\n') +
@@ -580,7 +580,7 @@ function sweepFeatureBankMatches() {
     if (stopped.length) {
       invalidateCache([TIPS_CACHE_KEY, PAID_FEATURED_CACHE_KEY]);
       var adminBody = 'Stopped because the payment was not ticked "Seen in bank" within ' + days + ' days:\n\n' +
-        stopped.map(function (r) { return '- ' + (storeNames[r.OwnerId] || r.StoreSlug) + ': ref ' + r.Reference + ', $' + Number(r.Amount).toFixed(2); }).join('\n') +
+        stopped.map(function (r) { return '- ' + (storeNames[r.OwnerId] || r.StoreSlug) + ': ref ' + r.Reference + ', AUD ' + Number(r.Amount).toFixed(2); }).join('\n') +
         '\n\nIf one of these was really paid, tick it in Admin and use "Seen in bank & approve" to restart it.\n';
       to.forEach(function (addr) {
         try { sendAppEmail(addr, 'Mwakete: ' + stopped.length + ' featuring stopped - payment not seen in bank', adminBody); } catch (e) { Logger.log('bank stop notice failed: ' + e); }
@@ -591,7 +591,7 @@ function sweepFeatureBankMatches() {
         if (!o || !o.Email) return;
         try {
           sendAppEmail(o.Email, 'Your Mwakete featuring has been stopped',
-            'Hi ' + o.StoreName + ',\n\nWe could not find your payment of $' + Number(r.Amount).toFixed(2) +
+            'Hi ' + o.StoreName + ',\n\nWe could not find your payment of AUD ' + Number(r.Amount).toFixed(2) +
             ' (reference ' + r.Reference + ') in our bank account, so this featuring has been stopped.\n\n' +
             'If you did pay, reply to this email with your bank receipt and we will restart it.\n');
         } catch (e) { Logger.log('seller stop notice failed: ' + e); }
@@ -769,7 +769,7 @@ function featureRenewalEmailBody(owner, p) {
     'Your featured products stop being featured on ' + ends.toDateString() + ':\n\n' +
     p.productNames.map(function (n) { return '- ' + n; }).join('\n') + '\n\n' +
     'To keep them at the top of Tips, renew for another ' + p.days + ' day' + (p.days === 1 ? '' : 's') +
-    ' ($' + featureAmountFor(p.productIds.length, p.days).toFixed(2) + ').\n\n' +
+    ' (AUD ' + featureAmountFor(p.productIds.length, p.days).toFixed(2) + ').\n\n' +
     (link
       ? 'Renew here - the same products and days are already chosen:\n' + link + '\n'
       : 'To renew, open Feature products from your store dashboard.\n') +
@@ -946,7 +946,7 @@ function decideFeaturePayment(ocrText, purchase, isPhoto, ctx) {
     var why = {
       reference: 'the reference ' + purchase.Reference,
       account: 'the account number ' + FEATURE_PAY_ACCOUNT_NUMBER,
-      amount: 'the full amount of $' + Number(purchase.Amount).toFixed(2),
+      amount: 'the full amount of AUD ' + Number(purchase.Amount).toFixed(2),
       success: 'a "successful" or "completed" message',
       recent: 'a recent date'
     };
@@ -969,7 +969,7 @@ function decideFeaturePayment(ocrText, purchase, isPhoto, ctx) {
   // 4. Per-store weekly cap on automatic approval.
   var weekCap = featureWeeklyAutoMax(ctx.paidApprovedCount || 0);
   if (Math.round(((ctx.weekApproved || 0) + Number(purchase.Amount)) * 100) > Math.round(weekCap * 100)) {
-    return pending('over weekly auto limit $' + weekCap);
+    return pending('over weekly auto limit AUD ' + weekCap);
   }
   var autoMax = Number(PropertiesService.getScriptProperties().getProperty('FEATURE_AUTO_APPROVE_MAX') || '20');
   if (Number(purchase.Amount) > autoMax) return pending('over auto-approve max');
@@ -1163,7 +1163,7 @@ function notifyAdminsOfFeaturePayment(owner, purchase, notes) {
   var body = 'A featuring payment needs a check before it goes live.\n\n' +
     'Store: ' + owner.StoreName + '\n' +
     'Reference: ' + purchase.Reference + '\n' +
-    'Amount: $' + Number(purchase.Amount).toFixed(2) + ' (' + purchase.Days + ' days)\n' +
+    'Amount: AUD ' + Number(purchase.Amount).toFixed(2) + ' (' + purchase.Days + ' days)\n' +
     'Checks: ' + notes + '\n' +
     (adminUrl ? '\nApprove or reject it here: ' + adminUrl + '\n' : '');
   admins.forEach(function (to) {

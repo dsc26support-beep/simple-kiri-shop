@@ -15,7 +15,7 @@ function build(method, deliveryCost, negotiated) {
 }
 
 let e = build('truck', 15, false);
-ok('fixed fee: email states the amount', /\$15\.00/.test(e), e.match(/Delivery.*/)?.[0]);
+ok('fixed fee: email states the amount', /AUD 15\.00/.test(e), e.match(/Delivery.*/)?.[0]);
 ok('fixed fee: not called negotiated', !/To Be Negotiated/.test(e));
 
 e = build('pickPay', 0, false);

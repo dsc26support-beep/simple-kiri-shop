@@ -156,7 +156,7 @@ var SC_TEMPLATES = {
 
 function scMoney(n) { return Math.round(Number(n) * 100) / 100; }
 function scAmountFor(days) { return scMoney(days * SC_DAILY_RATE); }
-function scMoneyText(n) { return SC_CURRENCY_LABEL + scMoney(n).toFixed(2); }
+function scMoneyText(n) { return SC_CURRENCY + ' ' + scMoney(n).toFixed(2); }
 
 /** Campaigns can take payment only when the engine would really send. */
 function scCampaignsOpen(cfg) {

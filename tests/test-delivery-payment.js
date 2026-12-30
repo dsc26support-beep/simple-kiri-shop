@@ -64,7 +64,7 @@ const locked = (fee) => { const o = order(); ready(o); seller('actionTxRequestDr
 /* ---- locking creates the payment reference ---- */
 const A1 = locked(8);
 ok('when the fee locks the seller owes Mwakete: awaiting, with a reference', job(A1.o).PayStatus === 'awaiting' && /^MWK-[A-Z0-9]{8}$/.test(job(A1.o).PayRef), J(job(A1.o)));
-ok('the lock message tells both sides who pays (the reference stays with the seller)', seller('actionGetTxRoom', { orderId: A1.o }).room.delivery.chat.messages.some((m) => m.by === 'system' && /pays \$?8.*to Mwakete/.test(m.body)));
+ok('the lock message tells both sides who pays (the reference stays with the seller)', seller('actionGetTxRoom', { orderId: A1.o }).room.delivery.chat.messages.some((m) => m.by === 'system' && /pays AUD 8.*to Mwakete/.test(m.body)));
 
 /* ---- the driver sees nothing private until the money is confirmed ---- */
 let dv = mine(A1.id);
