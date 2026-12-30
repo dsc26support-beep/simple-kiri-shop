@@ -1,5 +1,5 @@
 # LIVE handoff (telegraphic)
-updated: 2026-12-30 ~19:30 (#289/#290/#291/#292 MERGED; #274 closed(superseded); P0/D4 rules build DIED on 5hr limit—owner: relaunch?)
+updated: 2026-12-30 ~21:10 (D4 rules PR #51 built+CLOSED unmerged by owner—parked; nothing running; named handoff saved; next=11am deploys+hub)
 
 ## goal
 Mwakete marketplace (mwakete.com, Apps Script + Pages) + POS (mwakete-pos.web.app, Firebase).
@@ -7,11 +7,12 @@ One connected ecosystem w/ standalone-POS option, one inventory authority for co
 businesses, reliable online+physical sync. PRESERVE existing; audit before changing. PAUSE fan-out.
 
 ## next-steps
-1. AWAITING OWNER: relaunch the P0/D4 security build? It DIED on the 5-hour limit (reset 14:00
-   UTC, now past) with NO PR pushed (branch claude/stores-rules-harden-1798628927, unpushed).
-   Scope: tighten DORMANT Phase A /stores Firestore rules to /businesses standard (role-gate
-   catalogue/price writes, scope cashier sale reads) per audit D4/S2. Zero prod impact. Don't
-   auto-retry — owner said flag not loop.
+NOTHING RUNNING now. Named prepare-handoff saved: .handoff/20261230-1935-mwakete-integration.md
++ Drive (Claude Handoffs/mwakete). Owner can "continue" in a fresh session.
+0. D4 /stores-rules: relaunched build opened draft PR #51 (mwakete-pos, branch
+   claude/stores-rules-harden-1798659217) — OWNER CLOSED IT UNMERGED. Parked; nothing deployed.
+   Do NOT reopen/rebuild unless owner asks. Asked owner if the approach was off or just set aside,
+   and whether to delete the stale branch. (Relay trig_01VBKxLvvTr6DKdJ1NhjJPzx already fired/done.)
 2. NEXT HANDS-ON BLOCK (reminder trig_01RRzwCkBq3VQqtcuDxaWeWD fires 2026-12-30 23:00 UTC = Dec 31
    11am Kiribati): (a) deploy #286 counter + #287 hub-AUD (owner Apps Script: clasp push+Deploy+
    ?action=getVersion); (b) provision Integration Hub (NEVER paste Secret; doc mwakete-pos
