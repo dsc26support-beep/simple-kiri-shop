@@ -22,21 +22,25 @@ function isOwnerAdmin(owner) {
 }
 
 /**
- * 'retailer' | 'wholesaler' | 'distributor' (distributor = multi-location:
- * branches, warehouses). Blank - every store from before the choice existed -
- * and anything unknown reads as retailer.
+ * 'retailer' | 'wholesaler' | 'distributor' | 'counter' (distributor =
+ * multi-location: branches, warehouses; counter = a simple in-person counter
+ * shop, carried forward to the POS mode). Blank - every store from before the
+ * choice existed - and anything unknown reads as retailer.
  */
 function storeTypeOf(owner) {
   var t = owner ? String(owner.StoreType) : '';
-  return t === 'wholesaler' || t === 'distributor' ? t : 'retailer';
+  return t === 'wholesaler' || t === 'distributor' || t === 'counter' ? t : 'retailer';
 }
 
 /**
  * Wholesalers and distributors are treated alike for the verification call
- * and Food & Groceries (owner decision: "like wholesaler").
+ * and Food & Groceries (owner decision: "like wholesaler"). A 'counter' store
+ * is NOT a bulk seller - it follows the same rules as a retailer; only its
+ * label differs (it is carried to the POS as the counter mode).
  */
 function isBulkSeller(owner) {
-  return storeTypeOf(owner) !== 'retailer';
+  var t = storeTypeOf(owner);
+  return t === 'wholesaler' || t === 'distributor';
 }
 
 /**
