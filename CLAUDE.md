@@ -60,6 +60,7 @@ agent would help, get it or ask for the one step only the owner can complete
 ## Sessions and tasks
 
 - One session per task. Start a new session (or /clear) when the task changes; never carry an unrelated job along.
+- **Drafts only for spawned work.** Any spawned, background, or cloud build session MUST stop at a **draft pull request** and MUST NOT merge, squash, or deploy to production on its own — **only the owner merges**. This holds even in auto permission mode, and every such session's prompt must state it. (Added after a build session auto-merged #268/#28 to production; owner directed drafts-only, 26 Dec 2026.)
 - The open task list lives in `.claude/TASKS.md` (one line per task: status, PR number, what "done" still needs). Update it when a task starts, merges or is deployed; read it first in a new session.
 - Done = tests pass, PR merged, backend deployed + `?action=getVersion` confirmed (when apps-script/ changed), owner has seen it live.
 
