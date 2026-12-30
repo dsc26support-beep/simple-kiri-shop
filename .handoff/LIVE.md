@@ -1,5 +1,5 @@
 # LIVE handoff (telegraphic)
-updated: 2026-12-30 ~04:45 (#286 counter + #287 AUD + #46 catalogue MERGED; 2 Apps Script deploys PENDING owner; hub+verify 23:00 UTC)
+updated: 2026-12-30 ~04:55 (#46 catalogue deploy GREEN/live; #286+#287 merged, 2 Apps Script deploys PENDING owner; hub+verify 23:00 UTC)
 
 ## goal
 Mwakete marketplace (mwakete.com, Apps Script + Pages) + POS (mwakete-pos.web.app,
@@ -13,8 +13,9 @@ Firebase). Keep both functional + in sync; complete the POS↔marketplace integr
 2. HUB PROVISIONING + VERIFY integration 1-3: reminder trig_01RRzwCkBq3VQqtcuDxaWeWD fires
    2026-12-30 23:00 UTC (=Dec 31 11am Kiribati). Plan docs/pos-integration-completion-plan.md.
    NEVER paste hub Secret. item4=minimal held-order contact; item5=near-real-time free; TEST store.
-3. #46 catalogue MERGED → LIVE-POS DEPLOY running. Owner asked IF I should watch it go green
-   (awaiting answer). Not subscribed/watching yet.
+3. #46 catalogue DEPLOY CONFIRMED GREEN (merge commit c5e44fd: Live deploy/build/deploy all
+   success) → catalogue sync-down LIVE on mwakete-pos.web.app. Done. (main since moved to
+   4ac5216 — more #45-era work, separate.)
 4. HYPERLINK PASS (not started): helper/subtitle/help/guide/support text mentioning another
    page → hyperlink (best word else end). Approach=PROPOSE A LIST FIRST; surfaces customer+
    seller+admin (~277 helper-texts/43 files). Owner approves list then apply.
