@@ -162,6 +162,8 @@ var PROTECTED_POST_ACTIONS = [
   'adminListPayouts', 'adminMarkPayoutPaid', 'adminReversePayout', 'adminAdjustDriverWallet', 'adminResolveJobPayment',
   // Seller applications (SellerApplications.gs) - isOwnerAdmin inside.
   'adminListSellerApplications', 'adminReviewSellerApplication',
+  // Close or reopen a shopper's account (ShopperAdmin.gs) - isOwnerAdmin inside.
+  'adminFindShoppers', 'adminSetShopperClosed',
   // Driver documents (DriverOnboarding.gs) - isOwnerAdmin inside.
   'adminDriverDocs'
 ];
@@ -183,7 +185,7 @@ var CHAT_SUSTAINED_WINDOW_SECONDS = 60;
 // /exec?action=getVersion answers that in one click. Bump this whenever the
 // apps-script/ files change, then confirm the live URL echoes the new value
 // after redeploying (see README.md).
-var APP_VERSION = 'autoinvoice1-2026-12-31';
+var APP_VERSION = 'closeshopper1-2026-12-31';
 
 /**
  * Identity for chat rate limiting: a vendor calling with a session token is
@@ -859,6 +861,8 @@ function doPost(e) {
         case 'adminResolveJobPayment': return jsonOut(actionAdminResolveJobPayment(owner, body));
         case 'adminListSellerApplications': return jsonOut(actionAdminListSellerApplications(owner, body));
         case 'adminReviewSellerApplication': return jsonOut(actionAdminReviewSellerApplication(owner, body));
+        case 'adminFindShoppers': return jsonOut(actionAdminFindShoppers(owner, body));
+        case 'adminSetShopperClosed': return jsonOut(actionAdminSetShopperClosed(owner, body));
         case 'adminDriverDocs': return jsonOut(actionAdminDriverDocs(owner, body));
       }
     }

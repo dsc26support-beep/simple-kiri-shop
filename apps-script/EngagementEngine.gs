@@ -85,7 +85,8 @@ function cesnAudienceFor(storeSlug, audienceType) {
   else if (audienceType === 'subscribers') add(subsOf());
   else if (audienceType === 'engaged') { add(engagedOf('StoreFollows')); add(engagedOf('StoreLikes')); }
   else { add(engagedOf('StoreFollows')); add(engagedOf('StoreLikes')); add(subsOf()); } // both
-  return Object.keys(set);
+  var closed = typeof closedShoppers === 'function' ? closedShoppers().ids : {}; // a closed account hears nothing from stores
+  return Object.keys(set).filter(function (id) { return !closed[id]; });
 }
 
 function cesnNotifsForCustomer_(customerId) {
