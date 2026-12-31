@@ -31,7 +31,8 @@ Two repos: **marketplace** = `dsc26support-beep/simple-kiri-shop` (Apps Script +
    Firebase/Google account alone can't migrate or open a store without proving the emailed code. This
    gates the **first link** in both directions.
 2. **Firebase Script Properties: DONE** (owner-reported 15 Dec; not verifiable from the build sandbox).
-   `FIREBASE_PROJECT_ID=mwakete-pos` + `FIREBASE_API_KEY` set. **NB:** the bridge only works once the
+   `FIREBASE_PROJECT_ID=mwakete-pos` + `FIREBASE_API_KEY` set. The key was the wrong one until 31 Dec
+   2026: see "The key for servers" in `pos-marketplace-funnel.md`. **NB:** the bridge only works once the
    Phase 0 code (PR #239, `FirebaseAuth.gs`) is **merged and the backend redeployed** — the properties
    do nothing on their own until then.
 3. **Product idempotency: YES — match by `barcode`/`sku`** (re-runs update, never duplicate); products

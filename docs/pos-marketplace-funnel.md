@@ -76,8 +76,7 @@ eventual full migration, not throwaway work.
 New `apps-script/FirebaseAuth.gs`:
 - `verifyFirebaseIdToken(idToken)` — mirrors `verifyGoogleIdToken`:
   - **Fails closed** unless Script Properties `FIREBASE_PROJECT_ID` **and** `FIREBASE_API_KEY` are
-    set (the public Firebase web config for project `mwakete-pos`; the API key is a client value, not
-    a secret).
+    set. The key is **not** the POS web key: see "The key for servers" below.
   - Decodes the token payload and pins the project: `aud === FIREBASE_PROJECT_ID`,
     `iss === https://securetoken.google.com/<projectId>`, `exp` in the future.
   - **Authoritative check:** hands the token to Google Identity Toolkit
@@ -95,12 +94,27 @@ fail-closed when unconfigured, non-200, unparseable, network error, empty token)
 
 ### Owner deploy + real-token test (Phase 0)
 1. In the marketplace Apps Script project (admin@mwakete.com) → **Project Settings → Script
-   Properties** add: `FIREBASE_PROJECT_ID = mwakete-pos` and `FIREBASE_API_KEY =` the POS web API key
-   (in `mwakete-pos/js/integrations/firebase-config.js`).
+   Properties** add: `FIREBASE_PROJECT_ID = mwakete-pos` and `FIREBASE_API_KEY =` the key for servers
+   (below).
 2. Deploy the backend (new `APP_VERSION`), confirm `?action=getVersion`.
 3. From the POS (signed in), grab `firebase.auth().currentUser.getIdToken()` and POST it to the
    marketplace as `{ action:'firebaseVerify', idToken:'…' }`. Expect `{ok:true, uid, email,
    emailVerified:true}`. With the props unset it must refuse (fail-closed).
+
+### The key for servers
+`FIREBASE_API_KEY` needs a key of its own. The POS web key
+(`mwakete-pos/js/integrations/firebase-config.js`) is limited to the POS web address, so Google
+answers a server with 403, and "Connect to Mwakete" fails with "Sign-in failed - please try again".
+That was the case until 31 December 2026.
+
+1. Google Cloud, project `mwakete-pos`, Credentials > Create credentials > API key. Name it
+   `mwakete.com server`.
+2. Application restrictions: **None** (Apps Script has no fixed address). API restrictions: **only
+   Identity Toolkit API**.
+3. Put it in the Script Property. No deploy needed. Never in a repository, the app or a chat.
+
+Keep the web key as it is: the POS app uses it. Test: `tests/integration/connect.integration.js` in
+`mwakete-pos`.
 
 ## Security considerations (decide before Phase 1)
 - **Vendor 2FA.** The marketplace deliberately does **not** let vendors sign into an existing store

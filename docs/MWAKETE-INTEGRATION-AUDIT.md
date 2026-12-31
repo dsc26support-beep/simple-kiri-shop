@@ -419,7 +419,9 @@ Firebase verification, and secrets kept server-side. Findings:
   `firestore.rules`. Nearly every row in §3 is **B** for this reason.
 - **Owner actions pending:** publish/confirm `firestore.rules` live; confirm
   `FIREBASE_PROJECT_ID`/`FIREBASE_API_KEY` set on the marketplace;
-  App Check enforcement; restrict the Firebase API key to app domains; admin
+  App Check enforcement; restrict the Firebase **web** key to app domains (the
+  marketplace then needs its own key: "The key for servers" in
+  `pos-marketplace-funnel.md`); admin
   account 2-step verification + session policy; weekly Sheet backup.
 - **POS repo `mwakete-pos#2`** still open (admin role, per-product customer
   prices, compact till, phone home screen, extra categories) — unshipped POS

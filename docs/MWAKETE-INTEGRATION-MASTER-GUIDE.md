@@ -192,6 +192,7 @@ Three separate kinds of "customer", not linked to each other today:
 | A product won't import | No SKU/barcode, or a POS product already has that name | Add a code on mwakete.com and import again; or give both products the same barcode to link them. |
 | Sale not showing online | One-way push off, or not configured | Check **Send in-store sales** is on and the POS Google backend has `MWAKETE_URL`/`MWAKETE_CONN_ID`/`MWAKETE_SECRET`. |
 | "Could not reach mwakete.com" | Offline or backend busy | Changes are kept and sent later; the till retries on its own. |
+| "Sign-in failed - please try again" at Connect to Mwakete | mwakete.com checks the sign-in with a key that Google refuses from a server | `FIREBASE_API_KEY` must be the key for servers, not the POS web key: `pos-marketplace-funnel.md` |
 | Nothing syncs at all | `POS_HUB` is off globally | Owner turns on the `POS_HUB` Script Property on the marketplace. |
 
 **Recovery rules:** after restoring a backup, the **owner's** device should sync
