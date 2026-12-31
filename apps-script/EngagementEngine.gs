@@ -136,7 +136,7 @@ function emitEngagementEvent(event) {
     if (!cesnFrequencyAllows_(rows, cfg, nowMs)) { result.skippedFreq++; return; }
     var note = {
       storeSlug: event.storeSlug, category: cat, title: event.title || '', body: event.body || '',
-      imageUrl: event.imageUrl || '', deepLink: event.deepLink || '', campaignId: event.campaignId || '',
+      imageUrl: event.imageUrl || '', deepLink: cesnSafeLink_(event.deepLink, event.storeSlug), campaignId: event.campaignId || '',
       sourceKey: event.sourceKey || ''
     };
     appendNotification_(cid, note);                                    // in-app (Engagement.gs)
