@@ -49,7 +49,7 @@ const bad = (b) => box.actionSaveInvoiceSettings(S(), b);
 ok('only the three templates', !bad({ template: 'fancy' }).ok);
 ok('colours must be real colours', !bad({ color: 'red' }).ok && !bad({ accent: 'url(x)' }).ok);
 ok('VAT rate 0-30%', !bad({ vatRate: 40 }).ok && !bad({ vatRate: -1 }).ok);
-ok('VAT needs a VAT number', /VAT number/.test(bad({ vatEnabled: true, vatNumber: '' }).error || ''));
+ok('VAT needs the TAX number', /TAX number from the Ministry of Finance/.test(bad({ vatEnabled: true, vatNumber: '' }).error || ''));
 ok('notes and business details are plain text, length-capped', !bad({ invoiceNote: '<script>x</script>' }).ok && !bad({ businessName: 'x'.repeat(81) }).ok);
 ok('days to pay 0-90', !bad({ dueDays: 120 }).ok);
 clear();
@@ -82,6 +82,13 @@ ok('...emailed to the buyer, designed, with the link', im && /Invoice INV-BONG-0
 const html = (im[3] && im[3].htmlBody) || '';
 ok('...items, totals, due date, payment options, VAT and the note', /Rice/.test(html) && /AUD 45\.00/.test(html) && /Pay by/.test(html) && /We accept:<\/strong> IB, MPaisa/.test(html)
   && /Includes VAT \(12\.5%\)/.test(html) && /AUD 5\.00<\/td>/.test(html) && /Pay to ANZ 1234/.test(html), html.slice(0, 200));
+ok('the TAX number is printed, and is no longer called VAT number', /TAX no\. KV-12345/.test(html) && !/VAT no/.test(html));
+{
+  const own = box.findRowById(box.getSheet('Owners'), 'OwnerId', S().OwnerId);
+  const look = (b) => box.actionPreviewInvoiceDesign(own, b).html;
+  ok('without VAT: the TAX number is still there, and no VAT line', /TAX no\. TX-77/.test(look({ vatEnabled: false, vatNumber: 'TX-77' })) && !/VAT/.test(look({ vatEnabled: false, vatNumber: 'TX-77' })));
+  ok('no number: no line for it', !/TAX no/.test(look({ vatEnabled: false, vatNumber: '' })));
+}
 ok('VAT is shown as included - the total is what the buyer pays', /AUD 45\.00/.test(html) && Math.abs(Number(inv.VatAmount) - 5) < 0.01, inv.VatAmount);
 ok('the buyer\'s name is escaped', html.includes('Tia &lt;b&gt;Ioane&lt;/b&gt;') && !html.includes('<b>Ioane'));
 ok('Modern template in the store colours, text readable on the gold accent', /background:#0b3d91;color:#ffffff/.test(html) && /border-radius:18px/.test(html));

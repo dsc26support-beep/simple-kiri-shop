@@ -22,7 +22,8 @@ Sellers can send buyers an invoice, and buyers get a receipt when they pay.
 | **Getting it** | By email (designed, with a link), on the document page (with **Print or save as PDF**), and in the order room. |
 | **Templates** | **Classic** (colour band, boxed table), **Modern** (big colour header, rounded cards, pill total) and **Minimal** (white, thin coloured lines). |
 | **Colours** | A main colour, which starts from the store colour picked from the logo, and an accent. Text on either is always white or dark, whichever reads better. |
-| **VAT** | Optional. Turning it on needs a VAT number and a rate (0–30%). Prices on Mwakete already include it, so the document shows **"Includes VAT (12.5%): $x"**. It never adds to what the buyer pays. |
+| **TAX number** | The seller's number from the Ministry of Finance, optional. Printed as **"TAX no. ..."** on invoices and receipts, with or without VAT. (Stored as `vatNumber`.) |
+| **VAT** | Optional. Turning it on needs the TAX number and a rate (0–30%). Prices on Mwakete already include it, so the document shows **"Includes VAT (12.5%): $x"**. It never adds to what the buyer pays. |
 | **Other details** | Due date (0–90 days to pay, 0 = none), the store's payment options ("We accept IB, MPaisa…"), an invoice note and a receipt note (e.g. bank details for this buyer, or a thank-you), and business name, address and phone. |
 | **Snapshot** | A document keeps what it said when it was issued: items, totals, store details, template and colours. Editing settings later never changes an issued invoice or receipt. |
 | **Safety** | Everything a seller or buyer typed is plain text and escaped. The page shows the document in a sandboxed frame with scripts off. |

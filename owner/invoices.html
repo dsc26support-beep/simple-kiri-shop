@@ -71,9 +71,9 @@
             <legend>Invoice</legend>
             <div class="field"><label for="iv-due">Days to pay</label><input id="iv-due" type="number" min="0" max="90" step="1"><p class="helper-text">0 = no due date.</p></div>
             <div class="field"><label for="iv-inote">Note on invoices</label><textarea id="iv-inote" rows="3" maxlength="300" placeholder="e.g. How to pay you"></textarea></div>
+            <div class="field"><label for="iv-vatno">TAX number from Ministry of Finance</label><input id="iv-vatno" maxlength="30" aria-describedby="iv-vatno-help"><p class="helper-text" id="iv-vatno-help">Printed on every invoice and receipt. Leave it empty if you have none.</p></div>
             <label class="iv-switch"><input type="checkbox" id="iv-vat"> <span>Show VAT (prices already include it)</span></label>
             <div class="iv-vat" id="iv-vat-fields" hidden>
-              <div class="field"><label for="iv-vatno">VAT number</label><input id="iv-vatno" maxlength="30"></div>
               <div class="field"><label for="iv-vatrate">VAT rate (%)</label><input id="iv-vatrate" type="number" min="0" max="30" step="0.01"></div>
             </div>
           </fieldset>
