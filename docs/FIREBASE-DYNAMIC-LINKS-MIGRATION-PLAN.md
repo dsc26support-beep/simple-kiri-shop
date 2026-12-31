@@ -8,7 +8,7 @@
 | Shutdown date | **11 January 2027** (Google's FAQ, see [Sources](#sources)) |
 | Last updated | 31 December 2026 |
 | Audited version, marketplace | `52c7a95a5854c86611cd79f1e8e9be627305c406` (main, 812 tracked files) |
-| Current phase | Phase 3: **COMPLETE – AWAITING OWNER REVIEW** |
+| Current phase | Phase 4: **IN PROGRESS** |
 
 ## Roadmap
 
@@ -16,12 +16,12 @@
 |---|---|---|
 | 1 | Mwakete marketplace audit | **APPROVED** (owner, 31 December 2026) |
 | 2 | Mwakete POS audit | **APPROVED** (owner, 31 December 2026) |
-| 3 | Shared Firebase and Google Apps Script backend audit | **COMPLETE – AWAITING OWNER REVIEW** (owner's console checks still open, S7) |
-| 4 | Consolidated replacement architecture and migration design | NOT STARTED |
+| 3 | Shared Firebase and Google Apps Script backend audit | **APPROVED** (owner, 31 December 2026; owner's console checks still open, S7) |
+| 4 | Consolidated replacement architecture and migration design | **IN PROGRESS** |
 | 5 | Isolated staging implementation and comprehensive testing | NOT STARTED |
 | 6 | Controlled production migration and post-migration verification | NOT STARTED |
 
-**Approval:** Phases 1 and 2 are approved. Phase 3 is not approved yet. No phase starts without the owner's explicit words.
+**Approval:** Phases 1 to 3 are approved. No phase starts without the owner's explicit words.
 
 ## Safety rules (all phases until the owner says otherwise)
 
@@ -444,6 +444,7 @@ Only 1 and 3 matter for 11 January 2027. Never send keys, passwords or the value
 | 31 Dec 2026 | Six phases, audit first, one approval per phase | Owner |
 | 31 Dec 2026 | Phase 1 approved, Phase 2 started | Owner |
 | 31 Dec 2026 | Phase 2 approved, Phase 3 started | Owner |
+| 31 Dec 2026 | Phase 3 approved, Phase 4 started (short version: plan the repairs only) | Owner |
 
 # Log
 
