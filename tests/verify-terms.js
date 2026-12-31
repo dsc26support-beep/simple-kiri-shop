@@ -89,11 +89,25 @@ const ok = (name, cond, detail) => {
     ['prohibited items', /illegal in Kiribati/i],
     ['disputes are between buyer and seller', /between the two of you/i],
     ['suspension of accounts', /suspend an account/i],
+    ['one false contact detail deletes a shopper or driver account', /shopper or a driver gives a contact detail that is false on purpose, we delete the account immediately/i],
+    ['an honest mistake does not', /What does not count\. ?<?.*typing mistake/i],
+    ['records of past orders are kept', /We keep the records of past orders/i],
+    ['Mwakete never asks for a sign-in code', /never asks for your password or sign-in code/i],
+    ['14 days to appeal', /within 14 days after your account was suspended or deleted/i],
+    ['tills that share stock', /till that shares stock with your Mwakete store follows the online count/i],
+    ['only your own TAX number', /use only the TAX number the Ministry of Finance gave/i],
     ['age', /18 or older/i],
     ['governing law', /Republic of Kiribati/i],
     ['a contact address', /admin@mwakete\.com/],
     ['shared phones (log out)', /shared phone, log out/i]
   ]) ok('the terms cover: ' + label, re.test(text));
+
+  // Terms, Privacy Policy, Driver Agreement and backend must say the same.
+  const privacyText = fs.readFileSync(REPO + 'privacy.html', 'utf8').replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ');
+  ok('the Privacy Policy says what is kept after such a deletion', /Accounts deleted for false details\..*recognise the same person/i.test(privacyText));
+  const agreement = fs.readFileSync(REPO + 'driver-contract.html', 'utf8');
+  const version = (gs.match(/DRIVER_CONTRACT_VERSION = '([^']+)'/) || [])[1];
+  ok('the Driver Agreement has the same rule, in the version drivers sign', /false on purpose/.test(agreement) && agreement.includes('Version ' + version), version);
 
   // --- linked from where agreement actually happens -------------------------
   ok('linked from the customer sign-in page',

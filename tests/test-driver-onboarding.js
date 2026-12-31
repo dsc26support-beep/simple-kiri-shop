@@ -39,7 +39,7 @@ refuse('the agreement must be the current version', { contract: Object.assign(dr
 refuse('digital signing needs the full name typed', { contract: Object.assign(driverDocs().contract, { signedName: 'D' }) }, /full name/);
 refuse('...and a drawn signature', { contract: Object.assign(driverDocs().contract, { signatureBase64: '' }) }, /signature/);
 refuse('...and the agreement ticked', { contract: Object.assign(driverDocs().contract, { agree: false }) }, /agree/);
-refuse('paper signing needs photos of the signed pages', { contract: { version: '2026-10-v1', method: 'paper' === 'x' ? '' : 'physical', pagesBase64: [] } }, /signed pages/);
+refuse('paper signing needs photos of the signed pages', { contract: { version: '2026-12-v2', method: 'paper' === 'x' ? '' : 'physical', pagesBase64: [] } }, /signed pages/);
 ok('nothing was saved by any refused application', !box.__sheets.Drivers || drivers().length === 0 && Object.keys(box.__drive.files).length === 0);
 
 /* ---------- a good application ---------- */
@@ -49,7 +49,7 @@ const dan = drivers()[0];
 ok('Messenger is stored as an m.me link', dan.Messenger === 'https://m.me/dan.driver', dan.Messenger);
 ok('email stored normalised', dan.Email === 'dan@mail.test', dan.Email);
 ok('ID type and number stored', dan.IdType === 'national' && dan.IdNumber === 'N1234567');
-ok('face result and agreement recorded', dan.FaceResult === 'passed' && dan.ContractMethod === 'digital' && dan.ContractSignedName === 'Dan Driver' && dan.ContractVersion === '2026-10-v1' && !!dan.ContractSignedAt);
+ok('face result and agreement recorded', dan.FaceResult === 'passed' && dan.ContractMethod === 'digital' && dan.ContractSignedName === 'Dan Driver' && dan.ContractVersion === '2026-12-v2' && !!dan.ContractSignedAt);
 const files = box.__drive.files;
 const danFiles = [dan.IdFileId, dan.SelfieFileId].concat(dan.ContractFileIds.split(','));
 ok('ID, selfie and signature saved as files, in one private folder', danFiles.every((id) => files[id] && !files[id].sharing) &&
@@ -59,7 +59,7 @@ const adminMail = box.__mail.find((m) => /New driver application/.test(m[1]));
 ok('admins are emailed the ID type, face result, agreement and Messenger link', adminMail && /National ID/.test(adminMail[2]) && /Face matched/.test(adminMail[2]) && /m\.me\/dan\.driver/.test(adminMail[2]), adminMail && adminMail[2]);
 
 r = apply('c-e', { name: 'Eve Driver', phone: '73000008', messenger: 'eve.drv', idType: 'passport', idNumber: 'KR0001234', faceResult: 'not_matched', faceScore: 0.71,
-  contract: { version: '2026-10-v1', method: 'physical', pagesBase64: [testPngBase64(), pdf] } });
+  contract: { version: '2026-12-v2', method: 'physical', pagesBase64: [testPngBase64(), pdf] } });
 ok('paper signing with photos (or a PDF) of the pages is accepted', r.ok, J(r));
 const eve = drivers().find((d) => d.Name === 'Eve Driver');
 ok('...two page files kept, face "not matched" flagged for a person to check', eve.ContractMethod === 'physical' && eve.ContractFileIds.split(',').length === 2 && eve.FaceResult === 'not_matched');

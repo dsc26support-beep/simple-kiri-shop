@@ -195,7 +195,7 @@ function driverDocs(extra) {
   const png = testPngBase64();
   return Object.assign({ messenger: 'dan.driver', idType: 'national', idNumber: 'N1234567', idPhotoBase64: png, selfieBase64: png,
     faceResult: 'passed', faceScore: 0.41,
-    contract: { version: '2026-10-v1', method: 'digital', agree: true, signedName: 'Dan Driver', signatureBase64: png } }, extra || {});
+    contract: { version: '2026-12-v2', method: 'digital', agree: true, signedName: 'Dan Driver', signatureBase64: png } }, extra || {});
 }
 
 module.exports = { makeBox, FakeSheet, TEST_SHOPPER_TOKEN, testPngBase64, driverDocs };
