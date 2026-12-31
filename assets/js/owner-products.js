@@ -300,7 +300,9 @@ function renderList() {
           <div class="row-actions">
             <button type="button" class="btn btn-small" data-action="edit">Edit</button>
             <button type="button" class="btn btn-small" data-action="duplicate">Duplicate</button>
-            <button type="button" class="btn btn-small btn-danger" data-action="archive">Archive</button>
+            ${p.status === 'archived'
+              ? '<button type="button" class="btn btn-small btn-primary" data-action="unarchive">Unarchive</button>'
+              : '<button type="button" class="btn btn-small btn-danger" data-action="archive">Archive</button>'}
           </div>
         </div>
       `;
@@ -320,6 +322,8 @@ function onListClick(e) {
     openForm(product, { duplicate: true });
   } else if (e.target.closest('[data-action="archive"]')) {
     onArchive(product, e.target.closest('[data-action="archive"]'));
+  } else if (e.target.closest('[data-action="unarchive"]')) {
+    onUnarchive(product);
   }
 }
 
@@ -333,6 +337,39 @@ async function onArchive(product, btn) {
     return;
   }
   await loadProducts();
+}
+
+/**
+ * Back on sale. Through the form and the normal Save, never a short cut: the listing checks look at it again, and when
+ * something is missing or refused, the seller stands in the form with the reason.
+ */
+async function onUnarchive(product) {
+  if (!confirm(`Show "${product.name}" to customers again?`)) return;
+  // The save sends the stock back as this page knows it: read it now, or a till's sale since the page opened is undone.
+  await loadProducts();
+  const fresh = ownerProducts.find((p) => p.productId === product.productId);
+  if (!fresh) return;
+  openForm(fresh);
+  document.getElementById('product-status').value = 'active';
+  await onSaveProduct(null);
+  const now = ownerProducts.find((p) => p.productId === product.productId);
+  const statusEl = document.getElementById('products-status');
+  const closed = document.getElementById('product-form-section').classList.contains('hidden');
+  if (closed && now && now.status === 'active') statusEl.textContent = `"${product.name}" is visible to customers again.`;
+}
+
+/** "Archived" and "In review" are not a seller's choice, but the box must not stand empty when that is what it is. */
+function fillStatusOptions(status) {
+  const select = document.getElementById('product-status');
+  select.querySelectorAll('[data-state]').forEach((o) => o.remove());
+  const words = { archived: 'Archived (not visible to customers)', review: 'In review (not visible yet)' }[status];
+  if (words) {
+    const o = new Option(words, status);
+    o.dataset.state = '1';
+    select.prepend(o);
+  }
+  select.value = status;
+  if (select.selectedIndex === -1) select.value = 'active';
 }
 
 /**
@@ -375,7 +412,8 @@ function openForm(product, opts) {
     fillCategoryOptions(type, duplicate ? '' : existing);
     document.getElementById('product-category').value = existing;
     ListingCheck.fillSubcategories(existing, product.subcategoryId || '');
-    document.getElementById('product-status').value = product.status || 'active';
+    // A copy of an archived listing is a new one: shown, unless the seller says otherwise.
+    fillStatusOptions(duplicate && !['active', 'hidden'].includes(product.status) ? 'active' : product.status || 'active');
     // The gallery; an older list response without images[] still shows the two photos.
     ProductPhotos.load(product.images || [product.imageUrl && { id: 'main', url: product.imageUrl }, product.imageUrl2 && { id: 'second', url: product.imageUrl2 }].filter(Boolean),
       { duplicate });
@@ -393,7 +431,7 @@ function openForm(product, opts) {
     fillCategoryOptions('', '');   // a new listing never gets Other
     document.getElementById('product-category').value = '';
     ListingCheck.fillSubcategories('', '');
-    document.getElementById('product-status').value = 'active';
+    fillStatusOptions('active');
     ProductPhotos.load([]);
     addVariantRow();
     ProductOptionsEditor.load(null);
@@ -450,6 +488,9 @@ function addVariantRow(variant) {
   const wrapper = document.createElement('div');
   wrapper.className = 'variant-row';
   wrapper.dataset.variantId = variant ? variant.variantId : '';
+  // Not shown in this older form, but it must go back with a save, or the server clears it: tills match products by it.
+  // A copy gets none: two products with one code would be taken for the same.
+  wrapper.dataset.sku = variant && variant.variantId ? variant.sku || '' : '';
   const listingType = document.getElementById('product-listing-type').value;
   const rowLabel = varietyRowLabelText(listingType);
   const rowPlaceholder = varietyRowPlaceholderText(listingType);
@@ -653,7 +694,8 @@ function validatePricing() {
       variantId: row.dataset.variantId || undefined,
       label,
       price,
-      stockQty: stockRaw === '' ? '' : parseInt(stockRaw, 10)
+      stockQty: stockRaw === '' ? '' : parseInt(stockRaw, 10),
+      sku: row.dataset.sku || undefined
     });
   }
   return variants;
