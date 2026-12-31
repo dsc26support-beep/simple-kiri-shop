@@ -8,7 +8,7 @@
 | Shutdown date | **11 January 2027** (Google's FAQ, see [Sources](#sources)) |
 | Last updated | 31 December 2026 |
 | Audited version, marketplace | `52c7a95a5854c86611cd79f1e8e9be627305c406` (main, 812 tracked files) |
-| Current phase | Phase 3: **IN PROGRESS** |
+| Current phase | Phase 3: **COMPLETE – AWAITING OWNER REVIEW** |
 
 ## Roadmap
 
@@ -16,12 +16,12 @@
 |---|---|---|
 | 1 | Mwakete marketplace audit | **APPROVED** (owner, 31 December 2026) |
 | 2 | Mwakete POS audit | **APPROVED** (owner, 31 December 2026) |
-| 3 | Shared Firebase and Google Apps Script backend audit | **IN PROGRESS** |
+| 3 | Shared Firebase and Google Apps Script backend audit | **COMPLETE – AWAITING OWNER REVIEW** (owner's console checks still open, S7) |
 | 4 | Consolidated replacement architecture and migration design | NOT STARTED |
 | 5 | Isolated staging implementation and comprehensive testing | NOT STARTED |
 | 6 | Controlled production migration and post-migration verification | NOT STARTED |
 
-**Approval:** Phases 1 and 2 are approved. No phase starts without the owner's explicit words.
+**Approval:** Phases 1 and 2 are approved. Phase 3 is not approved yet. No phase starts without the owner's explicit words.
 
 ## Safety rules (all phases until the owner says otherwise)
 
@@ -201,6 +201,8 @@ Recommended rule for L2: a notification may only open a page on Mwakete.
 | Q7 | Should the empty Android proof file (P-1) be fixed now, as separate work? | Owner's decision | - |
 | Q8 | Is the POS app in Google Play, also as a test version? | Owner | 3 |
 
+Q2, Q3, Q4 and Q8 are repeated with exact steps in S7. No answers yet.
+
 ## 13. What was not possible
 
 - Google's FAQ page could not be opened from the audit machine. The date and the statements in the sources come from search results limited to Google's own site.
@@ -214,6 +216,7 @@ Recommended rule for L2: a notification may only open a page on Mwakete.
 - Google, [Email link sign-in on Android](https://firebase.google.com/docs/auth/android/email-link-auth) and [JavaScript SDK release notes](https://firebase.google.com/support/release-notes/js): `dynamicLinkDomain` is replaced by `linkDomain` on Firebase Hosting (JavaScript SDK 11.3.0).
 - Google, [Custom domains for Dynamic Links](https://firebase.google.com/docs/dynamic-links/custom-domains): with `appAssociation: AUTO`, Hosting makes the app proof files itself.
 - Google, [Custom email action handlers](https://firebase.google.com/docs/auth/custom-email-handler): the address in sign-in emails is set in the console's templates.
+- Resend, [Open and click tracking](https://resend.com/docs/dashboard/domains/tracking): off by default; when on, it rewrites the links in emails.
 - Some Google pages still give the earlier date, 25 August 2025. The FAQ is newer and is used here.
 
 ---
@@ -327,14 +330,112 @@ No immediate risk is known for the POS on 11 January 2027. The only open point i
 
 ---
 
-# Phase 3: Shared Firebase and Apps Script backend (prepared, NOT STARTED)
+# Phase 3: Shared Firebase and Apps Script backend
 
-1. Take in the owner's answers to P7 and to Q2, Q3, Q4 and Q6.
-2. Check which Google and Firebase projects exist (POS, push, marketplace sign-in), and that none has Dynamic Links.
-3. Check how the marketplace accepts the POS sign-in (`FirebaseAuth.gs`), the hub and the till connection, for address and link settings.
-4. Check the Apps Script web app address that both sides use, and the way deploys keep it the same.
-5. Check the POS repository's own `google-apps-script/Code.gs`.
-6. Update this file and stop for approval.
+Read-only audit of what the marketplace and the POS share. Same versions as in Phases 1 and 2. **M:** is a file in `simple-kiri-shop`, **P:** a file in `mwakete-pos`. Marks: **[V]** verified, **[A]** assumption, **[?]** cannot be seen from the code.
+
+## S1. Executive summary
+
+1. **The shared backend does not use Firebase Dynamic Links. [V]** It makes no short links and calls no link service.
+2. **The sign-in between the POS and mwakete.com does not use links at all. [V]** The POS hands over a sign-in token, and the backend asks Google whether it is real.
+3. **Stock, orders, till pairing and the Integration Hub do not depend on Dynamic Links. [V]** They use one fixed Apps Script address, codes and signatures.
+4. **Still open: the owner's look at the consoles (S7).** No answer has been received yet, so nothing is claimed about them.
+5. No urgent fault was found. Three small points are listed in S5.
+
+## S2. Google projects
+
+| Project | Used for | Dynamic Links in the code? |
+|---|---|---|
+| Firebase `mwakete-pos` (number 648701661858) | POS sign-in, cloud data and hosting; token check by the marketplace | **No** [V]. Console [?] |
+| Google project number 777287788123 | "Sign in with Google" on mwakete.com (`M:assets/js/config.js:22`) | **No** [V]. Whether Firebase is even switched on there: [?] |
+| Push notifications project | Taken from the setting `FCM_SERVICE_ACCOUNT` (`M:apps-script/Push.gs:21`) | **No** [V]. Push is off on the website |
+| The Apps Script's own Google project | Runs the backend | **No** [V] |
+
+## S3. How the two systems meet
+
+| Connection | How it works | Dynamic Links? |
+|---|---|---|
+| "Connect to Mwakete" sign-in | POS token (`P:js/integrations/mwakete.js:332`), checked by `verifyFirebaseIdToken` (`M:apps-script/FirebaseAuth.gs:65`) | **No** [V] |
+| Till pairing | One-time code (`M:apps-script/PosPairing.gs:51`, `:69`) | **No** [V] |
+| Stock, online orders, messages | Fixed Apps Script address (`P:js/integrations/mwakete.js:18`) | **No** [V] |
+| Store name and logo | The same address (`P:js/brand-sync.js:9`) | **No** [V] |
+| Integration Hub, incoming | Signed messages (`M:apps-script/IntegrationHub.gs:1006`) | **No** [V] |
+| Integration Hub, outgoing | Signed messages to the seller's own system (`M:apps-script/IntegrationOutbox.gs:115`) | **No** [V] |
+| The POS's own optional Google backend | `P:google-apps-script/Code.gs:255`, address in the setting `MWAKETE_URL` | **No** [V] |
+
+**Outgoing calls of the backend [V]:** Google (token checks, push), Facebook, Resend (email), Cloudinary (pictures) and sellers' own webhook addresses. None is a link service.
+
+## S4. The backend address
+
+- One address serves the website, the POS, the SMS app and the Sheets add-on. It is written in `M:assets/js/config.js:4`, `M:index.html:36`, `M:store.html:20`, `M:product.html:20`, `M:sheets-addon/Code.gs:22`, `M:android/app/build.gradle.kts:9`, `P:js/integrations/mwakete.js:18` and `P:js/brand-sync.js:9`. [V]
+- Every deploy updates the same deployment (`M:.github/workflows/deploy-appscript.yml:39`, `:93`), so the address does not change. [V]
+- **Rule: never make a new deployment address.** Phones with the SMS app or a saved copy of the POS would lose the backend.
+
+## S5. Findings and risks
+
+| # | Finding | Evidence | Weight |
+|---|---|---|---|
+| S-1 | **Email provider and one-time links.** If "click tracking" were switched on at Resend, it would replace the links in sign-in and reset emails with its own. It is off unless somebody switched it on | Resend's documents; `M:apps-script/Utils.gs:152`. The setting itself [?] | Low: only look, keep it off |
+| S-2 | **A leftover test function is still public:** `firebaseVerify`. No page and no till uses it. It gives nothing away, because it only answers the holder of a valid token | `M:apps-script/Code.gs:588`, `M:apps-script/FirebaseAuth.gs:132` [V] | Low: remove at some later backend change |
+| S-3 | **POS cloud sync needs a confirmed email.** If Firebase's confirm emails ever stopped working, new POS accounts could not sync; selling on the till would go on | `P:firestore.rules:82` [V] | Reason to do the console check (S7) before 11 January |
+
+**Good, keep:**
+
+- Sign-in tokens from another Firebase project, with a wrong issuer, expired, with an unconfirmed email, of another person, refused by Google, or unreadable are all refused. Without its settings the function refuses everybody. [V]
+- A Firebase sign-in is never joined by itself to an existing Mwakete account with the same email. [V from the code]
+- Webhook addresses must be `https` with a real domain name, without IP address, local name or password, and redirects are not followed (`M:apps-script/IntegrationHub.gs:235`). So a `page.link` address could never have worked there. [V]
+- Keys and secrets are in Script Properties, not in the code. [V for the code]
+
+## S6. Tests done
+
+| Test | Result |
+|---|---|
+| Token check, 9 cases on a local copy | 9 of 9 as expected |
+| `test-firebase-auth` 34, `test-auth` 96, `test-pos-hub` 48, `test-pos-pairing` 23, `test-pos-stock-sync` 28, `test-pos-store-switch` 38 | All 267 passed |
+| POS: `backend` 14, `firebase` 12, `mwakete` 26, `mwakete-push` 7, `pairing` 4 | All 63 passed |
+| POS and marketplace connection test, both real code bases together | Passed: 109 and 82 checks |
+| Live, reading only: version | `tillinbox1-2026-12-31` |
+| Live: both test stores through the till's address | Answer normally |
+| Live: Firebase sign-in without a token | Refused with "no token received". So both Firebase settings are filled in |
+
+**Not tested:** no real sign-in, email, order or push message. Script Properties, the Google Sheet and the Firebase, Google Cloud, Resend and Play consoles cannot be read from here.
+
+## S7. Owner's checks still open (looking only, change nothing)
+
+| # | Where | Good answer |
+|---|---|---|
+| 1 | Firebase console, **mwakete-pos**, Authentication, Templates, Password reset | The link starts with `https://mwakete-pos.firebaseapp.com/__/auth/action` |
+| 2 | Firebase console, front page | Which projects are listed (names only) |
+| 3 | In each of them, search for **Dynamic Links** | "Get started", or not there |
+| 4 | Apps Script, Project Settings, Script Properties: `SITE_BASE_URL` | `https://mwakete.com` |
+| 5 | Mwakete admin page, Notifications: are store notifications on? | On or off (decides how urgent L1 and L2 are) |
+| 6 | Resend, Domains, Configuration | Click tracking is off |
+| 7 | Google Play Console: is the POS app there, also as a test? | Yes or no (decides how urgent P-1 is) |
+
+Only 1 and 3 matter for 11 January 2027. Never send keys, passwords or the value of any other property.
+
+## S8. What Phases 1 to 3 mean together
+
+| Question | Answer |
+|---|---|
+| Does Mwakete use Dynamic Links? | **No**, in neither code base nor in the shared backend. The consoles are still to be confirmed |
+| Must anything be replaced before 11 January 2027? | **Nothing is known** |
+| Is a new link service needed? | **No** |
+
+**Recommendation:** keep Phase 4 short. There is no link system to design; it would be a small list of repairs and guards for the owner to choose from.
+
+---
+
+# Phase 4: Consolidated design (prepared, NOT STARTED)
+
+1. Take in the owner's answers to S7.
+2. Write down the link rules for both apps (Phase 1, section 8) as the permanent standard.
+3. Design the repairs, each separate and with its own test and way back: L1 (price alerts), L2 and L3 (notification links), P-1 (Android proof file), S-2 (leftover function).
+4. Design the guards: a test in both repositories against Dynamic Links terms, and a check of the Android proof file after each POS deploy.
+5. Plan the check on 11 January 2027 and after.
+6. Update this file and stop for approval. No code is written in Phase 4.
+
+---
 
 # Decisions
 
@@ -350,3 +451,4 @@ No immediate risk is known for the POS on 11 January 2027. The only open point i
 |---|---|
 | 31 Dec 2026 | No earlier plan existed; `docs/firebase-migration-roadmap.md` is about moving the backend and does not mention Dynamic Links. This file was created. Phase 1 done, awaiting review |
 | 31 Dec 2026 | Phase 2 done (read-only), awaiting review. Found P-1, the empty Android proof file |
+| 31 Dec 2026 | Phase 3 done (read-only), awaiting review. No dependency found; S-1 to S-3 noted; owner's console checks still open |
