@@ -8,7 +8,7 @@
 | Shutdown date | **11 January 2027** (Google's FAQ, see [Sources](#sources)) |
 | Last updated | 31 December 2026 |
 | Audited version, marketplace | `52c7a95a5854c86611cd79f1e8e9be627305c406` (main, 812 tracked files) |
-| Current phase | Phase 5: **COMPLETE – AWAITING OWNER REVIEW** |
+| Current phase | Phase 6: **IN PROGRESS**. The repairs are live; the owner's console checks and the check after 11 January 2027 are open |
 
 ## Roadmap
 
@@ -18,17 +18,17 @@
 | 2 | Mwakete POS audit | **APPROVED** (owner, 31 December 2026) |
 | 3 | Shared Firebase and Google Apps Script backend audit | **APPROVED** (owner, 31 December 2026; owner's console checks still open, S7) |
 | 4 | Consolidated replacement architecture and migration design | **APPROVED** (owner, 31 December 2026) |
-| 5 | Isolated staging implementation and comprehensive testing | **COMPLETE – AWAITING OWNER REVIEW** |
-| 6 | Controlled production migration and post-migration verification | NOT STARTED |
+| 5 | Isolated staging implementation and comprehensive testing | **APPROVED** (owner, 31 December 2026) |
+| 6 | Controlled production migration and post-migration verification | **IN PROGRESS**: repairs live since 31 December 2026 |
 
-**Approval:** Phases 1 to 4 are approved. Phase 5 is not approved yet. No phase starts without the owner's explicit words.
+**Approval:** Phases 1 to 5 are approved, and merging and deploying the repairs. No phase starts without the owner's explicit words.
 
 ## Safety rules (all phases until the owner says otherwise)
 
 - No production code change, deployment, or change to Firebase, Google Apps Script, Cloudflare, DNS or routing.
 - No change to accounts, sign-in, inventory, orders, payments or customer records. No link is deleted.
 - No package upgrades or installations, and no new paid provider without a stated need and the owner's approval.
-- Phases 1 to 4 may change this file only. Phase 5 may build repairs A to D on draft branches (owner, 31 December 2026); nothing is merged or deployed.
+- Phases 1 to 4 may change this file only. Phase 5 may build repairs A to D on draft branches (owner, 31 December 2026); nothing is merged or deployed. Phase 6: the repairs were merged and deployed on the owner's words (31 December 2026).
 
 ---
 
@@ -584,14 +584,31 @@ Some tests failed when many ran at once, and passed when run again.
 
 ---
 
-# Phase 6: Going live (prepared, NOT STARTED)
+# Phase 6: Going live
 
-1. Merge simple-kiri-shop 311, deploy the backend, then check: version, live check, both test stores.
-2. Merge mwakete-pos 80, which goes live by itself. The new check says at once whether the Android file is right. If it is not, look for the cause; the POS itself is not affected.
-3. Merge this plan (simple-kiri-shop 310).
-4. Before 11 January 2027: the owner's console checks 1 and 3 of S7.
-5. On 11 or 12 January 2027: the checks of D6.
-6. Update this file and close the plan.
+## G1. Done on 31 December 2026
+
+| Step | Result |
+|---|---|
+| simple-kiri-shop 311 merged, backend deployed | Version `linkrepair1-2026-12-31`. Only the six expected backend files changed |
+| Live check of mwakete.com | 66 of 66 |
+| Both test stores through the till's address | Ready |
+| `firebaseVerify` on the live backend | "Unknown action". `firebaseSignIn` still answers |
+| mwakete-pos 80 merged, live by itself | POS still v84; the five main files checked are the same as in the repository |
+| Android proof file | **Repaired and proven.** `/.well-known/assetlinks.json` names `com.mwakete.pos`. The setting was the cause (P-1) |
+| POS security headers, and the page behind the sign-in emails | Still there |
+
+No real notification was sent on the live system. The repair of the price alerts is proven on the real backend code (Phase 5), not with a live alert.
+
+## G2. Still open
+
+| # | What | Who | When |
+|---|---|---|---|
+| 1 | Console checks 1 and 3 of S7 | Owner | Before 11 January 2027 |
+| 2 | The checks of D6 | Claude, when asked | 11 or 12 January 2027 |
+| 3 | Compare the fingerprint in the Android file with the Play Console (P-2) | Owner, with steps from Claude | Before the POS app is published in Google Play |
+
+After 1 and 2 this plan can be closed.
 
 ---
 
@@ -604,6 +621,7 @@ Some tests failed when many ran at once, and passed when run again.
 | 31 Dec 2026 | Phase 2 approved, Phase 3 started | Owner |
 | 31 Dec 2026 | Phase 3 approved, Phase 4 started (short version: plan the repairs only) | Owner |
 | 31 Dec 2026 | Phase 4 approved with its three recommendations (D7); build all four repairs as drafts | Owner |
+| 31 Dec 2026 | Phase 5 approved; merge all three pull requests and deploy | Owner |
 
 # Log
 
@@ -614,3 +632,4 @@ Some tests failed when many ran at once, and passed when run again.
 | 31 Dec 2026 | Phase 3 done (read-only), awaiting review. No dependency found; S-1 to S-3 noted; owner's console checks still open |
 | 31 Dec 2026 | Phase 4 done (design only), awaiting review. Four repairs planned, A to D; no new link system |
 | 31 Dec 2026 | Phase 5 done, awaiting review: repairs A to D built and tested as drafts (simple-kiri-shop 311, mwakete-pos 80). Nothing merged or deployed |
+| 31 Dec 2026 | Phase 6: repairs A to D live and checked. Open: console checks, check after 11 January 2027, fingerprint before Google Play |
