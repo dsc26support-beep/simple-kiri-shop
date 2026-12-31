@@ -76,7 +76,9 @@ For each till (device):
    the rest keep working.
 
 A till's key can **only** share stock and store name/logo. It can never post
-sales to the hub or touch orders — on purpose.
+sales to the hub or change orders — on purpose. The seller can let a till *see*
+open orders (first name and phone): **POS & Integrations → the till → Show
+online orders on this till**. It is off for every till until then.
 
 ### 3c. (Optional) Import your existing products into the POS
 

@@ -56,6 +56,31 @@ const shot = async (p, name) => { if (SHOT) await p.screenshot({ path: `${SHOT}/
   // which has its own tests there.
   box.__props.POS_HUB = 'on';
 
+  // ---- online orders on a till (PosOpenOrders.gs): off at first, one switch for each till
+  const pairTill = (name) => JSON.parse(backend(JSON.stringify({ action: 'pairPosTill', name, code: JSON.parse(backend(JSON.stringify({ action: 'createPosTillCode', token: 'tok-s' }))).code })));
+  const counter = pairTill('Counter'); const back = pairTill('Back room');
+  const isOn = (t) => box.__props['POSTILLORDERS_' + t.connectionId] === 'on';
+  p = await open(sellerCtx, 'owner/integrations.html');
+  const sw = (t) => p.locator(`#till-list [data-id="${t.connectionId}"] .till-orders input`);
+  await sw(counter).waitFor({ timeout: 8000 });
+  ok('orders are off for every linked till', !(await sw(counter).isChecked()) && !(await sw(back).isChecked()) && !isOn(counter));
+  ok('the page says who will see what', /first name and phone number/.test(await p.textContent('#till-list')));
+  await sw(counter).click();
+  for (let i = 0; i < 20 && !isOn(counter); i++) await p.waitForTimeout(100);
+  ok('switched on for that till only', isOn(counter) && !isOn(back) && await sw(counter).isChecked());
+  await shot(p, 'till-orders');
+  ok('no sideways scroll with the switch', await noScroll(p));
+  p = await open(sellerCtx, 'owner/integrations.html');
+  await sw(counter).waitFor({ timeout: 8000 });
+  ok('it is still on after opening the page again', await sw(counter).isChecked() && !(await sw(back).isChecked()));
+  await sw(counter).click();
+  for (let i = 0; i < 20 && isOn(counter); i++) await p.waitForTimeout(100);
+  ok('and off again without a question', !isOn(counter));
+  backend(JSON.stringify({ action: 'removePosTill', token: 'tok-s', connectionId: back.connectionId }));
+  await sw(back).click(); await p.waitForTimeout(500);
+  ok('if the server says no, the switch goes back', !(await sw(back).isChecked()) && /not found/.test(await p.textContent('#till-error')));
+  backend(JSON.stringify({ action: 'removePosTill', token: 'tok-s', connectionId: counter.connectionId }));
+
   // ---- integrations
   const v2start = stock('v2');
   p = await open(sellerCtx, 'owner/integrations.html');

@@ -72,10 +72,23 @@ async function loadTills() {
   box.innerHTML = list.length ? list.map((t) => `<article class="hub-card" data-id="${escapeAttr(t.connectionId)}">
       <header><strong>${escapeHtml(t.name)}</strong></header>
       <p class="helper-text">${t.lastSeenAt ? 'Last seen ' + escapeHtml(timeAgo(t.lastSeenAt)) : 'Linked, not used yet'}</p>
+      <label class="till-orders"><input type="checkbox"${t.showOrders ? ' checked' : ''}> Show online orders on this till</label>
+      <p class="helper-text">Anyone who uses this till then sees your open online orders, with the buyer’s first name and phone number.</p>
       <div class="hub-actions"><button type="button" class="btn btn-small btn-danger">Remove</button></div>
     </article>`).join('') : '<p class="helper-text">No tills linked yet.</p>';
   box.querySelectorAll('.hub-card').forEach((card) => {
     const t = list.find((x) => x.connectionId === card.dataset.id);
+    card.querySelector('.till-orders input').addEventListener('change', async (e) => {
+      const box = e.target;
+      const on = box.checked;
+      if (on && !confirm('Show online orders on "' + t.name + '"? Anyone who uses that till sees the first name and phone number of buyers with an open order.')) { box.checked = false; return; }
+      box.disabled = true;
+      const r = await call('setPosTillOrders', { connectionId: t.connectionId, on });
+      box.disabled = false;
+      // Shows what the server has, never what was only asked for.
+      if (!r.ok) box.checked = !on;
+      $('till-error').textContent = r.ok ? '' : (r.error || 'Could not change it. Try again.');
+    });
     card.querySelector('button').addEventListener('click', async (e) => {
       if (!confirm('Remove "' + t.name + '"? It stops sharing stock at once. To use it again, add it with a new code.')) return;
       const done = setButtonBusy(e.target, 'Removing');

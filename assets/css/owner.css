@@ -2018,6 +2018,8 @@ body.has-seller-shell { padding-bottom: calc(56px + env(safe-area-inset-bottom, 
 
 /* ---- POS & Integrations (owner/integrations.html, owner/pos.html) ---- */
 .hub-head { display: flex; flex-wrap: wrap; gap: var(--space-2); align-items: center; justify-content: space-between; }
+.till-orders { display: flex; align-items: center; gap: var(--space-2); min-height: 44px; font-weight: 600; }
+.till-orders input { width: 20px; height: 20px; flex: none; }
 .till-code { font-size: 2rem; font-weight: 700; letter-spacing: 0.15em; font-family: ui-monospace, monospace; }
 .hub-card { border: 1px solid var(--color-border); border-radius: var(--radius); padding: var(--space-3); margin-bottom: var(--space-3); background: var(--color-bg); }
 .hub-card header { display: flex; flex-wrap: wrap; gap: var(--space-2); align-items: center; }

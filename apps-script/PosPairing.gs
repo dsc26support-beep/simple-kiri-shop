@@ -14,6 +14,8 @@
  * accepted by the stock and name/logo sync only (PosStockSync.gs,
  * StoreBrandSync.gs), never by posPush, so a till's key cannot send sales or
  * refunds. Connections made with a Connection ID and Secret keep working.
+ * It sees the store's open orders only if the seller switches that on for this
+ * till (PosOpenOrders.gs), and can never change one.
  *
  * The code: 8 characters from 32 (about a million million), held only in the
  * script cache, as a hash, and removed when used. Wrong guesses are limited.
@@ -100,7 +102,7 @@ function actionListPosTills(owner) {
   if (!posHubEnabled()) return ok({ enabled: false, tills: [] });
   return ok({ enabled: true, tills: posTillRows(owner).map(function (row) {
     var s = hubParse(row.SettingsJson, {});
-    return { connectionId: row.ConnectionId, name: String(row.Name || 'Till'), addedAt: row.CreatedAt || '', lastSeenAt: s.lastSignalAt || '' };
+    return { connectionId: row.ConnectionId, name: String(row.Name || 'Till'), addedAt: row.CreatedAt || '', lastSeenAt: s.lastSignalAt || '', showOrders: posTillOrdersOn(row.ConnectionId) };
   }) });
 }
 
@@ -113,6 +115,7 @@ function actionRemovePosTill(owner, body) {
     var row = hubConnectionRow(owner, body.connectionId);
     if (!row || row.Type !== POS_TILL_TYPE || row.Status === 'disconnected') return fail('That till was not found.');
     PropertiesService.getScriptProperties().deleteProperty(hubSecretKey(row.ConnectionId));
+    posTillOrdersForget(row.ConnectionId);
     updateRowFromObject(getInventoryConnectionsSheet(), row.__row, { Status: 'disconnected', UpdatedAt: nowIso() });
     appendAudit({ actorId: owner.OwnerId, actorRole: 'seller', action: 'POS_TILL_REMOVED', entityType: 'integration', entityId: row.ConnectionId });
     return ok({});
