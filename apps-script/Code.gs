@@ -166,6 +166,8 @@ var PROTECTED_POST_ACTIONS = [
   'adminListPayouts', 'adminMarkPayoutPaid', 'adminReversePayout', 'adminAdjustDriverWallet', 'adminResolveJobPayment',
   // Seller applications (SellerApplications.gs) - isOwnerAdmin inside.
   'adminListSellerApplications', 'adminReviewSellerApplication',
+  // Close or reopen a shopper's account (ShopperAdmin.gs) - isOwnerAdmin inside.
+  'adminFindShoppers', 'adminSetShopperClosed',
   // Driver documents (DriverOnboarding.gs) - isOwnerAdmin inside.
   'adminDriverDocs'
 ];
@@ -865,6 +867,8 @@ function doPost(e) {
         case 'adminResolveJobPayment': return jsonOut(actionAdminResolveJobPayment(owner, body));
         case 'adminListSellerApplications': return jsonOut(actionAdminListSellerApplications(owner, body));
         case 'adminReviewSellerApplication': return jsonOut(actionAdminReviewSellerApplication(owner, body));
+        case 'adminFindShoppers': return jsonOut(actionAdminFindShoppers(owner, body));
+        case 'adminSetShopperClosed': return jsonOut(actionAdminSetShopperClosed(owner, body));
         case 'adminDriverDocs': return jsonOut(actionAdminDriverDocs(owner, body));
       }
     }
