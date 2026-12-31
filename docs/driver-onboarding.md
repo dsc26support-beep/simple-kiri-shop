@@ -18,7 +18,7 @@ These are the owner's requests and decisions for driver onboarding:
 |---|---|
 | Application form (steps 1–4) | `driver.html`, `assets/js/driver.js` |
 | Face check (runs on the phone) | `assets/js/driver-face.js`, using face-api.js 1.7.13 (@vladmandic) and its models, loaded from jsDelivr only when the check starts |
-| Agreement (2 A4 pages, printable) | `driver-contract.html`, version `2026-10-v1` |
+| Agreement (2 A4 pages, printable) | `driver-contract.html`, version `2026-12-v2` |
 | Checks, storage, admin viewing, purge | `apps-script/DriverOnboarding.gs`, called from `actionDriverApply` (`Deliveries.gs`) |
 | Admin review | owner/admin.html → Deliveries & drivers. It shows the ID, the face result, how the agreement was signed, a "Message on Messenger" link and a "View ID & photos" button. |
 

@@ -20,6 +20,11 @@ async function invInit() {
   document.title = what + ' ' + res.number + ' — Mwakete';
   const genuine = document.getElementById('inv-genuine');
   genuine.innerHTML = `<strong>✓ Genuine Mwakete ${escapeHtml(what.toLowerCase())}</strong> - ${escapeHtml(res.number)}, issued by ${escapeHtml(res.storeName)} on ${escapeHtml(new Date(res.issuedAt).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' }))}.`;
+  if (res.cancelled) {
+    genuine.classList.add('is-cancelled');
+    genuine.classList.remove('inv-noprint'); // a printed copy must say it too
+    genuine.innerHTML = `<strong>Cancelled</strong> - this order was cancelled, so nothing needs to be paid. ${escapeHtml(res.number)} was issued by ${escapeHtml(res.storeName)}.`;
+  }
   genuine.hidden = false;
   document.getElementById('inv-actions').hidden = false;
 

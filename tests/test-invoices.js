@@ -1,8 +1,8 @@
 /**
  * Invoices and receipts (Invoices.gs) on the REAL backend sources: settings
  * and their checks, the checkout request, store-prefixed numbering (unique
- * across stores, never repeating), the seller sending an invoice only when
- * asked, the automatic receipt when an order becomes Paid - from the status
+ * across stores, never repeating), the invoice that goes out by itself only
+ * when asked, the automatic receipt when an order becomes Paid - from the status
  * dropdown and from the order room's payment check - the public document page
  * behind the QR code, VAT shown as included, the three templates, and escaping.
  */
@@ -36,7 +36,7 @@ const owner = (id) => box.sheetToObjects(box.getSheet('Owners')).find((o) => o.O
 const orderRow = (id) => box.sheetToObjects(box.getSheet('Orders')).find((o) => o.OrderId === id);
 const docs = () => (box.__sheets.Invoices ? box.__sheets.Invoices.objects() : []);
 const mailsTo = (to) => box.__mail.filter((m) => m[0] === to);
-const place = (slug, vid, extra) => { clear(); return box.actionCreateOrder(Object.assign({ storeSlug: slug, items: [{ variantId: vid, qty: 2 }], customerName: 'Tia <b>Ioane</b>',
+const place = (slug, vid, extra) => { clear(); return box.actionCreateOrder(Object.assign({ customerSession: 'ctok-b', storeSlug: slug, items: [{ variantId: vid, qty: 2 }], customerName: 'Tia <b>Ioane</b>',
   customerPhone: '73000001', customerEmail: 'tia@x.test', island: 'South Tarawa', village: 'Betio', deliveryMethod: 'truck', paymentMethod: '' }, extra || {})); };
 const S = () => owner('own_s');
 
@@ -63,9 +63,12 @@ ok('...and checkout now offers the invoice tick box', box.actionGetStorePublicIn
 /* ---------- checkout request ---------- */
 const o1 = place('bong', 'v_rice', { wantInvoice: true });
 ok('a buyer ticks "I need an invoice" at checkout', o1.ok && orderRow(o1.orderId).InvoiceRequested === 'yes', J(o1));
-ok('...and the seller is told in the new-order email', mailsTo('s@x.test').some((m) => m[2].includes(o1.orderId) && /asked for an INVOICE/.test(m[2])));
+ok('...and the seller is told in the new-order email', mailsTo('s@x.test').some((m) => m[2].includes(o1.orderId) && /asked for an INVOICE\. Mwakete emailed them INV-BONG-0001/.test(m[2])));
+const auto = mailsTo('tia@x.test').filter((m) => m[2].includes(o1.orderId));
+ok('the invoice goes out BY ITSELF with the order, after the order email, which says so', auto.length === 2 && /INV-BONG-0001\) comes in a separate email/.test(auto[0][2]) && !/wait for the invoice/.test(auto[0][2])
+  && /^Invoice INV-BONG-0001/.test(auto[1][1]) && Number(docs()[0].SendCount) === 1, J(auto.map((m) => m[1])));
 const o2 = place('bong', 'v_rice');
-ok('no tick, no request', o2.ok && orderRow(o2.orderId).InvoiceRequested !== 'yes');
+ok('no tick, no request and no invoice', o2.ok && orderRow(o2.orderId).InvoiceRequested !== 'yes' && !docs().some((d) => d.OrderId === o2.orderId));
 const oo = place('other', 'v_o', { wantInvoice: true });
 ok('a store without invoices ignores the tick', oo.ok && orderRow(oo.orderId).InvoiceRequested !== 'yes');
 
@@ -75,7 +78,7 @@ ok('UPON REQUEST ONLY: no invoice for an order that did not ask', /did not ask/.
 box.__mail.length = 0;
 r = box.actionSendInvoice(S(), { orderId: o1.orderId });
 const inv = docs().find((d) => d.Kind === 'invoice');
-ok('the seller sends it: INV-BONG-0001', r.ok && r.document.number === 'INV-BONG-0001' && inv.Number === 'INV-BONG-0001', J(r));
+ok('the seller can send it again: still INV-BONG-0001', r.ok && r.document.number === 'INV-BONG-0001' && inv.Number === 'INV-BONG-0001', J(r));
 ok('...with a long random token for its QR code and link', /^[a-f0-9]{40}$/.test(inv.Token) && r.document.link === 'https://mwakete.com/invoice.html?d=' + inv.Token);
 const im = mailsTo('tia@x.test')[0];
 ok('...emailed to the buyer, designed, with the link', im && /Invoice INV-BONG-0001 from Bong Trading Ltd/.test(im[1]) && /invoice\.html\?d=/.test(im[2]) && im[3] && /INVOICE/.test(im[3].htmlBody || im[3]));
@@ -95,9 +98,30 @@ ok('Modern template in the store colours, text readable on the gold accent', /ba
 box.__mail.length = 0;
 r = box.actionSendInvoice(S(), { orderId: o1.orderId });
 ok('sending again emails the SAME invoice - no new number', r.ok && r.document.number === 'INV-BONG-0001' && docs().filter((d) => d.Kind === 'invoice').length === 1
-  && Number(docs()[0].SendCount) === 2 && mailsTo('tia@x.test').length === 1);
+  && Number(docs()[0].SendCount) === 3 && mailsTo('tia@x.test').length === 1);
 const o3 = place('bong', 'v_rice', { wantInvoice: true });
 ok('the next invoice is INV-BONG-0002', box.actionSendInvoice(S(), { orderId: o3.orderId }).document.number === 'INV-BONG-0002');
+{
+  box.__mail.length = 0;
+  const to = place('bong', 'v_rice', { wantInvoice: true, customerEmail: 'stranger@x.test' });
+  ok('an address typed at checkout gets nothing: the invoice goes to the buyer\'s own account', to.ok && !mailsTo('stranger@x.test').length && mailsTo('tia@x.test').some((m) => /^Invoice INV-BONG-0003/.test(m[1])));
+  const own = box.getSheet('Owners'), row = box.findRowById(own, 'OwnerId', 'own_s');
+  box.updateRowFromObject(own, row.__row, { DeliveryTruckCost: '' });
+  const open = place('bong', 'v_rice', { wantInvoice: true });
+  const d = docs().find((x) => x.OrderId === open.orderId);
+  ok('no delivery price yet: it goes out all the same, delivery "To be agreed", total without it', d && d.DeliveryNote === 'To be agreed' && Number(d.Total) === 40 && Number(d.SendCount) === 1, J(d));
+  box.updateRowFromObject(own, row.__row, { DeliveryTruckCost: 5 });
+  const real = box.invNextNumber;
+  box.invNextNumber = () => { throw new Error('sheet busy'); };
+  const f = place('bong', 'v_rice', { wantInvoice: true });
+  box.invNextNumber = real;
+  ok('the invoice cannot be made: the order still stands, and the seller is asked to send it', f.ok && !docs().some((x) => x.OrderId === f.orderId) && mailsTo('s@x.test').some((m) => m[2].includes(f.orderId) && /Send it from this order/.test(m[2])));
+  ok('...and can', box.actionSendInvoice(S(), { orderId: f.orderId }).document.number === 'INV-BONG-0005');
+  const page = () => JSON.parse(box.doGet({ parameter: { action: 'getInvoiceDocument', d: d.Token } }).s);
+  ok('an open order: its invoice is not cancelled', page().cancelled === false);
+  box.actionUpdateOrderStatus(S(), { orderId: open.orderId, status: 'Cancelled' });
+  ok('a cancelled order: whoever opens or scans its invoice is told', page().cancelled === true && page().number === 'INV-BONG-0004');
+}
 
 /* ---------- store prefixes are unique ---------- */
 box.actionSaveInvoiceSettings(owner('own_b'), { enabled: true });

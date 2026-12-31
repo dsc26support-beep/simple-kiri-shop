@@ -43,7 +43,7 @@ const FAKE_FACEAPI = `
       if (b.action) posted.push(b);
       const res = b.action === 'getDriverHome'
         ? { ok: true, enabled: true, driver: posted.some((p) => p.action === 'driverApply') ? { status: 'pending' } : null, vehicles: { motorbike: 'Motorbike' }, areas: ['South Tarawa'],
-          idTypes: { kpf: 'KPF ID', national: 'National ID', passport: 'Passport', licence: "Driver's licence" }, contractVersion: '2026-10-v1' }
+          idTypes: { kpf: 'KPF ID', national: 'National ID', passport: 'Passport', licence: "Driver's licence" }, contractVersion: '2026-12-v2' }
         : { ok: true, status: 'pending' };
       r.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify(res) });
     });
@@ -117,7 +117,7 @@ const FAKE_FACEAPI = `
     ok('the application carries Messenger, email, ID type and number', sent.messenger === 'dan.driver' && sent.email === 'dan@x.com' && sent.idType === 'national' && sent.idNumber === 'N1234567', JSON.stringify({ m: sent.messenger, e: sent.email, t: sent.idType }));
     ok('...the ID photo and face photo as images', /^\/9j\/|^iVBOR/.test(sent.idPhotoBase64 || '') && /^\/9j\//.test(sent.selfieBase64 || ''));
     ok('...the face result', sent.faceResult === 'passed' && sent.faceScore === 0.31);
-    ok('...and the agreement signed in the app', sent.contract && sent.contract.method === 'digital' && sent.contract.version === '2026-10-v1' && sent.contract.signedName === 'Dan Driver' && /^iVBOR/.test(sent.contract.signatureBase64 || ''));
+    ok('...and the agreement signed in the app', sent.contract && sent.contract.method === 'digital' && sent.contract.version === '2026-12-v2' && sent.contract.signedName === 'Dan Driver' && /^iVBOR/.test(sent.contract.signatureBase64 || ''));
     ok('afterwards: waiting, and told they will hear on Messenger', /Messenger about your approval/.test(await page.textContent('#drv-wait-text')));
     ok('no page errors', errors.length === 0, errors.join(' | '));
     await ctx.close();

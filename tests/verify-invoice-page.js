@@ -104,6 +104,21 @@ const PNG = Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR
   ok('no code at all: asks to open the link again', /not complete/.test(await p.textContent('#inv-status')));
   await ctx.close();
 
+  /* ---------- a cancelled order ---------- */
+  {
+    const row = box.sheetToObjects(box.getSheet('Invoices')).find((d) => d.Token === tokens.minimal);
+    box.actionUpdateOrderStatus(S(), { orderId: row.OrderId, status: 'Cancelled' });
+    const c = await open(390);
+    await c.p.goto(BASE + '/invoice.html?d=' + tokens.minimal, { waitUntil: 'load' });
+    await c.p.waitForSelector('#inv-genuine:not([hidden])', { timeout: 15000 });
+    const said = await c.p.textContent('#inv-genuine');
+    ok('the invoice of a cancelled order says Cancelled, nothing to pay, and not Genuine', /Cancelled.*nothing needs to be paid/.test(said) && !/Genuine/.test(said), said);
+    if (process.env.SHOT) await c.p.screenshot({ path: process.env.SHOT });
+    await c.p.emulateMedia({ media: 'print' });
+    ok('...also on a printed copy', await c.p.isVisible('#inv-genuine'));
+    await c.ctx.close();
+  }
+
   ok('no page errors', errors.length === 0, errors.join(' | '));
   await browser.close();
   R.forEach((r) => console.log(r[0] + ' - ' + r[1] + (r[0] === 'FAIL' && r[2] !== '' ? ' :: ' + r[2] : '')));

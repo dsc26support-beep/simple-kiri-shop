@@ -28,7 +28,7 @@
  *   | ContractFileIds | DocsDeletedAt
  */
 
-var DRIVER_CONTRACT_VERSION = '2026-10-v1';
+var DRIVER_CONTRACT_VERSION = '2026-12-v2';
 var DRIVER_ID_TYPES = { kpf: 'KPF ID', national: 'National ID', passport: 'Passport', licence: "Driver's licence" };
 var DRIVER_FACE_RESULTS = {
   passed: 'Face matched the ID photo',

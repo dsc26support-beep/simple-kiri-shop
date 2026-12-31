@@ -3,8 +3,9 @@
  *
  * WHEN. A store switches them on in Settings. Checkout then offers the buyer a
  * tick box, "I need an invoice" (Orders.InvoiceRequested). An invoice is only
- * ever sent on that request: the seller sends it from the order, before the
- * buyer pays. When the order becomes Paid (the order room's payment check, or
+ * ever sent on that request: it is issued and emailed by itself when the order
+ * is placed (owner, 31 Dec 2026); the seller can send it again from the order.
+ * When the order becomes Paid (the order room's payment check, or
  * the seller's status dropdown) a RECEIPT is issued and emailed automatically,
  * once - for every order of a store that has them switched on.
  *
@@ -224,32 +225,52 @@ function invDocsForOrder(orderId) {
 function invToken() { return Utilities.getUuid().replace(/-/g, '') + Utilities.getUuid().replace(/-/g, '').slice(0, 8); }
 
 /**
- * The seller sends the invoice the buyer asked for at checkout. body.orderId.
- * The first send issues it (number, snapshot); later sends email the same one.
+ * The invoice the buyer asked for at checkout: the one it already has, or a
+ * new one (number, snapshot). Takes the lock itself. { doc } or { error }.
+ * email: where to send it, when that is not the address on the order.
  */
-function actionSendInvoice(owner, body) {
+function invIssueInvoice(owner, orderId, email) {
   var lock = LockService.getScriptLock();
   lock.waitLock(30000);
-  var doc, order;
   try {
-    order = findRowById(getSheet('Orders'), 'OrderId', String(body.orderId || ''));
-    if (!order || order.OwnerId !== owner.OwnerId) return fail('Order not found');
-    if (String(order.InvoiceRequested) !== 'yes') return fail('The buyer did not ask for an invoice for this order.');
-    if (order.Status === 'Cancelled') return fail('This order is cancelled.');
+    var order = findRowById(getSheet('Orders'), 'OrderId', String(orderId || ''));
+    if (!order || order.OwnerId !== owner.OwnerId) return { error: 'Order not found' };
+    if (String(order.InvoiceRequested) !== 'yes') return { error: 'The buyer did not ask for an invoice for this order.' };
+    if (order.Status === 'Cancelled') return { error: 'This order is cancelled.' };
     var existing = invDocsForOrder(order.OrderId).filter(function (d) { return d.Kind === 'invoice'; })[0];
-    if (existing) {
-      doc = existing;
-    } else {
-      var fresh = findRowById(getSheet('Owners'), 'OwnerId', owner.OwnerId);
-      doc = invBuildDoc(fresh, invSettings(fresh), 'invoice', order, invNextNumber(fresh, 'invoice'), invToken());
-      appendRowFromObject(invSheet(), doc);
-    }
+    if (existing) return { doc: existing };
+    var fresh = findRowById(getSheet('Owners'), 'OwnerId', owner.OwnerId);
+    var doc = invBuildDoc(fresh, invSettings(fresh), 'invoice', order, invNextNumber(fresh, 'invoice'), invToken());
+    if (email) doc.BuyerEmail = String(email);
+    appendRowFromObject(invSheet(), doc);
+    return { doc: doc };
   } finally {
     lock.releaseLock();
   }
-  var sent = invEmail(doc);
-  invMarkSent(doc);
-  return ok({ document: invPublic(doc), emailed: sent });
+}
+
+/**
+ * Checkout: issues the invoice of an order that was just placed. The caller
+ * emails it (invSendIssued). It goes to the signed-in buyer's own address, like
+ * the order email: nobody can have invoices sent to a stranger. Never throws -
+ * the order stands without it, and the seller can still send it by hand.
+ */
+function invIssueForNewOrder(owner, orderId, email) {
+  try {
+    return invIssueInvoice(owner, orderId, email).doc || null;
+  } catch (e) {
+    Logger.log('invoice not issued for ' + orderId + ': ' + e);
+    return null;
+  }
+}
+
+/** The seller sends the invoice from the order: again, or for the first time when that did not happen by itself. */
+function actionSendInvoice(owner, body) {
+  var issued = invIssueInvoice(owner, body.orderId);
+  if (issued.error) return fail(issued.error);
+  var sent = invEmail(issued.doc);
+  invMarkSent(issued.doc);
+  return ok({ document: invPublic(issued.doc), emailed: sent });
 }
 
 /**
@@ -277,10 +298,10 @@ function invIssueReceipt(order) {
   }
 }
 
-/** Emails a receipt issued inside a lock, after the lock is released. */
+/** Emails a document issued inside a lock, after the lock is released. */
 function invSendIssued(doc) {
   if (!doc) return;
-  try { invEmail(doc); invMarkSent(doc); } catch (e) { Logger.log('receipt email failed: ' + e); }
+  try { invEmail(doc); invMarkSent(doc); } catch (e) { Logger.log('invoice or receipt email failed: ' + e); }
 }
 
 function invMarkSent(doc) {
@@ -344,7 +365,9 @@ function actionGetInvoiceDocument(params) {
   var doc = s ? findRowById(s, 'Token', token) : null;
   if (!doc) return fail('Document not found');
   var store = invJson(doc.StoreJson);
-  return ok({ kind: doc.Kind, number: doc.Number, issuedAt: doc.IssuedAt, storeName: store.businessName || store.name,
+  // The document keeps what it said; this tells whoever opens it that nothing is to be paid any more.
+  var order = doc.Kind === 'invoice' ? findRowById(getSheet('Orders'), 'OrderId', doc.OrderId) : null;
+  return ok({ cancelled: !!order && order.Status === 'Cancelled', kind: doc.Kind, number: doc.Number, issuedAt: doc.IssuedAt, storeName: store.businessName || store.name,
     logoUrl: store.logoUrl || '', color: invJson(doc.StyleJson).color || INV_DEFAULT_COLOR, link: invLink(doc), html: invRender(doc, {}) });
 }
 

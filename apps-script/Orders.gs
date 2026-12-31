@@ -167,7 +167,7 @@ function buyerOrderLink(slug, orderId) {
 }
 
 /** The buyer's own copy of the order: what, how much, how to pay, and where to follow it. */
-function buildBuyerOrderEmail(owner, orderId, name, island, village, method, deliveryCost, lineItems, total, shippingNegotiated, wantsInvoice, link) {
+function buildBuyerOrderEmail(owner, orderId, name, island, village, method, deliveryCost, lineItems, total, shippingNegotiated, wantsInvoice, link, invoiceNumber) {
   var pay = paymentOptionsOf(owner).labels;
   var deliveryText = shippingNegotiated ? 'fee to be agreed with the store' : Number(deliveryCost) === 0 ? 'free' : orderMoney(deliveryCost);
   return 'Hi ' + name + ',\n\n' +
@@ -176,7 +176,8 @@ function buildBuyerOrderEmail(owner, orderId, name, island, village, method, del
     'Delivery: ' + (DELIVERY_METHOD_LABEL[method] || method) + ' to ' + village + ', ' + island + ' (' + deliveryText + ')\n' +
     'Total: ' + orderMoney(total) + (shippingNegotiated ? ' + the delivery fee' : '') + '\n\n' +
     'How to pay: ' + (pay.length ? 'this store takes ' + pay.join(', ') + '. ' : '') +
-    'Ask the store which account or number to use' + (wantsInvoice ? ', and wait for the invoice you asked for' : '') + '. You pay the store, not Mwakete.\n' +
+    'Ask the store which account or number to use' + (wantsInvoice && !invoiceNumber ? ', and wait for the invoice you asked for' : '') + '. You pay the store, not Mwakete.\n' +
+    (invoiceNumber ? 'The invoice you asked for (' + invoiceNumber + ') comes in a separate email.\n' : '') +
     (owner.Phone ? 'Call the store: ' + owner.Phone + '\n' : '') +
     (link ? '\nFollow your order: ' + link + '\n' : '') +
     '\nDid you not order this? Then you can ignore this email.';
@@ -434,21 +435,24 @@ function actionCreateOrder(body) {
   // a committed order). We report whether it went out via emailedSeller so the
   // customer's confirmation screen can confirm the seller was emailed before
   // showing the "Order Received" page.
+  var invoice = wantsInvoice ? invIssueForNewOrder(owner, orderId, customer.Email || body.customerEmail) : null;
   var emailedSeller = false;
   if (owner.Email) {
     emailedSeller = sendAppEmail(
       owner.Email,
       'New order ' + orderId + ' — ' + customerName,
       buildSellerOrderEmail(owner, orderId, customerName, customerPhone, body.customerEmail, island, village, deliveryMethod, deliveryCost, lineItems, subtotal, total, body.notes, shippingNegotiated)
-        + (wantsInvoice ? '\n\nThe buyer asked for an INVOICE. Send it from this order in your Mwakete orders before they pay.' : '')
+        + (invoice ? '\n\nThe buyer asked for an INVOICE. Mwakete emailed them ' + invoice.Number + ' for you. You can send it again from your Mwakete orders.'
+          : wantsInvoice ? '\n\nThe buyer asked for an INVOICE. Send it from this order in your Mwakete orders before they pay.' : '')
     );
   }
 
   orderResponse.emailedSeller = emailedSeller;
   if (customer.Email) {
     orderResponse.emailedBuyer = sendAppEmail(customer.Email, 'Your order at ' + owner.StoreName + ' - ' + orderId,
-      buildBuyerOrderEmail(owner, orderId, customerName, island, village, deliveryMethod, deliveryCost, lineItems, total, shippingNegotiated, wantsInvoice, buyerOrderLink(slug, orderId)));
+      buildBuyerOrderEmail(owner, orderId, customerName, island, village, deliveryMethod, deliveryCost, lineItems, total, shippingNegotiated, wantsInvoice, buyerOrderLink(slug, orderId), invoice && invoice.Number));
   }
+  invSendIssued(invoice);
   if (orderCacheKey) { try { orderCache.put(orderCacheKey, JSON.stringify(orderResponse), 3600); } catch (e) { /* best effort */ } }
   return orderResponse;
 }
