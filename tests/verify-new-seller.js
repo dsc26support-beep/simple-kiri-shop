@@ -175,7 +175,7 @@ const EMAIL = "nei.tere@example.com";
     await settle(s);
     ok(
       "an email without an account: the page says that there may be a link and no code",
-      /no code but a link/.test(await read(s, "#login-code-hint")),
+      /New to Mwakete\? It has a link to create your account.*you need no code/.test(await read(s, "#login-code-hint")),
       await read(s, "#login-code-hint"),
     );
     const known = post("registerCustomer", {

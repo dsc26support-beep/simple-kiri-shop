@@ -348,23 +348,39 @@ const OrderRoom = (function () {
   function renderActions(keepPanel) {
     const list = room.actions.filter((a) => a !== 'message' && a !== 'upload');
     if (room.collection) ACTION_LABELS.markReady = 'Ready for collection'; else ACTION_LABELS.markReady = 'Mark ready to send';
+    ACTION_LABELS.submitPayment = room.payment.state === 'submitted' ? 'Send payment details again' : 'Send payment details';
     $('tx-next-hint').textContent = nextHint(list);
     $('tx-action-buttons').innerHTML = list.map((a) => {
       const danger = a === 'cancel' || a === 'openDispute';
       const cls = PRIMARY.indexOf(a) !== -1 ? 'btn btn-primary' : danger ? 'btn btn-outline tx-btn-quiet' : 'btn btn-outline';
       return `<button type="button" class="${cls}" data-action="${a}" aria-expanded="${openAction === a}">${esc(ACTION_LABELS[a] || a)}</button>`;
     }).join('');
+    if (side === 'buyer' && room.status === 'Fulfilled') $('tx-action-buttons').insertAdjacentHTML('beforeend', reviewLinks(room.items, room.storeSlug));
     $('tx-action-buttons').querySelectorAll('button').forEach((b) => b.addEventListener('click', () => openForm(b.dataset.action)));
     if (keepPanel && openAction && list.indexOf(openAction) !== -1) return;
     if (openAction && list.indexOf(openAction) === -1) { openAction = ''; $('tx-action-panel').innerHTML = ''; }
+  }
+
+  /** How to pay this store, in one line: the buyer must not have to guess. */
+  function howToPay() {
+    const ways = room.paymentOptions || [];
+    return 'How to pay: ' + (ways.length ? room.storeName + ' takes ' + ways.join(', ') + '. ' : '') +
+      'Ask the seller in a message below which account or number to use, or agree to pay cash. Paid? Tap Send payment details. Your order is marked paid only when the seller confirms the money arrived.';
+  }
+
+  function buyerPayHint() {
+    if (room.payment.state === 'submitted') return 'You sent your payment details. The seller checks their account, and you get an email. Sent something wrong? Send the details again.';
+    if (room.payment.state === 'rejected') return 'The seller could not find your payment. Read their message below, then send the details again.';
+    return howToPay() + ' To cancel, message the seller.';
   }
 
   function nextHint(list) {
     if (room.status === 'Cancelled') return 'This order is cancelled.';
     if (room.status === 'Fulfilled') return 'This order is complete. If something is wrong you can still report a problem.';
     if (side === 'buyer') {
-      if (list.indexOf('submitPayment') !== -1) return 'Paid already? Send the payment details so the seller can check. Your order is marked paid only when the seller confirms the money arrived.';
-      if (list.indexOf('confirmReceipt') !== -1) return 'When your order arrives, confirm receipt - or report a problem if anything is missing, damaged or different.';
+      const pay = list.indexOf('submitPayment') !== -1 ? buyerPayHint() : '';
+      if (list.indexOf('confirmReceipt') !== -1) return 'When your order arrives, confirm receipt - or report a problem if anything is missing, damaged or different.' + (pay ? ' ' + pay : '');
+      if (pay) return pay;
       if (room.dispute && room.dispute.status !== 'resolved') return 'Your problem report is open. Add replies and photos here; Mwakete reviews what is in this room.';
       if (room.receipt.state === 'confirmed') return 'You confirmed receipt. The order completes once the seller confirms your payment.';
       return 'The seller is working on your order. You will see each step here.';

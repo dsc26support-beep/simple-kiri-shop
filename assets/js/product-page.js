@@ -518,6 +518,8 @@ async function onRequestBooking(btn) {
 // delay or block the thing the customer actually came for.
 async function loadReviews(productId) {
   const section = document.getElementById('reviews-section');
+  // Came from "Review ..." in an order: open, not folded.
+  if (location.hash === '#reviews-section') { section.open = true; setTimeout(() => section.scrollIntoView({ block: 'start' }), 300); }
   const statusEl = document.getElementById('reviews-status');
   section.hidden = false;
 

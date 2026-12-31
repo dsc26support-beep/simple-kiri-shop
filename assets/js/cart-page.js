@@ -10,6 +10,7 @@ async function init() {
 
   if (!currentSlug) {
     render();
+    document.getElementById('cart-elsewhere').hidden = getQueryParam('elsewhere') !== '1';
     return;
   }
 
@@ -70,6 +71,7 @@ async function init() {
   document.getElementById('cart-items').addEventListener('click', onCartClick);
   document.getElementById('cart-items').addEventListener('input', onCartInput);
   document.getElementById('cart-items').addEventListener('change', onCartChange);
+  document.getElementById('checkout-btn').addEventListener('click', onCheckout);
 
   const priceChanges = await Cart.refreshPrices(currentSlug);
   render();
@@ -93,6 +95,7 @@ function render() {
 
   emptyEl.classList.add('hidden');
   contentEl.classList.remove('hidden');
+  document.getElementById('cart-stop').textContent = '';
 
   itemsEl.innerHTML = cart
     .map(
@@ -108,6 +111,7 @@ function render() {
         <strong class="cart-line-total">${formatMoney(Cart.lineTotal(line))}</strong>
         <button type="button" class="btn btn-danger btn-small" data-action="remove">Remove</button>
         ${hasBulk(line) ? `<p class="helper-text cart-line-bulk">${escapeHtml(lineBulkNotes(line))}</p>` : ''}
+        <p class="form-error cart-line-problem">${escapeHtml(Cart.problemOf(line).text)}</p>
       </div>
     `
     )
@@ -140,6 +144,14 @@ function lineBulkNotes(line) {
   if (next) parts.push(`Buy ${Number(next.minQty)}+ for ${formatMoney(next.price)} each`);
   if (Cart.minQtyOf(line) > 1) parts.push(`Minimum order ${Cart.minQtyOf(line)}`);
   return parts.join(' · ');
+}
+
+// Better here than after the whole form has been filled in.
+function onCheckout(e) {
+  const bad = Cart.getCart(currentSlug).filter((line) => Cart.problemOf(line).stop);
+  document.getElementById('cart-stop').textContent = bad.length
+    ? `First change ${bad.map((line) => line.label).join(', ')}: see the red line${bad.length === 1 ? '' : 's'} above.` : '';
+  if (bad.length) e.preventDefault();
 }
 
 function onCartClick(e) {
@@ -175,6 +187,8 @@ function onCartInput(e) {
   line.querySelector('.cart-line-price').innerHTML = linePriceHtml(updatedLine);
   const notes = line.querySelector('.cart-line-bulk');
   if (notes) notes.textContent = lineBulkNotes(updatedLine);
+  line.querySelector('.cart-line-problem').textContent = Cart.problemOf(updatedLine).text;
+  document.getElementById('cart-stop').textContent = '';
   document.getElementById('cart-total').textContent = formatMoney(Cart.getTotal(currentSlug));
   document.getElementById('cart-live').textContent = `${Cart.getItemCount(currentSlug)} item(s) in your cart.`;
 }

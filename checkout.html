@@ -199,6 +199,7 @@
               <textarea id="notes" name="notes"></textarea>
             </div>
 
+            <p id="checkout-pay" class="helper-text" hidden></p>
             <p id="checkout-error" class="form-error" role="alert"></p>
             <button type="submit" id="place-order-btn" class="btn btn-primary btn-solid btn-block">Place Order</button>
             <!-- Under the primary, matching cart.html's Proceed to Checkout /
@@ -241,7 +242,10 @@
       <div class="container">
         <h1 id="confirmation-heading">Order Received</h1>
         <p id="confirmation-intro"></p>
-        <p class="confirmation-cta"><strong>CALL SELLER NOW!</strong> to inform them about your order.</p>
+        <button type="button" id="order-try-again" class="btn btn-primary btn-block" hidden>Try again</button>
+        <p class="confirmation-cta" id="confirmation-cta"><strong>CALL SELLER NOW!</strong> <span id="confirmation-cta-why">to inform them about your order.</span></p>
+        <p id="confirmation-pay" hidden></p>
+        <p id="confirmation-follow" hidden><a id="confirmation-order-link" class="btn btn-primary btn-block" href="customer-dashboard.html">Follow your order</a></p>
 
         <div class="field">
           <label for="order-summary-text">Order Summary (send this to the store to confirm)</label>

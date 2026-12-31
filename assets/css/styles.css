@@ -8807,7 +8807,7 @@ form.search-box.is-pinned::before {
   #cart-items .cart-line {
     display: grid;
     grid-template-columns: auto minmax(0, 1fr) auto;
-    grid-template-areas: "thumb info total" "thumb qty remove" "bulk bulk bulk";
+    grid-template-areas: "thumb info total" "thumb qty remove" "bulk bulk bulk" "problem problem problem";
     align-items: center;
     column-gap: var(--space-3);
     row-gap: var(--space-2);
@@ -8818,6 +8818,7 @@ form.search-box.is-pinned::before {
   #cart-items .cart-line-qty { grid-area: qty; justify-self: start; }
   #cart-items [data-action="remove"] { grid-area: remove; }
   #cart-items .cart-line-bulk { grid-area: bulk; }
+  #cart-items .cart-line-problem { grid-area: problem; }
 }
 
 /* Browse page (categories.html) on phones and tablets: the category column is
@@ -9804,3 +9805,8 @@ form.search-box.is-pinned::before {
     width: min(46em, calc(100vw - 2 * var(--space-3)));
   }
 }
+
+/* Cart: why a line cannot be bought now, on its own row under the line. */
+#cart-items .cart-line { flex-wrap: wrap; }
+.cart-line-problem { flex-basis: 100%; margin: var(--space-1) 0 0; }
+.cart-line-problem:empty { display: none; }
