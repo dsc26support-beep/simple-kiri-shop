@@ -101,7 +101,7 @@ var PROTECTED_POST_ACTIONS = [
   'createProduct', 'updateProduct', 'deleteProduct', 'uploadProductImage', 'uploadStoreLogo', 'uploadStoreCover',
   'uploadOwnerIdLicense',
   'listOwnerOrders', 'updateOrderStatus', 'setStoreStatus',
-  'listOwnerBookings', 'updateBookingStatus',
+  'listOwnerBookings', 'updateBookingStatus', 'addOwnBooking',
   'enable2FARequest', 'confirm2FASetup', 'disable2FA',
   'getVendorConversations', 'deleteConversation', 'archiveConversation', 'getUnreadCount',
   'listFeatured', 'addFeatured', 'removeFeatured',
@@ -183,7 +183,7 @@ var CHAT_SUSTAINED_WINDOW_SECONDS = 60;
 // /exec?action=getVersion answers that in one click. Bump this whenever the
 // apps-script/ files change, then confirm the live URL echoes the new value
 // after redeploying (see README.md).
-var APP_VERSION = 'bookingpath1-2026-12-31';
+var APP_VERSION = 'ownbooking1-2026-12-31';
 
 /**
  * Identity for chat rate limiting: a vendor calling with a session token is
@@ -709,6 +709,7 @@ function doPost(e) {
         case 'setStoreStatus': return jsonOut(actionSetStoreStatus(owner, body));
         case 'listOwnerBookings': return jsonOut(actionListOwnerBookings(owner, body));
         case 'updateBookingStatus': return jsonOut(actionUpdateBookingStatus(owner, body));
+        case 'addOwnBooking': return jsonOut(actionAddOwnBooking(owner, body));
         case 'enable2FARequest': return jsonOut(actionEnable2FARequest(owner));
         case 'confirm2FASetup': return jsonOut(actionConfirm2FASetup(owner, body));
         case 'disable2FA': return jsonOut(actionDisable2FA(owner));

@@ -277,6 +277,7 @@ POST body (`body.token`), validated by `requireAuth()` before the handler runs.
 | `updateOrderStatus` | `actionUpdateOrderStatus(owner, body)` | Orders.gs |
 | `listOwnerBookings` | `actionListOwnerBookings(owner, body)` | Bookings.gs |
 | `updateBookingStatus` | `actionUpdateBookingStatus(owner, body)` | Bookings.gs |
+| `addOwnBooking` | `actionAddOwnBooking(owner, body)` | Bookings.gs |
 | `setStoreStatus` | `actionSetStoreStatus(owner, body)` | Auth.gs |
 | `enable2FARequest` | `actionEnable2FARequest(owner)` | Auth.gs |
 | `confirm2FASetup` | `actionConfirm2FASetup(owner, body)` | Auth.gs |
