@@ -956,7 +956,7 @@ function actionGetTxRoom(body) {
   var view = {
     orderId: order.OrderId, storeName: store ? store.StoreName : order.StoreSlug, storeSlug: order.StoreSlug,
     createdAt: order.CreatedAt, status: order.Status, stage: txStageLabel(order, state, dispute), flow: state.Flow,
-    items: txOrderItems(order).map(function (l) { return { label: l.label, qty: l.qty, unitPrice: l.unitPrice, lineTotal: l.lineTotal, options: l.options || null }; }),
+    items: txOrderItems(order).map(function (l) { return { productId: l.productId || '', label: l.label, qty: l.qty, unitPrice: l.unitPrice, lineTotal: l.lineTotal, options: l.options || null }; }),
     subtotal: order.Subtotal, total: order.Total, deliveryMethod: order.DeliveryMethod,
     deliveryLabel: DELIVERY_METHOD_LABEL[order.DeliveryMethod] || order.DeliveryMethod, collection: txIsCollection(order),
     deliveryCost: order.DeliveryCost, deliveryNegotiated: order.DeliveryMethod !== 'pickPay' && (order.DeliveryCost === '' || order.DeliveryCost == null),
@@ -968,6 +968,8 @@ function actionGetTxRoom(body) {
     checklistDone: !!checklist, readyInfo: ready ? parseTxJson(ready.DataJson, {}) : null,
     dispatchInfo: dispatch ? parseTxJson(dispatch.DataJson, {}) : null, handoverInfo: handover ? parseTxJson(handover.DataJson, {}) : null
   };
+  // How this store takes payment (IB, MPaisa, ...). Names only: an account number is never here.
+  view.paymentOptions = store ? paymentOptionsOf(store).labels : [];
   if (viewer !== 'buyer') {
     view.buyer = { name: order.CustomerName, phone: order.CustomerPhone, address: order.DeliveryAddress, notes: order.Notes };
     view.paymentFlags = paymentRec ? parseTxJson(paymentRec.FlagsJson, []) : [];

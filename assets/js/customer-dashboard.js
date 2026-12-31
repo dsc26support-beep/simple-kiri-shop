@@ -334,11 +334,12 @@ function orderRow(o) {
 function orderRoomLink(o) {
   const again = Array.isArray(o.items) && o.items.length && (o.status === 'Fulfilled' || o.status === 'Cancelled')
     ? `<button type="button" class="btn btn-small dash-buy-again" data-buy-again="${escapeHtml(o.orderId)}">Buy again</button>` : '';
-  if (!o.room) return again ? `<p class="dash-item-room">${again}</p>` : '';
+  const review = o.status === 'Fulfilled' ? reviewLinks(o.items, o.storeSlug) : '';
+  if (!o.room) return again || review ? `<p class="dash-item-room">${again} ${review}</p>` : '';
   const unread = o.room.unread > 0 ? ` <span class="order-room-badge" aria-label="${o.room.unread} new">${o.room.unread}</span>` : '';
   const todo = o.room.todo ? `<strong>Needs you: ${escapeHtml(TODO_TEXT[o.room.todo] || '')}.</strong> ` : '';
   const stage = o.room.stage || todo ? `<span class="order-room-stage${o.room.dispute ? ' order-room-problem' : ''}">${todo}${escapeHtml(o.room.stage || '')}</span>` : '';
-  return `<p class="dash-item-room"><a class="btn btn-small order-room-link" href="order-room.html?order=${encodeURIComponent(o.orderId)}&amp;as=buyer">Order room: payment, messages, receipt${unread}</a> ${again}${stage}</p>`;
+  return `<p class="dash-item-room"><a class="btn btn-small order-room-link" href="order-room.html?order=${encodeURIComponent(o.orderId)}&amp;as=buyer">Order room: payment, messages, receipt${unread}</a> ${again} ${review}${stage}</p>`;
 }
 
 /**

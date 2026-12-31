@@ -9,9 +9,26 @@ document.addEventListener('DOMContentLoaded', init);
 window.GOOGLE_SIGNIN_DEFER = true;
 
 let currentSlug = null;
-let orderRequestId = '';
 function newOrderRequestId() {
   return (window.crypto && crypto.randomUUID ? crypto.randomUUID() : String(Date.now()) + Math.random().toString(16).slice(2)).replace(/[^A-Za-z0-9_-]/g, '');
+}
+/* The id of an order that was sent but never answered, kept on the device: the store may well have it. Ordering the same
+ * again (also from a fresh page) sends the same id, and the server answers with the first order instead of making a second.
+ * The server remembers an id for an hour, so an older one is worth nothing. */
+const ORDER_TRY_KEY = 'skiri_order_try';
+const ORDER_TRY_MS = 55 * 60 * 1000;
+function orderRequestIdFor(payload) {
+  const sig = JSON.stringify([payload.storeSlug, payload.customerEmail, payload.deliveryMethod, payload.island, payload.village, payload.items]);
+  try {
+    const t = JSON.parse(localStorage.getItem(ORDER_TRY_KEY));
+    if (t && t.sig === sig && Date.now() - t.at < ORDER_TRY_MS) return t.id;
+  } catch (e) { /* nothing kept */ }
+  const id = newOrderRequestId();
+  try { localStorage.setItem(ORDER_TRY_KEY, JSON.stringify({ id, sig, at: Date.now() })); } catch (e) { /* storage full: as before */ }
+  return id;
+}
+function forgetOrderTry() {
+  try { localStorage.removeItem(ORDER_TRY_KEY); } catch (e) { /* nothing kept */ }
 }
 let storeInfo = null;
 
@@ -28,7 +45,9 @@ async function init() {
   const errorEl = document.getElementById('checkout-error');
 
   if (!currentSlug || Cart.getCart(currentSlug).length === 0) {
-    window.location.href = 'cart.html';
+    // Signed in, but no store was ever opened in this browser: an account made from the link in the mail app. The cart
+    // waits in the browser where it was filled, and the cart page says so.
+    window.location.href = !currentSlug && CustomerAuth.getToken() ? 'cart.html?elsewhere=1' : 'cart.html';
     return;
   }
   // Guests are viewers (owner decision, Oct 2026): sign in first, then come
@@ -64,6 +83,9 @@ async function init() {
   storeInfo = res.store;
   // Invoices.gs: "I need an invoice" only for a store that sends them.
   document.getElementById('checkout-invoice').hidden = !storeInfo.invoicesOffered;
+  const pay = paymentText();
+  document.getElementById('checkout-pay').textContent = pay;
+  document.getElementById('checkout-pay').hidden = !pay;
   // publicOwnerFields exposes isOpen; share it with the chat window.
   window.__storeOpen = storeInfo.isOpen !== false;
   // Phones/tablets: the store's cover on top (store-cover.js); back goes to the cart.
@@ -104,6 +126,12 @@ async function init() {
   // After prefillSavedCheckoutProfile() has run, so a returning shopper whose
   // details were restored from the device is not treated as having edited them.
   UnsavedGuard.watch(document.getElementById('checkout-form'));
+}
+
+/** "This store takes IB, Cash." - or '' when the seller has not said. */
+function paymentText() {
+  const list = (storeInfo && storeInfo.paymentOptions) || [];
+  return list.length ? `How to pay: this store takes ${list.join(', ')}. The store tells you which account or number to use.` : '';
 }
 
 /* ---------- Saved checkout profile (same device, next time) ---------- */
@@ -281,13 +309,22 @@ function offIslandRouteExists(storeIsland, customerIsland) {
   return customerIsland === 'South Tarawa';
 }
 
+const SHIP_MIN = 500; // the same amount as in Orders.gs
+/** Said when only the size of the order keeps ship away: the store sends by ship, and there is a route. */
+function shipFromText() {
+  if (!storeInfo || !storeInfo.deliveryShip) return '';
+  const subtotal = Cart.getTotal(currentSlug);
+  if (subtotal >= SHIP_MIN || !getCustomerIsland() || !offIslandRouteExists(storeInfo.island || '', getCustomerIsland())) return '';
+  return `This store also sends by ship, for orders from ${formatMoney(SHIP_MIN)}. Yours is ${formatMoney(subtotal)}.`;
+}
+
 function computeEligibleDeliveryMethods(subtotal) {
   if (!storeInfo) return [];
   const customerIsland = getCustomerIsland();
   const customerVillage = getCustomerVillage();
   const storeIsland = storeInfo.island || '';
   const eligible = [];
-  const shipOk = storeInfo.deliveryShip && subtotal >= 500;
+  const shipOk = storeInfo.deliveryShip && subtotal >= SHIP_MIN;
   // Whatever this page decides, Orders.gs decides again from the same rules
   // before an order is written - this copy exists so a shopper is not offered
   // something that will be refused, not to be the thing that authorises it.
@@ -356,8 +393,10 @@ function showDeliveryUnavailable() {
   const el = document.getElementById('delivery-alert');
   el.className = 'delivery-alert delivery-alert--unavailable';
   el.innerHTML =
-    '<p class="delivery-alert-text">This store can\'t deliver to your island/village with an available method. ' +
-    'Double-check your selection above, or contact the store directly.</p>' +
+    (shipFromText()
+      ? `<p class="delivery-alert-text">${escapeHtml(shipFromText().replace('also sends', 'sends to your island'))} Add more to your cart, or contact the store.</p>`
+      : '<p class="delivery-alert-text">This store can\'t deliver to your island/village with an available method. ' +
+        'Double-check your selection above, or contact the store directly.</p>') +
     '<button type="button" class="btn btn-small delivery-alert-btn" id="delivery-contact-store">Contact Store</button>';
   document.getElementById('delivery-contact-store').addEventListener('click', openStoreChat);
 }
@@ -399,7 +438,7 @@ function renderDeliveryMethodOptions(eligible) {
   }
 
   hideDeliveryAlert();
-  helpEl.textContent = '';
+  helpEl.textContent = shipFromText();
   placeOrderBtn.disabled = false;
 
   // Default the selection to Pick & Pay when it's available (it's free and
@@ -580,9 +619,6 @@ async function onSubmit(e) {
 
   const cart = Cart.getCart(currentSlug);
   const payload = {
-    // Same id for a retry of this order (no answer came back), so the server
-    // never places it twice; a new one once it has answered.
-    requestId: orderRequestId || (orderRequestId = newOrderRequestId()),
     storeSlug: currentSlug,
     customerSession: CustomerAuth.getToken(),
     customerName,
@@ -596,6 +632,9 @@ async function onSubmit(e) {
     wantInvoice: !document.getElementById('checkout-invoice').hidden && document.getElementById('want-invoice').checked,
     items: cart.map((line) => ({ variantId: line.variantId, qty: line.qty }))
   };
+  // Same id for a retry of this order (no answer came back), so the server
+  // never places it twice; a new one once it has answered.
+  payload.requestId = orderRequestIdFor(payload);
 
   const submitBtn = document.getElementById('place-order-btn');
   submitBtn.disabled = true;
@@ -606,7 +645,7 @@ async function onSubmit(e) {
   const hideOverlay = showLoadingOverlay();
 
   const res = await Api.post('createOrder', payload);
-  if (res.ok || !/^Network error/.test(res.error || '')) orderRequestId = '';
+  if (res.ok || !/^Network error/.test(res.error || '')) forgetOrderTry();
 
   hideOverlay();
   submitBtn.disabled = false;
@@ -690,8 +729,12 @@ function showConfirmation(orderResult, payload) {
   const confirmSection = document.getElementById('confirmation-section');
   confirmSection.classList.remove('hidden');
 
+  confirmationIs(true);
   document.getElementById('confirmation-intro').textContent =
-    `Thank you, ${payload.customerName}! Your order reference is ${orderResult.orderId}.`;
+    `Thank you, ${payload.customerName}! Your order reference is ${orderResult.orderId}.` + (orderResult.emailedBuyer ? ' We emailed you a copy.' : '');
+  // Where the buyer pays, writes to the seller and confirms receipt: the order's own room, or the account without rooms.
+  const link = document.getElementById('confirmation-order-link');
+  link.href = orderResult.orderRoom ? `order-room.html?order=${encodeURIComponent(orderResult.orderId)}&as=buyer` : 'customer-dashboard.html';
 
   const summaryText = buildSummaryText(orderResult.orderId, payload, orderResult.items.map((i) => ({ label: i.label, unitPrice: i.unitPrice, qty: i.qty })), orderResult.total, orderResult.deliveryCost);
   document.getElementById('order-summary-text').value = summaryText;
@@ -775,6 +818,25 @@ function renderOrderContact() {
   wireContactUnavailable();
 }
 
+/** One screen, two very different messages: the store has the order, or it may not. Never say "received" for the second. */
+function confirmationIs(received) {
+  const pay = received ? paymentText() : '';
+  document.getElementById('confirmation-heading').textContent = received ? 'Order Received' : 'Your order is not confirmed yet';
+  document.getElementById('confirmation-cta-why').textContent = received ? 'to inform them about your order.' : 'or send them the summary below, if trying again does not help.';
+  document.getElementById('confirmation-cta').hidden = false;
+  document.getElementById('confirmation-pay').textContent = pay;
+  document.getElementById('confirmation-pay').hidden = !pay;
+  document.getElementById('confirmation-follow').hidden = !received;
+  const again = document.getElementById('order-try-again');
+  again.hidden = received;
+  // The form is still filled in, and the same order keeps its id (orderRequestIdFor), so this can never order twice.
+  again.onclick = () => {
+    document.getElementById('confirmation-section').classList.add('hidden');
+    document.getElementById('checkout-section').classList.remove('hidden');
+    document.getElementById('checkout-form').requestSubmit();
+  };
+}
+
 function showFallbackConfirmation(payload, cart) {
   const fallbackCost = payload.deliveryMethod && storeInfo ? deliveryCostOf(payload.deliveryMethod) : null;
   const deliveryCost = fallbackCost != null ? fallbackCost : 0;
@@ -787,7 +849,9 @@ function showFallbackConfirmation(payload, cart) {
   pointBackToStore();
   document.getElementById('checkout-section').classList.add('hidden');
   document.getElementById('confirmation-section').classList.remove('hidden');
-  document.getElementById('confirmation-intro').textContent = `We couldn't reach the store's order system, but you can still send your order directly, ${payload.customerName}.`;
+  confirmationIs(false);
+  document.getElementById('confirmation-intro').textContent = `We couldn't reach the store's order system, ${payload.customerName}, so we do not know if the store has your order. `
+    + 'Your cart is kept. Check your connection and tap Try again: the store never gets the same order twice.';
   // This path matters MORE than the happy one: the order never reached the
   // backend, so reaching the seller by hand is the only thing that completes it.
   renderOrderContact();

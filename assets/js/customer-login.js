@@ -328,9 +328,10 @@ async function onLoginRequest(e) {
     return;
   }
   showLoginCode('login', res.pendingToken, res.sentTo || email, 'sign in', res.resendAfterSeconds);
-  document.getElementById('login-code-hint').textContent = 'We emailed a sign-in link to ' + (res.sentTo || email) + '.' +
-    // Always said, whoever it is: the page may not tell whether an email has an account.
-    ' New to Mwakete? Then that email has no code but a link to create your account.';
+  // Both are always said, whoever it is: the page may not tell whether an email has an account.
+  document.getElementById('login-code-hint').innerHTML = `We sent an email to <strong>${escapeHtml(res.sentTo || email)}</strong>. Open it now.`
+    + '<br><strong>New to Mwakete?</strong> It has a link to create your account. Tap that link; you need no code here.'
+    + '<br><strong>Been here before?</strong> Tap its sign-in link, or type its 6-digit code below.';
 }
 
 function showLoginCode(mode, pendingToken, sentTo, doing, resendAfter) {

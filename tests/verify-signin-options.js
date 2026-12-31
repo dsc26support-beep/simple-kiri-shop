@@ -348,7 +348,7 @@ async function makeContext(browser, opts) {
     await page.click('#login-submit');
     await page.waitForTimeout(300);
     ok('it reappears as a confirmation on the code step instead',
-      /we emailed a sign-in link to aroita@example\.com/i.test(await page.textContent('#login-code-hint') || ''),
+      /we sent an email to aroita@example\.com.*sign-in link/i.test(await page.textContent('#login-code-hint') || ''),
       await page.textContent('#login-code-hint'));
     await ctx.close();
   }

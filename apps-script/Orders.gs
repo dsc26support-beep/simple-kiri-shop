@@ -158,6 +158,30 @@ function buildSellerOrderEmail(owner, orderId, name, phone, email, island, villa
     (siteBaseUrl() ? '\n\nOpen your orders: ' + siteBaseUrl() + '/owner/orders.html' : '');
 }
 
+/** Where the buyer follows this order: its room when rooms are on for the store, else their account. '' without a site address. */
+function buyerOrderLink(slug, orderId) {
+  if (!siteBaseUrl()) return '';
+  return typeof txEnabledForStore === 'function' && txEnabledForStore(slug)
+    ? siteBaseUrl() + '/order-room.html?order=' + encodeURIComponent(orderId) + '&as=buyer'
+    : siteBaseUrl() + '/customer-dashboard.html';
+}
+
+/** The buyer's own copy of the order: what, how much, how to pay, and where to follow it. */
+function buildBuyerOrderEmail(owner, orderId, name, island, village, method, deliveryCost, lineItems, total, shippingNegotiated, wantsInvoice, link) {
+  var pay = paymentOptionsOf(owner).labels;
+  var deliveryText = shippingNegotiated ? 'fee to be agreed with the store' : Number(deliveryCost) === 0 ? 'free' : orderMoney(deliveryCost);
+  return 'Hi ' + name + ',\n\n' +
+    owner.StoreName + ' has your order. Order Ref: ' + orderId + '\n\n' +
+    lineItems.map(function (l) { return '- ' + l.qty + ' x ' + l.label + ' = ' + orderMoney(l.lineTotal); }).join('\n') + '\n' +
+    'Delivery: ' + (DELIVERY_METHOD_LABEL[method] || method) + ' to ' + village + ', ' + island + ' (' + deliveryText + ')\n' +
+    'Total: ' + orderMoney(total) + (shippingNegotiated ? ' + the delivery fee' : '') + '\n\n' +
+    'How to pay: ' + (pay.length ? 'this store takes ' + pay.join(', ') + '. ' : '') +
+    'Ask the store which account or number to use' + (wantsInvoice ? ', and wait for the invoice you asked for' : '') + '. You pay the store, not Mwakete.\n' +
+    (owner.Phone ? 'Call the store: ' + owner.Phone + '\n' : '') +
+    (link ? '\nFollow your order: ' + link + '\n' : '') +
+    '\nDid you not order this? Then you can ignore this email.';
+}
+
 // Server mirror of the client isCustomerPhoneValid (§16). Local Kiribati
 // numbers (+686/00686/686 prefix, or no country code) must start 730 or 630;
 // any other explicit country code is overseas and unrestricted. Never rely on
@@ -395,7 +419,8 @@ function actionCreateOrder(body) {
     }
     var orderResponse = {
       ok: true, orderId: orderId, total: total, deliveryMethod: deliveryMethod, deliveryCost: deliveryCost,
-      paymentMethod: paymentMethod, store: publicStoreFields(owner), items: lineItems, emailedSeller: false
+      paymentMethod: paymentMethod, store: publicStoreFields(owner), items: lineItems, emailedSeller: false, emailedBuyer: false,
+      orderRoom: typeof txEnabledForStore === 'function' && !!txEnabledForStore(slug)
     };
     // Recorded before the lock is released, so a retry that arrives while the
     // seller email is still sending already finds this order.
@@ -420,6 +445,10 @@ function actionCreateOrder(body) {
   }
 
   orderResponse.emailedSeller = emailedSeller;
+  if (customer.Email) {
+    orderResponse.emailedBuyer = sendAppEmail(customer.Email, 'Your order at ' + owner.StoreName + ' - ' + orderId,
+      buildBuyerOrderEmail(owner, orderId, customerName, island, village, deliveryMethod, deliveryCost, lineItems, total, shippingNegotiated, wantsInvoice, buyerOrderLink(slug, orderId)));
+  }
   if (orderCacheKey) { try { orderCache.put(orderCacheKey, JSON.stringify(orderResponse), 3600); } catch (e) { /* best effort */ } }
   return orderResponse;
 }

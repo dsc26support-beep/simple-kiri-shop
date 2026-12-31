@@ -169,6 +169,19 @@ const Cart = (function () {
   // Resolves to [{ label, from, to }] for lines whose price moved - [] when
   // nothing moved or the listing could not be read (offline: keep what the
   // shopper has; the server still prices the order itself).
+  // What the store has of each product in the cart, as of the last look (refreshPrices). Not kept: it is old in a minute.
+  const stockNow = {};
+
+  /** Why this line cannot be bought now, in words, or ''. { stop } is true when the order would be refused for certain. */
+  function problemOf(line) {
+    const have = stockNow[line.variantId];
+    if (have === undefined || have === null) return { text: '', stop: false }; // not looked yet, or not counted
+    if (have === 'gone') return { text: 'No longer for sale. Remove it to order the rest.', stop: false };
+    if (have <= 0) return { text: 'Sold out. Remove it to order the rest.', stop: true };
+    if (line.qty > have) return { text: `Only ${have} left. Lower the quantity.`, stop: true };
+    return { text: '', stop: false };
+  }
+
   function refreshPrices(storeSlug) {
     if (typeof Api === 'undefined') return Promise.resolve([]);
     return Api.get('listProducts', { storeSlug })
@@ -181,6 +194,7 @@ const Cart = (function () {
         cart.forEach((line) => {
           const p = products.filter((x) => x.productId === line.productId)[0];
           const v = p && (p.variants || []).filter((x) => x.variantId === line.variantId)[0];
+          stockNow[line.variantId] = v ? (v.stockQty == null ? null : Number(v.stockQty)) : 'gone';
           if (!v || !(Number(v.price) >= 0)) return;
           const before = unitPriceOf(line);
           line.unitPrice = v.price;
@@ -216,5 +230,5 @@ const Cart = (function () {
     el.textContent = 'Prices updated since you added these items. ' + lines.join('; ') + '.';
   }
 
-  return { getCart, addItem, updateQty, removeItem, clearCart, getTotal, getItemCount, getDistinctProductCount, unitPriceOf, lineTotal, minQtyOf, nextTierOf, photoFor, fillPhotos, thumbHtml, refreshPrices, showPriceNotice };
+  return { problemOf, getCart, addItem, updateQty, removeItem, clearCart, getTotal, getItemCount, getDistinctProductCount, unitPriceOf, lineTotal, minQtyOf, nextTierOf, photoFor, fillPhotos, thumbHtml, refreshPrices, showPriceNotice };
 })();

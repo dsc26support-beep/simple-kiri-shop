@@ -761,6 +761,14 @@ function browseCardKey(product) {
   return String(product.storeSlug || '') + '/' + String(product.productId);
 }
 
+/** "Review Rice" links for a received order, to each product's own reviews: one per product, three at most. */
+function reviewLinks(items, storeSlug) {
+  const seen = new Set();
+  return (items || []).filter((l) => l.productId && !seen.has(l.productId) && seen.add(l.productId)).slice(0, 3)
+    .map((l) => `<a class="btn btn-small btn-outline review-link" href="product.html?store=${encodeURIComponent(storeSlug)}&amp;product=${encodeURIComponent(l.productId)}#reviews-section">Review ${escapeHtml(l.label)}</a>`)
+    .join(' ');
+}
+
 /** The card's one line of text: the description, or the name when there is none. CSS cuts it to the card's width. */
 function cardTextLine(product) {
   const text = String(product.description || '').replace(/\s+/g, ' ').trim()
