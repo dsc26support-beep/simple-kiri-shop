@@ -8,7 +8,7 @@
 | Shutdown date | **11 January 2027** (Google's FAQ, see [Sources](#sources)) |
 | Last updated | 31 December 2026 |
 | Audited version, marketplace | `52c7a95a5854c86611cd79f1e8e9be627305c406` (main, 812 tracked files) |
-| Current phase | Phase 5: **IN PROGRESS** |
+| Current phase | Phase 5: **COMPLETE – AWAITING OWNER REVIEW** |
 
 ## Roadmap
 
@@ -18,10 +18,10 @@
 | 2 | Mwakete POS audit | **APPROVED** (owner, 31 December 2026) |
 | 3 | Shared Firebase and Google Apps Script backend audit | **APPROVED** (owner, 31 December 2026; owner's console checks still open, S7) |
 | 4 | Consolidated replacement architecture and migration design | **APPROVED** (owner, 31 December 2026) |
-| 5 | Isolated staging implementation and comprehensive testing | **IN PROGRESS** |
+| 5 | Isolated staging implementation and comprehensive testing | **COMPLETE – AWAITING OWNER REVIEW** |
 | 6 | Controlled production migration and post-migration verification | NOT STARTED |
 
-**Approval:** Phases 1 to 4 are approved. No phase starts without the owner's explicit words.
+**Approval:** Phases 1 to 4 are approved. Phase 5 is not approved yet. No phase starts without the owner's explicit words.
 
 ## Safety rules (all phases until the owner says otherwise)
 
@@ -545,23 +545,53 @@ Still unanswered from S7: console checks 1 and 3, whether the POS app is in Goog
 
 ---
 
-# Phase 5: Build and test (prepared, NOT STARTED)
+# Phase 5: Build and test
 
-1. Build Repair A, C and the search test on a branch of `simple-kiri-shop`, with tests. Draft pull request.
-2. Build Repair B and the POS guards on a branch of `mwakete-pos`, with tests. Draft pull request.
-3. Run the whole test plan (D5) and report real results.
-4. Update this file and stop for approval. **Nothing is merged or deployed in Phase 5.**
+All four repairs are built and tested as drafts. **Nothing is merged or deployed.**
 
-Phase 5 needs the owner's permission to change code, because the safety rules forbid it until then.
+## B1. What was built
+
+| Repair | Draft | Changed |
+|---|---|---|
+| A. Notification links | [simple-kiri-shop 311](https://github.com/dsc26support-beep/simple-kiri-shop/pull/311) | `Engagement.gs` (the check, `cesnSafeLink_`), `EngagementEngine.gs`, `SellerEngagement.gs`, `PriceWatch.gs` |
+| C. Leftover test function removed | The same | `Code.gs`, `FirebaseAuth.gs`. Backend version `linkrepair1-2026-12-31` |
+| D. Search test, marketplace | The same | `tests/test-no-dynamic-links.js` |
+| B. Android proof file | [mwakete-pos 80](https://github.com/dsc26support-beep/mwakete-pos/pull/80) | `firebase.json`: one line |
+| D. POS guards | The same | `tests/link-guard.test.js`, a check after each live deploy in `deploy-pos.yml` |
+
+**Different from the design:** the check is in `Engagement.gs`, not in `EngagementEngine.gs`, because the customer's list is made there. It also takes page names without `.html`, as the website does.
+
+## B2. Test results
+
+| Test | Result |
+|---|---|
+| Link check and all its uses, on the real backend code | 76 of 76, with 30 checks that a bad link is refused |
+| Price drop, back in stock, new arrival and an old alert in a real browser at phone size; the seller's message | 8 of 8. On the old backend 7 of the 8 fail |
+| Token check of the POS sign-in after removing the old function | 32 of 32 |
+| POS unit tests | 646 of 646, 3 of them new |
+| POS browser tests | 42 of 42 |
+| POS and marketplace connection test with the new backend | 109 and 82 checks passed |
+| All 278 marketplace test files | 274 pass. 4 fail, and fail in the same way without these changes: `test-compare-appscript`, `verify-deletedmsg`, `verify-pos-redirect`, `verify-seller-dashboard` |
+| New check after a deploy, run by hand | Fails on today's empty live file, passes on the right file |
+
+Some tests failed when many ran at once, and passed when run again.
+
+## B3. Not proven yet
+
+1. **That the setting makes Firebase serve our Android file.** Firebase refused a preview address for POS 80 (error 429: too many previews). It shows right after going live. The file is empty today, so it cannot get worse.
+2. **The fingerprint in that file.** The POS README calls it a placeholder until the first upload to Google Play. It must be compared with the Play Console before the app is published.
+3. **The live system.** No real notification was sent and nobody signed in.
 
 ---
 
 # Phase 6: Going live (prepared, NOT STARTED)
 
-1. Merge and deploy in the order of D4, only on the owner's words.
-2. Check each repair live before the next one.
-3. Do the checks of D6 on 11 or 12 January 2027.
-4. Update this file and close the plan.
+1. Merge simple-kiri-shop 311, deploy the backend, then check: version, live check, both test stores.
+2. Merge mwakete-pos 80, which goes live by itself. The new check says at once whether the Android file is right. If it is not, look for the cause; the POS itself is not affected.
+3. Merge this plan (simple-kiri-shop 310).
+4. Before 11 January 2027: the owner's console checks 1 and 3 of S7.
+5. On 11 or 12 January 2027: the checks of D6.
+6. Update this file and close the plan.
 
 ---
 
@@ -583,3 +613,4 @@ Phase 5 needs the owner's permission to change code, because the safety rules fo
 | 31 Dec 2026 | Phase 2 done (read-only), awaiting review. Found P-1, the empty Android proof file |
 | 31 Dec 2026 | Phase 3 done (read-only), awaiting review. No dependency found; S-1 to S-3 noted; owner's console checks still open |
 | 31 Dec 2026 | Phase 4 done (design only), awaiting review. Four repairs planned, A to D; no new link system |
+| 31 Dec 2026 | Phase 5 done, awaiting review: repairs A to D built and tested as drafts (simple-kiri-shop 311, mwakete-pos 80). Nothing merged or deployed |
