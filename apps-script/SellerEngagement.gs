@@ -22,6 +22,14 @@ function cesnCleanText_(s, max) {
   return String(s == null ? '' : s).replace(/\s+/g, ' ').trim().slice(0, max || 160);
 }
 
+// The link of a notification: { link } to save, or { error } when it leaves Mwakete.
+function cesnLinkField_(owner, raw) {
+  var typed = String(raw == null ? '' : raw).trim();
+  var link = cesnSafeLink_(typed, owner.StoreSlug);
+  if (typed && !link) return { error: 'The link must open a page on Mwakete, for example store.html?store=' + (owner.StoreSlug || 'your-store') + '.' };
+  return { link: link };
+}
+
 function campaignOwnedRow_(owner, id) {
   var rows = sheetToObjects(getSheet('EngagementCampaigns')).filter(function (r) {
     return String(r.CampaignId) === String(id) && String(r.OwnerId) === String(owner.OwnerId);
@@ -62,11 +70,13 @@ function actionCreateEngagementCampaign(owner, body) {
   var text = cesnCleanText_(body.body, 300);
   if (!title) return fail('A title is required.');
   if (!text) return fail('A message is required.');
+  var dl = cesnLinkField_(owner, body.deepLink);
+  if (dl.error) return fail(dl.error);
   var now = nowIso();
   var id = newId('ecmp');
   appendRowFromObject(getSheet('EngagementCampaigns'), {
     CampaignId: id, OwnerId: owner.OwnerId, StoreSlug: owner.StoreSlug, Category: category,
-    Title: title, Body: text, DeepLink: cesnCleanText_(body.deepLink, 200), ImageUrl: cesnCleanText_(body.imageUrl, 400),
+    Title: title, Body: text, DeepLink: dl.link, ImageUrl: cesnCleanText_(body.imageUrl, 400),
     Status: 'draft', ScheduleAt: '', CreatedAt: now, UpdatedAt: now, CreatedBy: owner.OwnerId,
     Audience: '', Queued: '', SkippedFreq: '', SkippedDup: '', SentAt: ''
   });
@@ -83,7 +93,11 @@ function actionUpdateEngagementCampaign(owner, body) {
     var patch = { UpdatedAt: nowIso() };
     if (body.title !== undefined) { patch.Title = cesnCleanText_(body.title, 80); if (!patch.Title) return fail('A title is required.'); }
     if (body.body !== undefined) { patch.Body = cesnCleanText_(body.body, 300); if (!patch.Body) return fail('A message is required.'); }
-    if (body.deepLink !== undefined) patch.DeepLink = cesnCleanText_(body.deepLink, 200);
+    if (body.deepLink !== undefined) {
+      var dl = cesnLinkField_(owner, body.deepLink);
+      if (dl.error) return fail(dl.error);
+      patch.DeepLink = dl.link;
+    }
     if (body.imageUrl !== undefined) patch.ImageUrl = cesnCleanText_(body.imageUrl, 400);
     if (body.category !== undefined) {
       if (cesnManualCategories_().indexOf(String(body.category)) === -1) return fail('That notification type cannot be sent by hand.');

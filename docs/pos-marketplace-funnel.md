@@ -93,6 +93,8 @@ a test that fails if the check is removed (aud, iss, exp, emailVerified present-
 fail-closed when unconfigured, non-200, unparseable, network error, empty token).
 
 ### Owner deploy + real-token test (Phase 0)
+> Done. The probe `firebaseVerify` was removed on 31 December 2026; `firebaseSignIn` is the live sign-in.
+
 1. In the marketplace Apps Script project (admin@mwakete.com) → **Project Settings → Script
    Properties** add: `FIREBASE_PROJECT_ID = mwakete-pos` and `FIREBASE_API_KEY =` the key for servers
    (below).

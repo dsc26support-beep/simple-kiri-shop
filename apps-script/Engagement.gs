@@ -57,6 +57,40 @@ function engagementCounts_(slug) {
   };
 }
 
+/**
+ * The one check on where a notification may lead: a page of this site, or
+ * nothing ('' = the notification has no link). Used when a seller saves it,
+ * when it is sent (in-app and push) and when a customer's list is shown, so a
+ * link saved before this check is corrected too. A price alert saved as
+ * product.html?id=... becomes the product in its store.
+ */
+function cesnSafeLink_(link, storeSlug) {
+  var s = String(link == null ? '' : link).trim();
+  if (!s || s.length > 500) return '';
+  var bases = ['https://mwakete.com', 'https://www.mwakete.com'];
+  if (typeof siteBaseUrl === 'function' && /^https:\/\//i.test(siteBaseUrl())) bases.push(siteBaseUrl());
+  bases.some(function (b) {
+    if (s.toLowerCase().indexOf(b.toLowerCase()) !== 0 || !/^(\/|$)/.test(s.slice(b.length))) return false;
+    s = s.slice(b.length) || '/';
+    return true;
+  });
+  if (s.charAt(0) === '/') s = s.slice(1);
+  if (s === '' || s.charAt(0) === '?') s = 'index.html' + s;
+  var m = s.match(/^(index|store|stores|product|categories|recent|help)(?:\.html)?(\?[^\s<>"'\\#]*)?(#[^\s<>"'\\]*)?$/i);
+  if (!m) return '';
+  var page = m[1].toLowerCase(), query = m[2] || '', hash = m[3] || '';
+  if (page === 'product') {
+    var param = function (k) { var x = query.match(new RegExp('[?&]' + k + '=([^&]+)')); return x ? x[1] : ''; };
+    if (!param('store') || !param('product')) {
+      var product = param('product') || param('id');
+      var store = param('store') || encodeURIComponent(String(storeSlug || ''));
+      if (!product || !store) return '';
+      query = '?store=' + store + '&product=' + product;
+    }
+  }
+  return page + '.html' + query + hash;
+}
+
 // Append an in-app notification for a customer. The later smart engine reuses
 // this; Stage 2 calls it to seed a welcome note on a first follow. In-app only
 // - it never sends an OS push (that is a later stage, gated on an explicit
@@ -287,7 +321,7 @@ function actionGetNotifications(body) {
   var items = rows.slice(0, ENGAGEMENT_NOTIFICATION_LIMIT).map(function (r) {
     return {
       id: r.NotificationId, storeSlug: r.StoreSlug, category: r.Category,
-      title: r.Title, body: r.Body, imageUrl: r.ImageUrl, deepLink: r.DeepLink,
+      title: r.Title, body: r.Body, imageUrl: r.ImageUrl, deepLink: cesnSafeLink_(r.DeepLink, r.StoreSlug),
       read: !!String(r.ReadAt), createdAt: r.CreatedAt
     };
   });
