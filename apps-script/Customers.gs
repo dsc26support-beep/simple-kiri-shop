@@ -155,7 +155,7 @@ function sendCustomerCodeEmail(email, purpose, code, linkToken, name, minutes, n
     reset: { subject: 'Set your Mwakete password', doing: 'set a new password', param: 'reset' }
   }[purpose];
   var link = what.param ? customerLinkUrl(what.param, linkToken) : '';
-  if (link && purpose === 'login' && nextPage) link += '&next=' + encodeURIComponent(nextPage);
+  if (link && (purpose === 'login' || purpose === 'signup') && nextPage) link += '&next=' + encodeURIComponent(nextPage);
   // Sign in (Nov 2026, owner request): the link first - one tap, no password -
   // and the code as the way in on another device or app.
   if (purpose === 'login' && link) {
@@ -176,14 +176,20 @@ function sendCustomerCodeEmail(email, purpose, code, linkToken, name, minutes, n
   sendAppEmail(email, purpose === 'login' ? 'Your Mwakete sign-in code' : what.subject, body);
 }
 
+/** Where an emailed link lands after signing in: only a page of this site, else ''. */
+function customerNextPage_(value) {
+  var next = String(value || '');
+  return next.length <= 300 && /^[a-z0-9][a-z0-9\/-]*\.html(\?[A-Za-z0-9=&%._-]*)?$/.test(next) ? next : '';
+}
+
 /**
  * For a form that must not reveal whether an account exists: the email that
  * goes instead of a code, so the real owner of the address knows why.
  */
-function sendCustomerNoticeEmail(email, kind) {
+function sendCustomerNoticeEmail(email, kind, nextPage) {
   var base = siteBaseUrl();
   var signIn = base ? '\n\nSign in: ' + base + '/customer-login.html' : '';
-  var create = base ? '\n\nCreate an account: ' + base + '/customer-login.html?tab=signup' : '';
+  var create = base ? '\n\nCreate an account: ' + base + '/customer-login.html?tab=signup&email=' + encodeURIComponent(email) + (nextPage ? '&next=' + encodeURIComponent(nextPage) : '') : '';
   if (kind === 'exists') {
     sendAppEmail(email, 'You already have a Mwakete account',
       'Hi,\n\nSomeone (hopefully you) tried to create a Mwakete account with this email, but you already have one.' +
@@ -191,7 +197,7 @@ function sendCustomerNoticeEmail(email, kind) {
       '\n\nIf this was not you, you can ignore this email; nothing has changed.');
   } else {
     sendAppEmail(email, 'Mwakete sign-in',
-      'Hi,\n\nSomeone (hopefully you) asked to sign in to Mwakete with this email, but there is no account for it yet.' + create +
+      'Hi,\n\nSomeone (hopefully you) asked to sign in to Mwakete with this email, but there is no account for it yet. So this email has no code: use the link to create your account.' + create +
       '\n\nIf this was not you, you can ignore this email.');
   }
 }
@@ -410,7 +416,7 @@ function actionRegisterCustomer(body) {
   }
 
   var issued = issueCustomerEmailCode(email, 'signup', {
-    name: name, phone: phone, passwordHash: password !== null ? hashPasswordV2(password) : ''
+    name: name, phone: phone, passwordHash: password !== null ? hashPasswordV2(password) : '', next: customerNextPage_(body.next)
   });
   coolDownCustomerResend_(issued.token);
   return ok({ pendingToken: issued.token, sentTo: maskEmail(email), resendAfterSeconds: CUSTOMER_RESEND_COOLDOWN_SECONDS });
@@ -452,7 +458,7 @@ function actionResendCustomerCode(body) {
     lock.releaseLock();
   }
   try { cache.put(coolKey, '1', CUSTOMER_RESEND_COOLDOWN_SECONDS); } catch (e) { /* best effort */ }
-  if (row) sendCustomerCodeEmail(row.Email, row.Purpose, code, linkToken, row.Name, minutes);
+  if (row) sendCustomerCodeEmail(row.Email, row.Purpose, code, linkToken, row.Name, minutes, customerNextPage_(body.next));
   return ok({ resendAfterSeconds: CUSTOMER_RESEND_COOLDOWN_SECONDS });
 }
 
@@ -595,12 +601,11 @@ function actionLoginCustomer(body) {
   }
   var customer = findCustomerByEmail(email);
   var reply = { sentTo: maskEmail(email), resendAfterSeconds: CUSTOMER_RESEND_COOLDOWN_SECONDS };
+  var next = customerNextPage_(body.next);
   if (!customer || !customerEmailVerified(customer) || customerIsSuspended(customer)) {
-    if (!customer) sendCustomerNoticeEmail(email, 'none');
+    if (!customer) sendCustomerNoticeEmail(email, 'none', next);
     return ok(Object.assign({ pendingToken: decoyPendingToken() }, reply));
   }
-  // Where the emailed link lands after signing in: only a page of this site.
-  var next = /^[a-z0-9][a-z0-9\/-]*\.html(\?[A-Za-z0-9=&%._-]*)?$/.test(String(body.next || '')) ? String(body.next) : '';
   var issued = issueCustomerEmailCode(email, 'login', { name: customer.Name, customerId: customer.CustomerId, next: next });
   coolDownCustomerResend_(issued.token);
   return ok(Object.assign({ pendingToken: issued.token }, reply));

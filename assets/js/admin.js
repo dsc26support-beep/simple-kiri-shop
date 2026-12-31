@@ -439,6 +439,7 @@ function renderStoreTrust() {
   const listEl = document.getElementById('trust-list');
   listEl.innerHTML = rows.map(storeTrustRowHtml).join('');
   listEl.querySelectorAll('[data-trust-op]').forEach((btn) => btn.addEventListener('click', () => onStoreTrust(btn)));
+  listEl.querySelectorAll('[data-store-type]').forEach((sel) => sel.addEventListener('change', () => onStoreType(sel)));
   listEl.querySelectorAll('details.trust-row').forEach((d) => d.addEventListener('toggle', () => {
     if (d.open) trustOpen.add(d.dataset.ownerId); else trustOpen.delete(d.dataset.ownerId);
   }));
@@ -488,11 +489,43 @@ function storeTrustRowHtml(s) {
         </div>
         <div class="helper-text">Ratings: ${rating} (Verified at ${s.autoBar.minRating}&#9733; over ${s.autoBar.minReviews}+ for New stores)</div>
         ${expiryLine}
+        ${storeTypeHtml(s)}
         <div class="trust-checks" role="group" aria-label="Checks done for ${escapeAttr(s.storeName)}">${checks}</div>
       </div>
       <div class="trust-actions">${actions.join('')}</div>
       </div>
     </details>`;
+}
+
+// Only here, never by the seller: the type decides who may list Food & Groceries (backend actionAdminSetStoreType).
+const STORE_TYPES = [['retailer', 'Retailer'], ['wholesaler', 'Wholesaler'], ['counter', 'Counter']];
+function storeTypeHtml(s) {
+  if (!s.storeType) return ''; // a backend from before this
+  const now = s.storeType === 'distributor' ? 'wholesaler' : s.storeType;
+  const id = 'store-type-' + escapeAttr(s.ownerId);
+  return `<div class="field trust-store-type"><label for="${id}">Store type</label>
+    <select id="${id}" data-store-type data-owner-id="${escapeAttr(s.ownerId)}" data-name="${escapeAttr(s.storeName)}" data-was="${now}">
+      ${STORE_TYPES.map(([v, label]) => `<option value="${v}"${v === now ? ' selected' : ''}>${label}</option>`).join('')}</select></div>`;
+}
+
+async function onStoreType(select) {
+  const errorEl = document.getElementById('trust-error');
+  errorEl.textContent = '';
+  const label = select.options[select.selectedIndex].text;
+  if (!window.confirm(`Make "${select.dataset.name}" a ${label.toLowerCase()} store? The seller gets an email. This decides whether it may list Food & Groceries on South Tarawa.`)) {
+    select.value = select.dataset.was;
+    return;
+  }
+  select.disabled = true;
+  const res = await Api.post('adminSetStoreType', { token: Auth.getToken(), ownerId: select.dataset.ownerId, storeType: select.value });
+  if (!res.ok) {
+    select.disabled = false;
+    select.value = select.dataset.was;
+    errorEl.textContent = res.error || 'Could not change the store type.';
+    errorEl.scrollIntoView({ block: 'center' });
+    return;
+  }
+  await loadStoreTrust();
 }
 
 async function onStoreTrust(btn) {

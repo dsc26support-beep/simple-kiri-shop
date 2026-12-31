@@ -58,6 +58,11 @@
         <span class="helper-text" id="store-status-toggle-hint"></span>
       </div>
 
+      <!-- Only while nothing is for sale (owner-dashboard.js renderAlerts). -->
+      <div id="dash-start" class="wholesaler-note" hidden>
+        <p><strong>Next: add your first product.</strong> Shoppers see nothing in your store yet.</p>
+        <a class="btn btn-primary" href="products.html">Add a product</a>
+      </div>
       <p id="dash-status" class="helper-text" role="status" aria-live="polite"></p>
 
       <!-- KPI cards: filled from getSellerDashboard (Dashboards.gs). Dashes

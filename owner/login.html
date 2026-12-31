@@ -66,7 +66,7 @@
                    create-account page the Register gate uses; styled as a
                    secondary button under the solid sign-in one. -->
               <p class="helper-text auth-signup-line">New to Mwakete?</p>
-              <a class="btn btn-primary btn-block" id="login-signup-link" href="../customer-login.html?next=owner%2Flogin.html">Sign Up</a>
+              <a class="btn btn-primary btn-block" id="login-signup-link" href="../customer-login.html?tab=signup&amp;next=owner%2Flogin.html%3Ftab%3Dregister">Sign Up</a>
             </div>
             <button type="button" id="login-continue" class="btn btn-primary btn-block btn-auth-solid" hidden>Continue to my store</button>
             <button type="button" id="login-open-store" class="btn btn-primary btn-block btn-auth-solid" hidden>Set up my store</button>
@@ -98,8 +98,9 @@
                  the fields to anyone not signed in as a shopper on this device
                  (owner-login.js). The server checks this itself. -->
             <div id="register-account-gate" class="auth-note register-gate" hidden>
-              <p><strong>First, your Mwakete account.</strong> To open a store, sign in to your shopper account (or create one - it takes a minute) and confirm your email. Then come back here.</p>
-              <a class="btn btn-primary btn-block" id="register-gate-signin" href="../customer-login.html?next=owner%2Flogin.html%3Ftab%3Dregister">Sign in or create an account</a>
+              <p><strong>First, your Mwakete account.</strong> To open a store you need one. It takes a minute, and you come back here by yourself.</p>
+              <a class="btn btn-primary btn-block" id="register-gate-signin" href="../customer-login.html?next=owner%2Flogin.html%3Ftab%3Dregister">I have an account: sign in</a>
+              <a class="btn btn-primary btn-block" id="register-gate-signup" href="../customer-login.html?tab=signup&amp;next=owner%2Flogin.html%3Ftab%3Dregister">I am new: create an account</a>
             </div>
             <div id="register-sent" class="auth-note register-sent" role="status" hidden></div>
             <div id="register-fields">
@@ -109,6 +110,7 @@
             </div>
             <fieldset class="field store-type-field">
               <legend>What kind of store is this?</legend>
+              <p class="helper-text">Choose with care: only Mwakete can change it later. Retailers on South Tarawa cannot list Food &amp; Groceries.</p>
               <label class="store-type-option">
                 <input type="radio" name="storeType" value="retailer" checked>
                 <span><strong>Retailer</strong> - you sell to shoppers</span>
@@ -153,6 +155,7 @@
               <div class="fbh-field"><span class="mme-prefix" aria-hidden="true">https://m.me/</span><input id="register-messenger" name="messenger" type="text" placeholder="your.name" aria-label="Your Facebook username (comes after https://m.me/)" required><button type="button" class="fbh-btn" data-fb-help aria-expanded="false" aria-label="Help finding your Facebook username">Help?</button></div>
             </div>
             <p id="register-error" class="form-error" role="alert"></p>
+            <p class="helper-text">Your store opens at once. Then call Mwakete within 21 days on <a href="tel:73052765">73052765</a>, so we can confirm that it is a real shop. A store that nobody has confirmed by then is removed.</p>
             <p class="helper-text auth-terms-note">By opening a store you agree to the <a href="../terms.html">Terms of Service</a> and the <a href="../privacy.html">Privacy Policy</a>.</p>
             <button type="submit" id="register-submit-btn" class="btn btn-primary btn-block">Open my store</button>
             </div>

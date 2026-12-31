@@ -154,7 +154,8 @@ function buildSellerOrderEmail(owner, orderId, name, phone, email, island, villa
     'Delivery: ' + deliveryText + '\n' +
     'Total: ' + orderMoney(total) + '\n\n' +
     'Notes: ' + (notes ? notes : '(none)') + '\n\n' +
-    'The customer has been asked to call you to arrange payment.';
+    'The customer has been asked to call you to arrange payment.' +
+    (siteBaseUrl() ? '\n\nOpen your orders: ' + siteBaseUrl() + '/owner/orders.html' : '');
 }
 
 // Server mirror of the client isCustomerPhoneValid (§16). Local Kiribati

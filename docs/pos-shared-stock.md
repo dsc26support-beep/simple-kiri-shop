@@ -27,7 +27,7 @@ tabs or columns.
    online count.
 2. mwakete.com > POS & Integrations > **Add a till**. A code shows for 10
    minutes.
-3. On the till, open the POS > Business setup > Keep in step with mwakete.com.
+3. On the till, open the POS > Setup (Business setup on a computer) > Mwakete store.
    Type the code and a name for the till, then **Link this till**.
 4. **Add my online products to this till** copies the rest.
 

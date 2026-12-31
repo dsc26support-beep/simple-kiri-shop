@@ -41,8 +41,10 @@
 
       <form id="settings-form">
         <h2>Store Details</h2>
+        <p class="helper-text">Fields with <span class="req-mark" aria-hidden="true">*</span> are needed.</p>
+        <p class="helper-text" id="settings-store-type"></p>
         <div class="field">
-          <label for="store-name">Store Name</label>
+          <label for="store-name" class="is-required">Store Name</label>
           <input id="store-name">
         </div>
         <!-- Not an editable field any more. This address receives customer
@@ -78,7 +80,7 @@
         </div>
         <p id="email-change-success" class="form-success" role="status"></p>
         <div class="field">
-          <label for="contact-phone">Contact Phone (used for WhatsApp order sharing)</label>
+          <label for="contact-phone" class="is-required">Contact Phone (used for WhatsApp order sharing)</label>
           <input id="contact-phone" type="tel">
         </div>
         <div class="field">
@@ -97,10 +99,11 @@
 
         <h2>Store Logo</h2>
         <div class="field">
-          <label for="logo-image-input">Logo Image</label>
+          <label for="logo-image-input" class="is-required">Logo Image</label>
           <img id="logo-preview" class="image-upload-preview hidden" alt="Store logo preview">
           <input type="file" id="logo-image-input" accept="image/*">
           <p id="logo-upload-status" class="helper-text"></p>
+          <p class="helper-text">Needed to save. No logo yet? A clear photo of your shop or its sign will do.</p>
         </div>
 
         <!-- Store page on phones and tablets (Nov 2026): the wide photo at the
@@ -131,7 +134,7 @@
         </div>
 
         <h2>Delivery Methods</h2>
-        <p class="helper-text">Tick how you deliver. Set a fee ($0 = free) or choose <strong>To Be Negotiated</strong>.</p>
+        <p class="helper-text">Tick at least one. Set a fee ($0 = free) or choose <strong>To Be Negotiated</strong>.</p>
         <div class="delivery-toggle-group" id="delivery-toggle-group" role="group" aria-label="Delivery methods">
           <div class="delivery-method-row">
             <button type="button" class="delivery-toggle-btn" id="delivery-truck-btn" data-method="truck" aria-pressed="false"></button>
@@ -183,19 +186,19 @@
 
         <h2>Location</h2>
         <div class="field">
-          <label for="settings-island">Island</label>
+          <label for="settings-island" class="is-required">Island</label>
           <select id="settings-island">
             <option value="">Select an island…</option>
           </select>
         </div>
         <div class="field">
-          <label for="settings-village">Village</label>
+          <label for="settings-village" class="is-required">Village</label>
           <select id="settings-village">
             <option value="">Select an island first…</option>
           </select>
         </div>
         <div class="field hidden" id="settings-village-other-field">
-          <label for="settings-village-other">Village Name</label>
+          <label for="settings-village-other" class="is-required">Village Name</label>
           <input id="settings-village-other" type="text">
         </div>
 

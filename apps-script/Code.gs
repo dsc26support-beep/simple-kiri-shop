@@ -117,6 +117,8 @@ var PROTECTED_POST_ACTIONS = [
   'adminInventoryOverview',
   // POS & Integrations on or off for one store (IntegrationHub.gs) - isOwnerAdmin-gated inside.
   'adminListPosStores', 'adminSetPosStore',
+  // Retailer / wholesaler / counter (Admin.gs) - isOwnerAdmin-gated inside.
+  'adminSetStoreType',
   // Seller customer-engagement audiences (Engagement.gs) - owner session, this
   // store only; never exposes device/push data.
   'getStoreEngagementAudiences',
@@ -181,7 +183,7 @@ var CHAT_SUSTAINED_WINDOW_SECONDS = 60;
 // /exec?action=getVersion answers that in one click. Bump this whenever the
 // apps-script/ files change, then confirm the live URL echoes the new value
 // after redeploying (see README.md).
-var APP_VERSION = 'storeswitch1-2026-12-31';
+var APP_VERSION = 'sellerpath1-2026-12-31';
 
 /**
  * Identity for chat rate limiting: a vendor calling with a session token is
@@ -772,6 +774,7 @@ function doPost(e) {
         case 'archiveSupplier': return jsonOut(actionArchiveSupplier(owner, body));
         case 'inventoryReport': return jsonOut(actionInventoryReport(owner, body));
         case 'adminInventoryOverview': return jsonOut(actionAdminInventoryOverview(owner));
+        case 'adminSetStoreType': return jsonOut(actionAdminSetStoreType(owner, body));
         case 'adminListPosStores': return jsonOut(actionAdminListPosStores(owner));
         case 'adminSetPosStore': return jsonOut(actionAdminSetPosStore(owner, body));
         case 'posHubStatus': return jsonOut(actionPosHubStatus(owner));

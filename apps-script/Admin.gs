@@ -476,7 +476,7 @@ function actionListStoreTrust(owner) {
     var tier = storeTrustTier(ids);
     return {
       ownerId: o.OwnerId, storeName: o.StoreName, storeSlug: o.StoreSlug, status: o.Status,
-      phone: o.Phone, email: o.Email, island: o.Island, village: o.Village,
+      phone: o.Phone, email: o.Email, island: o.Island, village: o.Village, storeType: storeTypeOf(o),
       createdAt: o.CreatedAt ? String(o.CreatedAt) : '',
       trust: tier === 2 ? 'verified' : (tier === 1 ? 'new' : 'unchecked'),
       checks: checks,
@@ -600,6 +600,48 @@ function actionSetWholesaleVerified(owner, body) {
   ensureColumn(sheet, 'WholesaleVerified');
   updateRowFromObject(sheet, row.__row, { WholesaleVerified: body.verified ? 'true' : '' });
   return ok({ ownerId: row.OwnerId, verified: !!body.verified });
+}
+
+/**
+ * Retailer, wholesaler or counter (owner decision, 31 Dec 2026): a seller chooses once, only an admin changes it, because
+ * it decides who may list Food & Groceries. body.ownerId, body.storeType. The seller is told by email.
+ */
+var STORE_TYPE_NAMES = { retailer: 'Retailer', wholesaler: 'Wholesaler', counter: 'Counter' };
+function actionAdminSetStoreType(owner, body) {
+  if (!isOwnerAdmin(owner)) return fail('Not authorized');
+  var type = String((body && body.storeType) || '');
+  if (!Object.prototype.hasOwnProperty.call(STORE_TYPE_NAMES, type)) return fail('Choose retailer, wholesaler or counter.');
+  var lock = LockService.getScriptLock();
+  lock.waitLock(30000);
+  var row, was;
+  try {
+    var sheet = getSheet('Owners');
+    row = findRowById(sheet, 'OwnerId', String((body && body.ownerId) || ''));
+    if (!row || row.Status === 'closed') return fail('Store not found');
+    was = storeTypeOf(row);
+    if (was === type) return ok({ ownerId: row.OwnerId, storeType: type });
+    // Other locations and the stock in them exist only for wholesalers: they would drop out of sight.
+    if (isBulkSeller(row) && type !== 'wholesaler') {
+      var more = ownLocations(row.OwnerId).filter(function (l) { return l.LocationId !== DEFAULT_LOCATION_ID; }).length;
+      if (more) return fail('This store has ' + more + ' more location(s) with their own stock, which only a wholesaler can have. The seller must archive them first.');
+    }
+    ['StoreType', 'WholesaleVerified'].forEach(function (h) { ensureColumn(sheet, h); });
+    // A distributor that becomes a wholesaler keeps its verification; every other change starts without one.
+    var patch = { StoreType: type };
+    if (!isBulkSeller(row) || type !== 'wholesaler') patch.WholesaleVerified = '';
+    updateRowFromObject(sheet, row.__row, patch);
+    appendAudit({ actorId: owner.OwnerId, actorRole: 'admin', action: 'STORE_TYPE_CHANGED', entityType: 'store', entityId: row.OwnerId, previous: was, next: type });
+  } finally {
+    lock.releaseLock();
+  }
+  invalidateCache(storeCacheKeys(row.StoreSlug)); // food may be shown or hidden now
+  try {
+    if (row.Email) sendAppEmail(row.Email, 'Your Mwakete store type has changed',
+      '"' + row.StoreName + '" is now a ' + STORE_TYPE_NAMES[type].toLowerCase() + ' store on Mwakete.' +
+      (canListFood(Object.assign({}, row, { StoreType: type })) ? ' You can list Food & Groceries.' : ' ' + FOOD_CLOSED_MESSAGE) +
+      '\n\nQuestions? Call ' + STORE_EXPIRY_PHONE + '.');
+  } catch (e) { Logger.log('store type email failed'); }
+  return ok({ ownerId: row.OwnerId, storeType: type });
 }
 
 /* ---------- Admin search + store analytics ---------- */

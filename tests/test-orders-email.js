@@ -3,7 +3,7 @@ const code = fs.readFileSync('/home/user/simple-kiri-shop/apps-script/Orders.gs'
 const R = []; const ok = (n, c, e) => R.push([c ? 'PASS' : 'FAIL', n, e || '']);
 
 function build(method, deliveryCost, negotiated) {
-  const sandbox = { SITE_BASE_URL: 'https://mwakete.com', getScriptProp: () => '' };
+  const sandbox = { SITE_BASE_URL: 'https://mwakete.com', getScriptProp: () => '', siteBaseUrl: () => 'https://mwakete.com' };
   vm.createContext(sandbox);
   vm.runInContext(code + `
 ;__r = buildSellerOrderEmail(
@@ -28,9 +28,12 @@ ok('negotiated: never says Free', !/\bFree\b/.test(e), e.match(/Delivery.*/)?.[0
 ok('negotiated: tells the vendor to agree the fee', /contact the customer to agree the fee/.test(e));
 
 // The trailing param must be optional - any caller predating it behaves as before.
-const sandbox = {}; vm.createContext(sandbox);
+const sandbox = { siteBaseUrl: () => '' }; vm.createContext(sandbox);
 vm.runInContext(code + `;__r = buildSellerOrderEmail({StoreName:'B',Phone:'1'},'O','A','1','a@b.com','I','V','truck',0,[{qty:1,label:'x',lineTotal:1}],1,1,'');`, sandbox);
 ok('omitting the new arg keeps the old behaviour (Free)', /Free/.test(sandbox.__r) && !/To Be Negotiated/.test(sandbox.__r));
+
+ok('it leads to the orders', /https:\/\/mwakete\.com\/owner\/orders\.html/.test(e));
+ok('no site address set: no half link', !/orders\.html/.test(sandbox.__r));
 
 let f = 0;
 console.log('\n--- Orders.gs seller email ---');
