@@ -186,17 +186,8 @@ function makeCtx(opts) {
   ok('a wrong audience and a wrong issuer give the SAME message', a === i, a + ' | ' + i);
 }
 
-// ---------------- the probe echoes identity but writes nothing --------------
-{
-  const ctx = makeCtx({});
-  const res = ctx.actionFirebaseVerify({ idToken: ctx.__token });
-  ok('actionFirebaseVerify returns the verified identity', res.ok === true && res.uid === 'fb-uid-1' && res.emailVerified === true, JSON.stringify(res));
-  ok('and normalises the email', res.ok && res.email === 'aroita@example.com', JSON.stringify(res));
-}
-{
-  const ctx = makeCtx({ rateLimited: true });
-  ok('the probe is rate-limited', ctx.actionFirebaseVerify({ idToken: ctx.__token }).ok === false);
-}
+// ---------------- the Phase 0 probe was removed --------------
+ok('the leftover probe actionFirebaseVerify is gone', typeof makeCtx({}).actionFirebaseVerify === 'undefined');
 
 // ---------------- actionFirebaseSignIn feeds resolveProviderSignIn (Phase 1) --
 {

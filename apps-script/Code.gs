@@ -28,11 +28,11 @@ var PUBLIC_POST_ACTIONS = [
   // validates the Google ID token itself (CustomerOAuth.gs) before issuing a
   // session, and refuses everything when GOOGLE_CLIENT_ID is unset.
   'googleSignIn',
-  // Firebase ID-token bridge for the POS account funnel (Phase 0 probe). Public
+  // Firebase ID-token bridge for the POS account funnel. Public
   // because it IS the verification: validates the token itself (FirebaseAuth.gs)
   // and refuses everything when FIREBASE_PROJECT_ID/FIREBASE_API_KEY are unset.
-  // Writes no account; see docs/pos-marketplace-funnel.md.
-  'firebaseVerify', 'firebaseSignIn',
+  // See docs/pos-marketplace-funnel.md.
+  'firebaseSignIn',
   // Passwords, links and Facebook (owner decisions, Oct 2026). Each checks its
   // own code / link / token / session inside (Customers.gs, FacebookAuth.gs,
   // CustomerIdentities.gs); the replies never say whether an address has an account.
@@ -189,7 +189,7 @@ var CHAT_SUSTAINED_WINDOW_SECONDS = 60;
 // /exec?action=getVersion answers that in one click. Bump this whenever the
 // apps-script/ files change, then confirm the live URL echoes the new value
 // after redeploying (see README.md).
-var APP_VERSION = 'tillinbox1-2026-12-31';
+var APP_VERSION = 'linkrepair1-2026-12-31';
 
 /**
  * Identity for chat rate limiting: a vendor calling with a session token is
@@ -585,7 +585,6 @@ function doPost(e) {
         case 'verifyCustomerEmail': return jsonOut(actionVerifyCustomerEmail(body));
         case 'loginCustomer': return jsonOut(actionLoginCustomer(body));
         case 'googleSignIn': return jsonOut(actionGoogleSignIn(body));
-        case 'firebaseVerify': return jsonOut(actionFirebaseVerify(body));
         case 'firebaseSignIn': return jsonOut(actionFirebaseSignIn(body));
         case 'customerPasswordLogin': return jsonOut(actionCustomerPasswordLogin(body));
         case 'resendCustomerCode': return jsonOut(actionResendCustomerCode(body));

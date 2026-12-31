@@ -1,11 +1,10 @@
 /**
  * Firebase ID-token verification for the Mwakete POS <-> marketplace account
- * bridge. PHASE 0 (prototype): this file only PROVES a Firebase ID token minted
- * by the POS (Firebase project `mwakete-pos`) can be verified here and turned
- * into a trusted {uid, email, emailVerified, name}. It issues no session and
- * writes no account. Phase 1 replaces actionFirebaseVerify with a real
- * firebaseSignIn that feeds resolveProviderSignIn in CustomerIdentities.gs, the
- * same way actionGoogleSignIn does. See docs/pos-marketplace-funnel.md.
+ * bridge. A Firebase ID token minted by the POS (Firebase project `mwakete-pos`)
+ * is verified here and turned into a trusted {uid, email, emailVerified, name};
+ * actionFirebaseSignIn feeds it to resolveProviderSignIn in
+ * CustomerIdentities.gs, the same way actionGoogleSignIn does. The Phase 0 probe
+ * (firebaseVerify) was removed on 31 Dec 2026. See docs/pos-marketplace-funnel.md.
  *
  * HOW THE TOKEN IS CHECKED  (mirrors verifyGoogleIdToken in CustomerOAuth.gs)
  * --------------------------------------------------------------------------
@@ -120,34 +119,6 @@ function verifyFirebaseIdToken(idToken) {
       name: String(user.displayName || '')
     }
   };
-}
-
-/**
- * PHASE 0 PROBE. Verifies a Firebase ID token and echoes the trusted identity
- * back to the token holder. Issues no session and writes no account - it only
- * proves the bridge works end-to-end against a real token after deploy.
- * Phase 1 replaces this with firebaseSignIn -> resolveProviderSignIn.
- * body: { idToken }
- */
-function actionFirebaseVerify(body) {
-  body = body || {};
-  var verified = verifyFirebaseIdToken(body.idToken);
-  if (!verified.ok) return verified;
-
-  var claims = verified.claims;
-  var email = normalizeEmail(claims.email);
-
-  // Limit even the probe: it makes one Google call per request.
-  if (rateLimitHit('ratelimit:firebaseverify:' + email, FIREBASE_SIGNIN_MAX, FIREBASE_SIGNIN_WINDOW_SECONDS)) {
-    return fail('Too many attempts. Please wait a few minutes and try again.');
-  }
-
-  return ok({
-    uid: String(claims.sub),
-    email: email,
-    emailVerified: true,
-    name: String(claims.name || '')
-  });
 }
 
 /**

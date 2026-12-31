@@ -75,7 +75,7 @@ function runEngagementSweep() {
         events.push({
           storeSlug: slug, category: 'new_arrival', productId: v.ProductId,
           title: 'New at ' + cesnStoreName_(slug), body: (p.Name || 'A new product') + ' is now listed.',
-          deepLink: 'product.html?id=' + encodeURIComponent(v.ProductId), imageUrl: p.ImageUrl || '',
+          deepLink: 'product.html?store=' + encodeURIComponent(slug) + '&product=' + encodeURIComponent(v.ProductId), imageUrl: p.ImageUrl || '',
           sourceKey: 'new:' + v.ProductId
         });
       }
@@ -90,7 +90,7 @@ function runEngagementSweep() {
       events.push({
         storeSlug: slug, category: 'back_in_stock', productId: v.ProductId,
         title: 'Back in stock at ' + cesnStoreName_(slug), body: (p.Name || 'An item') + ' is available again.',
-        deepLink: 'product.html?id=' + encodeURIComponent(v.ProductId), imageUrl: p.ImageUrl || '',
+        deepLink: 'product.html?store=' + encodeURIComponent(slug) + '&product=' + encodeURIComponent(v.ProductId), imageUrl: p.ImageUrl || '',
         sourceKey: 'stock:' + v.VariantId + ':' + Math.floor(now / 86400000)
       });
     }
@@ -105,7 +105,7 @@ function runEngagementSweep() {
           storeSlug: slug, category: 'price_drop', productId: v.ProductId,
           title: Math.round(pct) + '% off at ' + cesnStoreName_(slug),
           body: (p.Name || 'An item') + ' is down from ' + cesnMoney_(lastPrice) + ' to ' + cesnMoney_(price) + '.',
-          deepLink: 'product.html?id=' + encodeURIComponent(v.ProductId), imageUrl: p.ImageUrl || '',
+          deepLink: 'product.html?store=' + encodeURIComponent(slug) + '&product=' + encodeURIComponent(v.ProductId), imageUrl: p.ImageUrl || '',
           sourceKey: 'drop:' + v.VariantId + ':' + price
         });
         patch.LastNotifiedPrice = price;
