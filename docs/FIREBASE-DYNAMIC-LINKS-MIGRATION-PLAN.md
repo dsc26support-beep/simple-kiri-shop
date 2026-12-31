@@ -7,21 +7,21 @@
 | Objective | Be ready for the end of Firebase Dynamic Links without disturbing customers, sellers or business |
 | Shutdown date | **11 January 2027** (Google's FAQ, see [Sources](#sources)) |
 | Last updated | 31 December 2026 |
-| Audited version | `52c7a95a5854c86611cd79f1e8e9be627305c406` (main, 812 tracked files) |
-| Current phase | Phase 1: **COMPLETE – AWAITING OWNER REVIEW** |
+| Audited version, marketplace | `52c7a95a5854c86611cd79f1e8e9be627305c406` (main, 812 tracked files) |
+| Current phase | Phase 2: **COMPLETE – AWAITING OWNER REVIEW** |
 
 ## Roadmap
 
 | Phase | What | Status |
 |---|---|---|
-| 1 | Mwakete marketplace audit | **COMPLETE – AWAITING OWNER REVIEW** |
-| 2 | Mwakete POS audit | NOT STARTED |
+| 1 | Mwakete marketplace audit | **APPROVED** (owner, 31 December 2026) |
+| 2 | Mwakete POS audit | **COMPLETE – AWAITING OWNER REVIEW** |
 | 3 | Shared Firebase and Google Apps Script backend audit | NOT STARTED |
 | 4 | Consolidated replacement architecture and migration design | NOT STARTED |
 | 5 | Isolated staging implementation and comprehensive testing | NOT STARTED |
 | 6 | Controlled production migration and post-migration verification | NOT STARTED |
 
-**Approval:** Phase 1 is not approved yet. No phase starts without the owner's explicit words.
+**Approval:** Phase 1 is approved. Phase 2 is not approved yet. No phase starts without the owner's explicit words.
 
 ## Safety rules (all phases until the owner says otherwise)
 
@@ -42,7 +42,7 @@ Marks used below: **[V]** verified in the code or by a test, **[A]** assumption,
 2. **Every link it sends or shows is an ordinary `https://mwakete.com/...` address. [V]** Its own code makes them, and its own pages open them.
 3. **Email sign-in, email confirmation and password reset do not use Firebase at all. [V]** Google Apps Script makes and checks these links.
 4. **Nothing in the marketplace has to be replaced, and no marketplace feature is known to be at risk on 11 January 2027. [V for the code]**
-5. **The remaining risk is outside this repository:** the POS signs people in with Firebase Authentication, and Firebase sends its emails. That is Phase 2, and should be checked **before 11 January 2027**.
+5. **The remaining risk is outside this repository:** the POS signs people in with Firebase Authentication, and Firebase sends its emails. Phase 2 checked this: the code is not affected, one console setting is still to be looked at.
 6. The audit found two ordinary link faults that have nothing to do with Dynamic Links ([section 7](#7-security-and-risks)): price alerts open "Product not found", and a seller can point a notification at another website.
 
 ## 2. Dependency inventory
@@ -86,7 +86,7 @@ The backend adds the site's address from the Script Property `SITE_BASE_URL` (`a
 |---|---|
 | **Confirmed** | None |
 | **Potential, inside the marketplace** | A seller or admin may have typed a `page.link` address into data that is not public (messages, private notes, campaign drafts). None is in the public data. [?] |
-| **Potential, outside the marketplace** | Firebase Authentication emails of the POS (Phase 2). Dynamic Links made by hand in a Firebase console (Phase 3). [?] |
+| **Potential, outside the marketplace** | Firebase Authentication emails of the POS (checked in Phase 2: the code does not depend on it). Dynamic Links made by hand in a Firebase console (Phase 3). [?] |
 
 ## 5. Customer and seller journeys
 
@@ -192,12 +192,14 @@ Recommended rule for L2: a notification may only open a page on Mwakete.
 
 | # | Question | Who | Phase |
 |---|---|---|---|
-| Q1 | Do the POS's Firebase sign-in emails (confirm email, reset password) depend on Dynamic Links? | Claude, from the POS code; the owner for the console | 2, **before 11 January** |
+| Q1 | Do the POS's Firebase sign-in emails (confirm email, reset password) depend on Dynamic Links? | Answered from the code: **no**. The owner looks at the console (P7) | 2, **before 11 January** |
 | Q2 | Does any Firebase project show Dynamic Links under its console menu? | Owner looks, with steps from Claude | 3 |
 | Q3 | Is `SITE_BASE_URL` in the live Script Properties `https://mwakete.com`? | Owner | 3 |
 | Q4 | Are store notifications switched on (`CESN_ENABLED`)? | Owner, admin page, Notifications | 3 |
 | Q5 | Should L1 and L2 be fixed now, as separate work? | Owner's decision | - |
 | Q6 | Is there a Cloudflare account with `mwakete.com` in it? | Owner | 3 |
+| Q7 | Should the empty Android proof file (P-1) be fixed now, as separate work? | Owner's decision | - |
+| Q8 | Is the POS app in Google Play, also as a test version? | Owner | 3 |
 
 ## 13. What was not possible
 
@@ -210,30 +212,140 @@ Recommended rule for L2: a notification may only open a page on Mwakete.
 - Google, [Dynamic Links Deprecation FAQ](https://firebase.google.com/support/dynamic-links-faq): links work until 11 January 2027, then all links on `page.link` and on custom domains stop.
 - Google, [Firebase status dashboard](https://status.firebase.google.com/): Firebase Authentication links that are served by Dynamic Links stop as well.
 - Google, [Email link sign-in on Android](https://firebase.google.com/docs/auth/android/email-link-auth) and [JavaScript SDK release notes](https://firebase.google.com/support/release-notes/js): `dynamicLinkDomain` is replaced by `linkDomain` on Firebase Hosting (JavaScript SDK 11.3.0).
+- Google, [Custom domains for Dynamic Links](https://firebase.google.com/docs/dynamic-links/custom-domains): with `appAssociation: AUTO`, Hosting makes the app proof files itself.
+- Google, [Custom email action handlers](https://firebase.google.com/docs/auth/custom-email-handler): the address in sign-in emails is set in the console's templates.
 - Some Google pages still give the earlier date, 25 August 2025. The FAQ is newer and is used here.
 
 ---
 
-# Phase 2: Mwakete POS (prepared, NOT STARTED)
+# Phase 2: Mwakete POS
 
-Read-only audit of `dsc26support-beep/mwakete-pos`. Finish it before 11 January 2027.
+Read-only audit of `dsc26support-beep/mwakete-pos`, main at `8b50186f10305432fa26c4097ad5fcd9220a37dc` (260 files). File names in this part are in that repository. Marks: **[V]** verified, **[A]** assumption, **[?]** cannot be seen from the code.
 
-1. Search the POS for the same terms as in section 2.
-2. List every Firebase Authentication email (confirm email, reset password, sign-in link) and the exact call that sends it.
-3. Check which Firebase SDK version is loaded, and whether `dynamicLinkDomain` or `linkDomain` is set.
-4. Find out which address those emails open: a Firebase Hosting address is fine, `page.link` is not.
-5. Check the Android shell, `/.well-known/assetlinks.json`, invitation and pairing codes, receipts and share links.
-6. Give the owner exact steps to look for Dynamic Links in the Firebase console.
-7. Update this file and stop for approval.
+## P1. Executive summary
+
+1. **The POS does not use Firebase Dynamic Links. [V]** Nothing in the code, in any branch, or in the git history.
+2. **Its sign-in emails do not ask for Dynamic Links. [V]** The real POS code was run with the exact Firebase version it uses, and the requests to Google were read: they hold no Dynamic Links domain and no app link.
+3. **One console setting should be looked at before 11 January 2027. [?]** The address inside those emails comes from a template in the Firebase console, which the code cannot show. The default address is a normal Firebase Hosting page and is not affected.
+4. **One fault was found, next to this subject:** the live proof file for the Android app is empty, so Android cannot connect the app to the POS address (P-1 below). Sales, sign-in and sync are not touched by it.
+
+## P2. Dependency inventory
+
+| Looked for | Found |
+|---|---|
+| Dynamic Links SDK, `page.link`, `dynamicLinkDomain`, `linkDomain`, short-link API | **0**, in main, all other branches and the history [V] |
+| Sign-in by email link (the Firebase feature that depended on Dynamic Links for mobile apps) | **0**, the POS uses email and password only [V] |
+| Sign-in windows or redirects (Google, Facebook) through Firebase | **0** [V] |
+| Branch, AppsFlyer, install referrer, campaign tracking | **0** [V] |
+
+### Firebase emails
+
+| Email | Call | What is sent to Google |
+|---|---|---|
+| Confirm email, at sign-up | `js/integrations/firebase.js:653` | `requestType: VERIFY_EMAIL` and the sign-in token, nothing else [V] |
+| Confirm email, sent again | `js/integrations/firebase.js:708` | The same [V] |
+| Reset password | `js/integrations/firebase.js:682` | `requestType: PASSWORD_RESET`, the email address and `clientType: CLIENT_TYPE_WEB` [V] |
+
+- Firebase JavaScript SDK **11.10.0** (`js/integrations/firebase.js:18`). It already knows the new `linkDomain`, so no upgrade is needed for this migration.
+- Default address in the emails: `https://mwakete-pos.firebaseapp.com/__/auth/action`. [A] That address could not be opened from the audit machine. The same page answers on `https://mwakete-pos.web.app/__/auth/action`. [V]
+
+## P3. Confirmed and potential dependencies
+
+| | |
+|---|---|
+| **Confirmed** | None |
+| **Potential** | The email template in the Firebase console could have been changed to another address [?]. Unlikely: nothing in the code or documents mentions it |
+| **Related, not a dependency** | The Android proof file is made automatically by Firebase Hosting, a function that belongs to Dynamic Links (P-1) |
+
+## P4. Journeys
+
+| Journey | How it works | Affected? |
+|---|---|---|
+| Owner and staff sign-up, sign-in | Email and password | **No** [V] |
+| Confirm email, reset password | Firebase email, Firebase Hosting page | **No** by the code [V]; confirm the template [?] |
+| Staff joining a business | A code that is typed or pasted, no link (`js/integrations/firebase.js:591`) | **No** [V] |
+| Connecting a till to mwakete.com | A code, no link | **No** [V] |
+| Stores pilot invitations | A code (`js/integrations/firestore.js:300`), off by default | **No** [V] |
+| Receipts by email, SMS, WhatsApp | Text only; opens the owner's own app (`js/delivery.js:95-119`). No receipt link and no QR code | **No** [V] |
+| Sharing a receipt as picture or PDF | The phone's share window (`js/delivery-ui.js:119`) | **No** [V] |
+| Sharing the POS itself | Copies `https://mwakete-pos.web.app` (`js/pwa-ui.js:6`) | **No** [V] |
+| Installing the POS | Normal web app install from the browser | **No** [V] |
+| Android app from Google Play | Android App Links, not Dynamic Links | **No**, but see P-1 [V] |
+| Links to mwakete.com | Fixed `https://mwakete.com/...` addresses | **No** [V] |
+
+**What could be lost:** nothing. There is no deferred deep link, attribution or link statistics in the POS.
+
+## P5. Faults and security
+
+| # | Finding | Evidence | Weight |
+|---|---|---|---|
+| P-1 | **The live Android proof file is empty.** `https://mwakete-pos.web.app/.well-known/assetlinks.json` answers `[]`. The right content is in the repository and is served at `/assetlinks.json` | Read live on 31 Dec 2026 [V]. `firebase.json:36` sends the address to the right file, but Firebase Hosting makes its own version first (setting `appAssociation`, default `AUTO`). Google's documents describe this; a preview would prove it is the cause [A] | Medium **if** the Play app is in use: Android then shows the browser bar and does not open POS links in the app. No effect on the web POS |
+| P-2 | The fingerprint in `assetlinks.json` must be the one from Play App Signing, not the upload key | Only visible in the Play Console [?] | Check together with P-1 |
+| P-3 | `mwakete-pos.firebaseapp.com` must stay allowed for the web key (`docs/DEPLOYMENT.md:14`): the pages in the emails run there | [V] for the document, [A] for the effect | Keep as it is |
+
+**Good, keep:**
+
+- Email links are made and checked by Firebase; the POS never sees or stores the code in them. [V]
+- The reset message does not say whether an account exists (`js/cloud-ui.js:286`). [V]
+- Links that a shop owner adds must be `https` (`js/guides.js:722`), and leaving the app asks first. [V]
+- The POS reads only one thing from its own address, the test switch `?emulator=1`, and that works on `localhost` only (`js/integrations/firebase.js:546`). So a manipulated POS link can do nothing. [V]
+
+## P6. Recommended replacement
+
+**Nothing in the POS needs replacing for Dynamic Links.**
+
+| Item | Recommendation | Files | Size | Rollback |
+|---|---|---|---|---|
+| Sign-in emails | Keep. Only look at the template | None | None | - |
+| P-1 | Add `"appAssociation": "NONE"` to the hosting part, so the repository's own file is served. Try it on a preview address first | `firebase.json` | One line | Remove the line |
+| Guard | A test that fails if Dynamic Links terms enter the code, and a check after each deploy that the proof file names `com.mwakete.pos` | `tests/`, deploy workflow | Small | Remove the test |
+
+## P7. Checks for the owner (looking only, change nothing)
+
+Do these before 11 January 2027. Menu names can differ a little.
+
+1. Open `https://console.firebase.google.com` and choose **mwakete-pos**.
+2. Go to **Authentication**, then **Templates**, then **Password reset**. The link shown must start with `https://mwakete-pos.firebaseapp.com/__/auth/action`. If it contains `page.link`, tell Claude at once.
+3. Search the console's product list for **Dynamic Links**. "Get started", or no such product, means it was never used. If there is an address ending in `page.link`, tell Claude.
+
+**Quicker alternative to step 2:** find an old "Verify your email" or "Reset your password" mail from the POS and look at where its link goes, without opening it.
+
+## P8. Tests done
+
+| Test | Result |
+|---|---|
+| Search of all files, all branches and the full history | 0 matches |
+| Real POS code with SDK 11.10.0, Google's answers imitated: sign-up, send again, reset | All 3 requests free of Dynamic Links |
+| Live `firebase.js` and `firebase-config.js` compared with the audited version | The same |
+| Live proof file compared with the repository | **Different (P-1)** |
+
+**Not tested:** no real email was sent, no real account was used, and the Android app was not run. The Firebase and Play consoles cannot be read from here.
+
+## P9. Shutdown risk
+
+No immediate risk is known for the POS on 11 January 2027. The only open point is the console template (P7).
+
+---
+
+# Phase 3: Shared Firebase and Apps Script backend (prepared, NOT STARTED)
+
+1. Take in the owner's answers to P7 and to Q2, Q3, Q4 and Q6.
+2. Check which Google and Firebase projects exist (POS, push, marketplace sign-in), and that none has Dynamic Links.
+3. Check how the marketplace accepts the POS sign-in (`FirebaseAuth.gs`), the hub and the till connection, for address and link settings.
+4. Check the Apps Script web app address that both sides use, and the way deploys keep it the same.
+5. Check the POS repository's own `google-apps-script/Code.gs`.
+6. Update this file and stop for approval.
 
 # Decisions
 
 | Date | Decision | By |
 |---|---|---|
 | 31 Dec 2026 | Six phases, audit first, one approval per phase | Owner |
+| 31 Dec 2026 | Phase 1 approved, Phase 2 started | Owner |
 
 # Log
 
 | Date | What |
 |---|---|
 | 31 Dec 2026 | No earlier plan existed; `docs/firebase-migration-roadmap.md` is about moving the backend and does not mention Dynamic Links. This file was created. Phase 1 done, awaiting review |
+| 31 Dec 2026 | Phase 2 done (read-only), awaiting review. Found P-1, the empty Android proof file |
