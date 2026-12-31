@@ -38,6 +38,22 @@
   <main id="main" class="owner-main">
     <div class="container">
       <h1>Bookings</h1>
+      <!-- Shown once the store has a rental or a service (owner-bookings.js). -->
+      <details id="own-booking" class="own-booking" hidden>
+        <summary>Add a booking you took yourself</summary>
+        <p class="helper-text">For a booking by phone or in your shop. Buyers then see that these days are taken. Nobody gets an email.</p>
+        <form id="own-booking-form" novalidate>
+          <div class="field"><label for="own-listing">Rental or service</label><select id="own-listing"></select></div>
+          <div class="booking-dates-row">
+            <div class="booking-date-field"><label for="own-start" id="own-start-label">Pick-up date</label><input id="own-start" type="date"></div>
+            <div class="booking-date-field" id="own-end-field"><label for="own-end">Return date</label><input id="own-end" type="date"></div>
+            <div class="booking-date-field" id="own-time-field" hidden><label for="own-time">Time</label><input id="own-time" type="time"></div>
+          </div>
+          <div class="field"><label for="own-name">Name or note (optional, only you see it)</label><input id="own-name" type="text" maxlength="100"></div>
+          <p id="own-error" class="form-error" role="alert"></p>
+          <button type="submit" id="own-save" class="btn btn-primary btn-block">Add this booking</button>
+        </form>
+      </details>
       <p id="bookings-status" class="helper-text" role="status"></p>
       <div id="booking-list"></div>
       <p class="load-more-row"><button type="button" id="bookings-load-more" class="btn btn-small hidden">Load More Bookings</button></p>

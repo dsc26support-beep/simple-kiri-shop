@@ -301,7 +301,12 @@ function actionListOwnerBookings(owner, body) {
   allBookings.sort(function (a, b) { return new Date(b.CreatedAt) - new Date(a.CreatedAt); });
 
   var types = {}; // which listings are services
-  sheetToObjects(getSheet('Products')).forEach(function (p) { if (p.OwnerId === owner.OwnerId) types[p.ProductId] = isServiceListing(p); });
+  var listings = []; // what a booking can be added for
+  sheetToObjects(getSheet('Products')).forEach(function (p) {
+    if (p.OwnerId !== owner.OwnerId) return;
+    types[p.ProductId] = isServiceListing(p);
+    if (isBookingRow(p) && p.Status !== 'archived' && p.Status !== 'deleted') listings.push({ productId: p.ProductId, name: p.Name, service: types[p.ProductId] });
+  });
 
   var confirmedByProduct = {};
   allBookings.forEach(function (b) {
@@ -339,11 +344,66 @@ function actionListOwnerBookings(owner, body) {
       total: bookingTotal(b.RateLabel, b.RatePrice, b.StartDate, b.EndDate, types[b.ProductId]),
       status: b.Status,
       overlapsConfirmed: overlapsConfirmed,
+      own: b.RateLabel === OWN_BOOKING_LABEL,
       createdAt: b.CreatedAt
     };
   });
 
-  return ok({ bookings: result, total: allBookings.length, hasMore: offset + limit < allBookings.length });
+  return ok({ bookings: result, total: allBookings.length, hasMore: offset + limit < allBookings.length, listings: listings });
+}
+
+// Stands where the buyer's rate would be, and marks a booking the seller added. No price, no buyer account, no emails.
+var OWN_BOOKING_LABEL = 'Added by the seller';
+
+/**
+ * A booking the seller took by phone or in the shop: confirmed at once, so nobody can ask for those days online. It is an
+ * ordinary Confirmed row, which is why every rule about taken days already holds for it; Cancelled frees the days.
+ * May have begun before today (the car is out already), not be over. Same lock and same clash rule as confirming.
+ */
+function actionAddOwnBooking(owner, body) {
+  var name = String(body.customerName || '').trim();
+  var err = capLength(name, 100, 'Name') || capLength(body.notes, 2000, 'Notes');
+  if (err) return err;
+  var requestId = cleanRequestId(body.requestId);
+  var cacheKey = requestId ? 'idem:ownbooking:' + owner.OwnerId + ':' + requestId : '';
+  var cache = CacheService.getScriptCache();
+
+  var lock = LockService.getScriptLock();
+  lock.waitLock(30000);
+  try {
+    var seen = cacheKey ? cache.get(cacheKey) : null;
+    if (seen) { try { return JSON.parse(seen); } catch (e) { /* fall through */ } }
+    var product = bookingProduct(body.productId);
+    if (!product || product.OwnerId !== owner.OwnerId || !isBookingRow(product)) return fail('Choose one of your rentals or services.');
+    var service = isServiceListing(product);
+    var row = { StartDate: bookingDay(body.startDate), EndDate: service ? bookingDay(body.startDate) : bookingDay(body.endDate), StartTime: service ? bookingTime(body.startTime) : '' };
+    if (!row.StartDate || !row.EndDate) return fail(service ? 'Choose a day.' : 'Choose a pick-up and a return date.');
+    // Without a time a service booking would block nothing (bookingsClash).
+    if (service && !row.StartTime) return fail('Choose a time.');
+    if (!service && row.StartDate >= row.EndDate) return fail('Return date must be after pick-up date.');
+    if (service ? row.EndDate < bookingToday() : row.EndDate <= bookingToday()) return fail('Those days are already over.');
+    if (Date.parse(row.EndDate) - Date.now() > BOOKING_DATE_MAX_FUTURE_MS) return fail('That is too far in the future.');
+
+    var sheet = getSheet('Bookings');
+    ensureColumn(sheet, 'StartTime');
+    var clash = sheetToObjects(sheet).some(function (b) {
+      return b.ProductId === product.ProductId && b.Status === 'Confirmed' && bookingsClash(service, row, b);
+    });
+    if (clash) return fail(service ? 'You already have a booking at that time.' : 'You already have a booking on some of those days.');
+    var now = nowIso();
+    var bookingId = newId('bkg');
+    appendRowFromObject(sheet, {
+      BookingId: bookingId, OwnerId: owner.OwnerId, StoreSlug: owner.StoreSlug, ProductId: product.ProductId, ProductName: product.Name,
+      VariantId: '', RateLabel: OWN_BOOKING_LABEL, RatePrice: '', CustomerName: name, CustomerPhone: '', CustomerEmail: '', Notes: String(body.notes || ''),
+      StartDate: row.StartDate, EndDate: row.EndDate, StartTime: row.StartTime.replace(':', 'h'), Status: 'Confirmed', CreatedAt: now, UpdatedAt: now
+    });
+    var response = ok({ bookingId: bookingId });
+    if (cacheKey) { try { cache.put(cacheKey, JSON.stringify(response), 3600); } catch (e) { /* best effort */ } }
+  } finally {
+    lock.releaseLock();
+  }
+  invalidateCache([storeProductsCacheKey(owner.StoreSlug)]);
+  return response;
 }
 
 function actionUpdateBookingStatus(owner, body) {

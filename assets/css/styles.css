@@ -9816,3 +9816,11 @@ form.search-box.is-pinned::before {
 .booking-estimate:empty { display: none; }
 .booking-taken { margin: var(--space-1) 0 0; }
 .booking-next { margin: var(--space-2) 0 0; }
+
+/* Seller's Bookings page: a booking they took by phone. */
+.own-booking { margin: 0 0 var(--space-3); padding: var(--space-2) var(--space-3); border: 1px solid var(--color-border); border-radius: var(--radius); }
+.own-booking summary { min-height: 44px; display: flex; align-items: center; font-weight: 700; cursor: pointer; }
+.own-booking .booking-dates-row { margin: 0 0 var(--space-2); }
+.own-booking [hidden] { display: none; }
+.own-booking summary::before { content: "+"; width: 1.2em; font-size: 1.3em; line-height: 1; color: var(--color-purple); }
+.own-booking[open] summary::before { content: "\2212"; }
