@@ -49,6 +49,10 @@ once; the other tills are not affected.
   the till's browser will sign with it but not hand it out.
 - The key works for stock, store name and logo only, for that one store. It
   cannot send sales or refunds.
+- It sees the store's open orders only if the seller switches on **Show online
+  orders on this till** (off at first): order number, date, items, pick-up or
+  delivery, paid or not, the buyer's first name and phone. Nothing else, and it
+  cannot change an order. Code: `apps-script/PosOpenOrders.gs`.
 - The stock history names the till that made each change.
 - Do not type a code on a till that is not yours: that would link it.
 
@@ -61,4 +65,4 @@ whole marketplace, not per store).
 ## Deploy (owner)
 
 GitHub > Actions > Deploy Apps Script, mode `check`, then `deploy`.
-`?action=getVersion` must show `postill1-2026-12-26`.
+`?action=getVersion` must show `orders1-2026-12-31`.
