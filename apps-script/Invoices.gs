@@ -109,7 +109,7 @@ function actionSaveInvoiceSettings(owner, body) {
     if (t.error) return fail(t.error);
     next[k] = t.value;
   }
-  if (next.vatEnabled && !next.vatNumber) return fail('Add your VAT number to show VAT on invoices.');
+  if (next.vatEnabled && !next.vatNumber) return fail('Add your TAX number from the Ministry of Finance to show VAT on invoices.');
   var sheet = getSheet('Owners');
   ensureColumn(sheet, 'InvoiceSettingsJson');
   var row = findRowById(sheet, 'OwnerId', owner.OwnerId);
@@ -208,7 +208,7 @@ function invBuildDoc(owner, s, kind, order, number, token) {
     Template: s.template, StyleJson: JSON.stringify({ color: s.color, accent: s.accent }),
     StoreJson: JSON.stringify({
       name: owner.StoreName || '', businessName: s.businessName, address: s.businessAddress,
-      phone: s.businessPhone || owner.Phone || '', vatNumber: s.vatEnabled ? s.vatNumber : '',
+      phone: s.businessPhone || owner.Phone || '', vatNumber: s.vatNumber, // the shop's TAX number: with or without VAT (owner, 31 Dec 2026)
       logoUrl: invHttps(owner.LogoUrl), payments: kind === 'invoice' && typeof paymentOptionsOf === 'function' ? paymentOptionsOf(owner).labels : []
     }),
     InvoiceNumber: '', SentAt: '', SendCount: 0, CreatedAt: now.toISOString(), UpdatedAt: now.toISOString()
@@ -387,7 +387,7 @@ function invRender(doc, opts) {
   var name = store.businessName || store.name || '';
   var logo = store.logoUrl ? '<img src="' + e(store.logoUrl) + '" alt="" width="48" height="48" style="width:48px;height:48px;border-radius:10px;background:#fff;object-fit:contain;vertical-align:middle">' : '';
   var storeLines = [store.businessName && store.name && store.businessName !== store.name ? store.name : '', store.address, store.phone,
-    store.vatNumber ? 'VAT no. ' + store.vatNumber : ''].filter(Boolean).map(e).join('<br>');
+    store.vatNumber ? 'TAX no. ' + store.vatNumber : ''].filter(Boolean).map(e).join('<br>');
   var meta = [[isInv ? 'Invoice no.' : 'Receipt no.', doc.Number], ['Date', invDate(doc.IssuedAt)],
     isInv && doc.DueDate ? ['Pay by', invDate(doc.DueDate)] : null, ['Order', doc.OrderId],
     !isInv && doc.InvoiceNumber ? ['For invoice', doc.InvoiceNumber] : null]
