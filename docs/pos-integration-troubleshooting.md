@@ -2,6 +2,7 @@
 
 | Symptom | Cause | Fix |
 |---|---|---|
+| The page says "Switched off for your store" | Mwakete switched off this one store | Admin page, "POS & Integrations for each store", Switch on; the reason is shown there |
 | Pages say "Not switched on" | `POS_HUB` not `on` | Set the Script Property; redeploy not needed |
 | Stays *Waiting for first signal* | No correctly signed message yet | Check secret, `connectionId`, message format (`id.timestamp.payload`), that you follow the 302 redirect |
 | `invalid_signature` | Wrong secret/ID, secret rotated, connection disconnected, payload changed after signing | Sign the exact string you send; create/rotate secret |

@@ -57,6 +57,7 @@
             <li><a href="#feature-store-heading">Feature a store / product</a></li>
             <li><a href="#trust-heading">Store checks</a></li>
             <li><a href="#wholesale-heading">Wholesalers</a></li>
+            <li><a href="#ps-heading">POS switch</a></li>
             <li><a href="#inv-admin-heading">Inventory</a></li>
             <li><a href="#mkt-heading">Marketing</a></li>
             <li><a href="#cesn-heading">Notifications</a></li>
@@ -311,6 +312,16 @@
           <div id="wholesale-list"></div>
         </section>
 
+        <!-- POS & Integrations on or off for one store (admin-pos-stores.js, backend IntegrationHub.gs). -->
+        <section class="dash-section" id="pos-stores" aria-labelledby="ps-heading">
+          <h2 id="ps-heading">POS &amp; Integrations for each store</h2>
+          <p class="helper-text">Switch it off for one store when its till causes a problem. The store stays open and its till goes on selling, but stock and online orders are not shared. Sales made meanwhile are counted once when you switch it on again.</p>
+          <p id="ps-main-off" class="form-error hidden">The main switch (POS_HUB) is off, so it is off for every store.</p>
+          <div class="field"><label for="ps-search">Find a store by name</label><input id="ps-search" type="search" autocomplete="off" maxlength="60"></div>
+          <p id="ps-status" class="helper-text" role="status"></p>
+          <div id="ps-list"></div>
+        </section>
+
         <section class="dash-section" aria-labelledby="inv-admin-heading">
           <h2 id="inv-admin-heading">Inventory &amp; sync</h2>
           <p class="helper-text">Stock tracking use and failed syncs.</p>
@@ -509,6 +520,7 @@
   <script defer src="../assets/js/admin-listing-review.min.js"></script>
   <script defer src="../assets/js/admin-header-ads.min.js"></script>
   <script defer src="../assets/js/admin-seller-apps.min.js"></script>
+  <script defer src="../assets/js/admin-pos-stores.min.js"></script>
   <script defer src="../assets/js/admin-tx.min.js"></script>
   <script defer src="../assets/js/dash-ui.min.js"></script>
   <script defer src="../assets/js/admin-overview.min.js"></script>

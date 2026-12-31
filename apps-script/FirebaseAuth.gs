@@ -29,8 +29,10 @@
  *
  * Config lives in Script Properties and the endpoint FAILS CLOSED without it:
  *   FIREBASE_PROJECT_ID = mwakete-pos
- *   FIREBASE_API_KEY     = the POS web API key (a public client value, not a
- *                          secret; see mwakete-pos/js/integrations/firebase-config.js)
+ *   FIREBASE_API_KEY     = an API key FOR SERVERS (Identity Toolkit API only, no
+ *                          website restriction). Not the POS web key: that one
+ *                          works only from the POS web address, so Google
+ *                          refuses it here. See docs/pos-marketplace-funnel.md.
  */
 
 // Anti brute-force on a stolen-token replay; mirrors the Google limiter.

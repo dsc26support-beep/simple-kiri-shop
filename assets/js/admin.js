@@ -30,6 +30,7 @@ async function init() {
   if (typeof ListingReviewAdmin !== 'undefined') ListingReviewAdmin.init();   // admin-listing-review.js
   if (typeof HeaderAdsAdmin !== 'undefined') HeaderAdsAdmin.init();   // admin-header-ads.js
   if (typeof SellerAppsAdmin !== 'undefined') SellerAppsAdmin.init(); // admin-seller-apps.js
+  if (typeof PosStoresAdmin !== 'undefined') PosStoresAdmin.init(); // admin-pos-stores.js
   if (typeof TxAdmin !== 'undefined') TxAdmin.init();                 // admin-tx.js
   if (typeof DeliveriesAdmin !== 'undefined') DeliveriesAdmin.init(); // admin-deliveries.js
   if (typeof CampaignsAdmin !== 'undefined') CampaignsAdmin.init(); // admin-campaigns.js

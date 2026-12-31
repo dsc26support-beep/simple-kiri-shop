@@ -63,6 +63,28 @@ function posHubEnabled() {
 
 function hubOff() { return fail('The POS & Integrations feature is not switched on yet.'); }
 
+/* ---- One store switched off by Mwakete (owner's decision, 31 Dec 2026) ----
+ * Two switches, both must be on: POS_HUB for the whole marketplace, and Owners.PosSwitch for one store. An empty cell
+ * means on, so every store starts on and no existing row changes. Only an admin sets it (actionAdminSetPosStore).
+ * Every action* function of the POS files must ask: hubOffFor(owner) with a seller's session, or posStoreOn(row) once a
+ * signed request has shown whose store it is. tests/test-pos-store-switch.js fails when a new one forgets. */
+function posStoreOn(ownerRow) {
+  return String((ownerRow && ownerRow.PosSwitch) || '').trim().toLowerCase() !== 'off';
+}
+
+/** Null when this store may use POS & Integrations, else the answer to send. */
+function hubOffFor(ownerRow) {
+  if (!posHubEnabled()) return hubOff();
+  return posStoreOn(ownerRow) ? null : hubStoreOff();
+}
+
+/** The same code as the main switch, so a till that does not know about the store switch says it is off as well. */
+function hubStoreOff() {
+  var f = hubPushFail('not_enabled', 'Mwakete has switched off POS & Integrations for this store. Your store, products and orders on mwakete.com are not affected. Contact Mwakete to switch it on again.');
+  f.scope = 'store';
+  return f;
+}
+
 /* ==================== Sheets ==================== */
 
 var hubColumnsChecked = {};
@@ -255,6 +277,7 @@ function hubInvalidateExportCache(ownerId) {
 
 function actionPosHubStatus(owner) {
   if (!posHubEnabled()) return ok({ enabled: false });
+  if (!posStoreOn(owner)) return ok({ enabled: false, storeOff: true, message: hubStoreOff().error });
   var sheet = SpreadsheetApp.getActive().getSheetByName('InventoryConnections');
   var mine = sheet ? sheetToObjects(sheet).filter(function (c) { return c.OwnerId === owner.OwnerId && c.Status !== 'disconnected' && c.Type !== 'posTill'; }) : []; // tills: actionListPosTills
   var connections = mine.map(function (row) {
@@ -280,7 +303,8 @@ function actionPosHubStatus(owner) {
 
 /** body: name, providerName, accountKey, rules. Returns the secret ONCE. */
 function actionCreatePosConnection(owner, body) {
-  if (!posHubEnabled()) return hubOff();
+  var off = hubOffFor(owner);
+  if (off) return off;
   var name = String(body.name || '').trim().slice(0, 80);
   if (name.length < 2) return fail('Give the connection a name, for example "Main shop till".');
   var providerName = String(body.providerName || '').trim().slice(0, 60) || 'My POS';
@@ -305,7 +329,8 @@ function actionCreatePosConnection(owner, body) {
 
 /** Replaces the secret (the old one stops working at once). Shown once. */
 function actionRotatePosSecret(owner, body) {
-  if (!posHubEnabled()) return hubOff();
+  var off = hubOffFor(owner);
+  if (off) return off;
   var row = hubConnectionRow(owner, body.connectionId);
   if (!row || row.Type !== 'pushApi' || row.Status === 'disconnected') return fail('That connection was not found.');
   var lock = LockService.getScriptLock();
@@ -324,7 +349,8 @@ function actionRotatePosSecret(owner, body) {
 
 /** body: connectionId, name?, rules?, webhookUrl?, locationMap?, providerName?, accountKey? */
 function actionUpdatePosConnection(owner, body) {
-  if (!posHubEnabled()) return hubOff();
+  var off = hubOffFor(owner);
+  if (off) return off;
   var lock = LockService.getScriptLock();
   lock.waitLock(30000);
   try {
@@ -362,7 +388,8 @@ function actionUpdatePosConnection(owner, body) {
 
 /** body: connectionId, state: 'pause' | 'resume' | 'disconnect'. */
 function actionSetPosConnectionState(owner, body) {
-  if (!posHubEnabled()) return hubOff();
+  var off = hubOffFor(owner);
+  if (off) return off;
   var state = String(body.state || '');
   if (['pause', 'resume', 'disconnect'].indexOf(state) === -1) return fail('Choose pause, resume or disconnect.');
   var lock = LockService.getScriptLock();
@@ -481,7 +508,8 @@ function hubStockContext(owner) {
 
 /** body: connectionId, externalVariantId?, externalProductId?, externalSku?, variantId, replace? */
 function actionSaveIntegrationMapping(owner, body) {
-  if (!posHubEnabled()) return hubOff();
+  var off = hubOffFor(owner);
+  if (off) return off;
   var lock = LockService.getScriptLock();
   lock.waitLock(30000);
   try {
@@ -517,7 +545,8 @@ function actionSaveIntegrationMapping(owner, body) {
 
 /** body: mappingId. The mapping is retired (kept for the audit trail). */
 function actionRetireIntegrationMapping(owner, body) {
-  if (!posHubEnabled()) return hubOff();
+  var off = hubOffFor(owner);
+  if (off) return off;
   var lock = LockService.getScriptLock();
   lock.waitLock(30000);
   try {
@@ -534,7 +563,8 @@ function actionRetireIntegrationMapping(owner, body) {
 
 /** body: connectionId?, status? ('active'|'review'|'retired'). */
 function actionListIntegrationMappings(owner, body) {
-  if (!posHubEnabled()) return hubOff();
+  var off = hubOffFor(owner);
+  if (off) return off;
   var ctx = hubStockContext(owner);
   var want = String((body && body.status) || '');
   var list = hubRows('IntegrationMappings').filter(function (m) {
@@ -1009,6 +1039,7 @@ function actionPosPush(body) {
     conn = hubConn(row);
     var owner = findRowById(getSheet('Owners'), 'OwnerId', conn.ownerId);
     if (!owner || owner.Status === 'closed') return hubPushFail('invalid_signature', 'The signature is not valid.');
+    if (!posStoreOn(owner)) return hubStoreOff();
     var nowStamp = nowIso();
     var patch = { lastSignalAt: nowStamp };
     if (!conn.settings.verifiedAt) patch.verifiedAt = nowStamp;
@@ -1085,7 +1116,8 @@ function hubPublicEvent(e) {
 
 /** body: connectionId?, status?, type?, q?, from?, to?, attentionOnly?, limit? */
 function actionListIntegrationEvents(owner, body) {
-  if (!posHubEnabled()) return hubOff();
+  var off = hubOffFor(owner);
+  if (off) return off;
   body = body || {};
   var q = String(body.q || '').trim().toLowerCase();
   var from = String(body.from || ''), to = String(body.to || '');
@@ -1106,7 +1138,8 @@ function actionListIntegrationEvents(owner, body) {
 
 /** body: eventId, action: 'retry' | 'accept_external' | 'keep_mwakete' | 'acknowledge', note? */
 function actionResolveIntegrationEvent(owner, body) {
-  if (!posHubEnabled()) return hubOff();
+  var off = hubOffFor(owner);
+  if (off) return off;
   var action = String(body.resolution || '');
   if (['retry', 'accept_external', 'keep_mwakete', 'acknowledge'].indexOf(action) === -1) return fail('Choose what to do with this item.');
   var lock = LockService.getScriptLock();
@@ -1166,7 +1199,8 @@ function actionResolveIntegrationEvent(owner, body) {
 
 /** body: connectionId?, from?, to?, limit? */
 function actionListExternalSales(owner, body) {
-  if (!posHubEnabled()) return hubOff();
+  var off = hubOffFor(owner);
+  if (off) return off;
   body = body || {};
   var list = hubRows('ExternalSales').filter(function (s) {
     return s.OwnerId === owner.OwnerId && (!body.connectionId || s.ConnectionId === body.connectionId) && (!body.from || String(s.OccurredAt) >= body.from) && (!body.to || String(s.OccurredAt) <= body.to + 'T23:59:59Z');
@@ -1176,4 +1210,57 @@ function actionListExternalSales(owner, body) {
     return { id: s.ExternalSaleId, connectionId: s.ConnectionId, provider: s.Provider, externalTxnId: s.ExternalTxnId, storeId: s.ExternalStoreId, occurredAt: s.OccurredAt, currency: s.Currency,
       total: Number(s.Total) || 0, refunded: Number(s.RefundedAmount) || 0, paymentMethod: s.PaymentMethod, paymentStatus: s.PaymentStatus, status: s.Status, stockApplied: s.StockApplied };
   }), total: list.length });
+}
+
+/* ==================== The switch for one store (admin) ==================== */
+
+/** Every open store (not the admin's own account, which is no shop): switched on or off, its tills and connections. Off first, then stores that use it, then by name. */
+function actionAdminListPosStores(owner) {
+  if (!isOwnerAdmin(owner)) return fail('Not authorized');
+  var use = {};
+  var sheet = SpreadsheetApp.getActive().getSheetByName('InventoryConnections');
+  (sheet ? sheetToObjects(sheet) : []).forEach(function (c) {
+    if (c.Status === 'disconnected' || (c.Type !== 'posTill' && c.Type !== 'pushApi')) return;
+    var u = use[c.OwnerId] || (use[c.OwnerId] = { tills: 0, systems: 0, lastSeenAt: '' });
+    if (c.Type === 'posTill') u.tills++; else u.systems++;
+    var seen = String(hubParse(c.SettingsJson, {}).lastSignalAt || '');
+    if (seen > u.lastSeenAt) u.lastSeenAt = seen;
+  });
+  var stores = sheetToObjects(getSheet('Owners')).filter(function (o) { return o.OwnerId && o.Status !== 'closed' && !isOwnerAdmin(o) && !isAdminNamedStore(o); }).map(function (o) {
+    var u = use[o.OwnerId] || { tills: 0, systems: 0, lastSeenAt: '' };
+    return { ownerId: o.OwnerId, storeName: o.StoreName, storeSlug: o.StoreSlug, on: posStoreOn(o), reason: String(o.PosSwitchReason || ''),
+      changedAt: o.PosSwitchAt instanceof Date ? o.PosSwitchAt.toISOString() : String(o.PosSwitchAt || ''), tills: u.tills, systems: u.systems, lastSeenAt: u.lastSeenAt };
+  }).sort(function (a, b) {
+    if (a.on !== b.on) return a.on ? 1 : -1;
+    var ua = a.tills + a.systems > 0, ub = b.tills + b.systems > 0;
+    if (ua !== ub) return ua ? -1 : 1;
+    return String(a.storeName).localeCompare(String(b.storeName));
+  });
+  return ok({ enabled: posHubEnabled(), stores: stores });
+}
+
+/** body: ownerId, on (true|false), reason (needed to switch off; admins only see it, the seller does not). */
+function actionAdminSetPosStore(owner, body) {
+  if (!isOwnerAdmin(owner)) return fail('Not authorized');
+  var on = body && body.on;
+  if (on !== true && on !== false) return fail('Say on or off.');
+  var reason = String((body && body.reason) || '').replace(/[\u0000-\u001f\u007f<>]/g, ' ').trim().slice(0, 300);
+  if (!on && reason.length < 3) return fail('Write a short reason. It is kept in the log; the seller does not see it.');
+  var lock = LockService.getScriptLock();
+  lock.waitLock(30000);
+  try {
+    var sheet = getSheet('Owners');
+    var row = findRowById(sheet, 'OwnerId', String(body.ownerId || ''));
+    if (!row || row.Status === 'closed') return fail('Store not found');
+    var was = posStoreOn(row);
+    if (was !== on) {
+      ['PosSwitch', 'PosSwitchReason', 'PosSwitchAt'].forEach(function (h) { ensureColumn(sheet, h); });
+      updateRowFromObject(sheet, row.__row, { PosSwitch: on ? '' : 'off', PosSwitchReason: reason, PosSwitchAt: nowIso() });
+      hubInvalidateExportCache(row.OwnerId);
+      appendAudit({ actorId: owner.OwnerId, actorRole: 'admin', action: on ? 'POS_STORE_ON' : 'POS_STORE_OFF', entityType: 'store', entityId: row.OwnerId, previous: was ? 'on' : 'off', next: on ? 'on' : 'off', reason: reason });
+    }
+    return ok({ ownerId: row.OwnerId, on: on });
+  } finally {
+    lock.releaseLock();
+  }
 }

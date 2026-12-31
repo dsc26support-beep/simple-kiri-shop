@@ -52,7 +52,7 @@ function posOutboxWanted(ownerId) {
     var key = 'v1:poshub:export:' + ownerId;
     var hit = cache.get(key);
     if (hit !== null && hit !== undefined) return hit === '1';
-    var yes = posHubEnabled() && hubExportConnections(ownerId).length > 0;
+    var yes = posHubEnabled() && hubExportConnections(ownerId).length > 0 && posStoreOn(findRowById(getSheet('Owners'), 'OwnerId', ownerId));
     cache.put(key, yes ? '1' : '0', 300);
     return yes;
   } catch (e) { return false; }
@@ -139,7 +139,12 @@ function runPosOutbox(onlyOwnerId) {
   if (!sheet) return 0;
   var started = Date.now();
   var now = nowIso();
-  var due = sheetToObjects(sheet).filter(function (o) { return o.Status === 'pending' && String(o.NextAttemptAt) <= now && (!onlyOwnerId || o.OwnerId === onlyOwnerId); })
+  var due = sheetToObjects(sheet).filter(function (o) { return o.Status === 'pending' && String(o.NextAttemptAt) <= now && (!onlyOwnerId || o.OwnerId === onlyOwnerId); });
+  if (!due.length) return 0;
+  // A store that Mwakete switched off: its messages wait. They do not fail, and take no place in this round.
+  var offStores = {};
+  sheetToObjects(getSheet('Owners')).forEach(function (r) { if (!posStoreOn(r)) offStores[r.OwnerId] = true; });
+  due = due.filter(function (o) { return !offStores[o.OwnerId]; })
     .sort(function (a, b) { return String(a.CreatedAt).localeCompare(String(b.CreatedAt)); }).slice(0, HUB_OUTBOX_BATCH);
   var done = 0;
   for (var i = 0; i < due.length; i++) {
@@ -176,7 +181,8 @@ function runPosOutbox(onlyOwnerId) {
 
 /** body: connectionId. Sends a signed "ping" to the seller's URL and remembers that it worked. Never returns the response. */
 function actionTestPosWebhook(owner, body) {
-  if (!posHubEnabled()) return hubOff();
+  var off = hubOffFor(owner);
+  if (off) return off;
   var row = hubConnectionRow(owner, body.connectionId);
   if (!row || row.Type !== 'pushApi' || row.Status === 'disconnected') return fail('That connection was not found.');
   var conn = hubConn(row);
@@ -201,7 +207,8 @@ function actionTestPosWebhook(owner, body) {
 
 /** body: connectionId?, status? */
 function actionListIntegrationOutbox(owner, body) {
-  if (!posHubEnabled()) return hubOff();
+  var off = hubOffFor(owner);
+  if (off) return off;
   body = body || {};
   var list = hubRows('IntegrationOutbox').filter(function (o) { return o.OwnerId === owner.OwnerId && (!body.connectionId || o.ConnectionId === body.connectionId) && (!body.status || o.Status === body.status); })
     .sort(function (a, b) { return String(b.CreatedAt).localeCompare(String(a.CreatedAt)); }).slice(0, 100);
@@ -213,7 +220,8 @@ function actionListIntegrationOutbox(owner, body) {
 
 /** body: outboxId. A dead or failed message goes back to the queue. */
 function actionRetryIntegrationOutbox(owner, body) {
-  if (!posHubEnabled()) return hubOff();
+  var off = hubOffFor(owner);
+  if (off) return off;
   var lock = LockService.getScriptLock();
   lock.waitLock(30000);
   try {
@@ -231,7 +239,8 @@ function actionRetryIntegrationOutbox(owner, body) {
 
 /** The seller presses "send now": the waiting messages for this seller go out immediately. */
 function actionSendIntegrationOutboxNow(owner) {
-  if (!posHubEnabled()) return hubOff();
+  var off = hubOffFor(owner);
+  if (off) return off;
   var sent = runPosOutbox(owner.OwnerId);
   return ok({ processed: sent });
 }
