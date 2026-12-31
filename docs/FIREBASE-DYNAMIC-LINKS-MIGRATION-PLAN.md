@@ -8,7 +8,7 @@
 | Shutdown date | **11 January 2027** (Google's FAQ, see [Sources](#sources)) |
 | Last updated | 31 December 2026 |
 | Audited version, marketplace | `52c7a95a5854c86611cd79f1e8e9be627305c406` (main, 812 tracked files) |
-| Current phase | Phase 4: **COMPLETE – AWAITING OWNER REVIEW** |
+| Current phase | Phase 5: **IN PROGRESS** |
 
 ## Roadmap
 
@@ -17,18 +17,18 @@
 | 1 | Mwakete marketplace audit | **APPROVED** (owner, 31 December 2026) |
 | 2 | Mwakete POS audit | **APPROVED** (owner, 31 December 2026) |
 | 3 | Shared Firebase and Google Apps Script backend audit | **APPROVED** (owner, 31 December 2026; owner's console checks still open, S7) |
-| 4 | Consolidated replacement architecture and migration design | **COMPLETE – AWAITING OWNER REVIEW** |
-| 5 | Isolated staging implementation and comprehensive testing | NOT STARTED |
+| 4 | Consolidated replacement architecture and migration design | **APPROVED** (owner, 31 December 2026) |
+| 5 | Isolated staging implementation and comprehensive testing | **IN PROGRESS** |
 | 6 | Controlled production migration and post-migration verification | NOT STARTED |
 
-**Approval:** Phases 1 to 3 are approved. Phase 4 is not approved yet. No phase starts without the owner's explicit words.
+**Approval:** Phases 1 to 4 are approved. No phase starts without the owner's explicit words.
 
 ## Safety rules (all phases until the owner says otherwise)
 
 - No production code change, deployment, or change to Firebase, Google Apps Script, Cloudflare, DNS or routing.
 - No change to accounts, sign-in, inventory, orders, payments or customer records. No link is deleted.
 - No package upgrades or installations, and no new paid provider without a stated need and the owner's approval.
-- Phases 1 to 4 may change this file only.
+- Phases 1 to 4 may change this file only. Phase 5 may build repairs A to D on draft branches (owner, 31 December 2026); nothing is merged or deployed.
 
 ---
 
@@ -573,6 +573,7 @@ Phase 5 needs the owner's permission to change code, because the safety rules fo
 | 31 Dec 2026 | Phase 1 approved, Phase 2 started | Owner |
 | 31 Dec 2026 | Phase 2 approved, Phase 3 started | Owner |
 | 31 Dec 2026 | Phase 3 approved, Phase 4 started (short version: plan the repairs only) | Owner |
+| 31 Dec 2026 | Phase 4 approved with its three recommendations (D7); build all four repairs as drafts | Owner |
 
 # Log
 
