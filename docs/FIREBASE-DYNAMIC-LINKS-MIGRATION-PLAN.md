@@ -8,20 +8,20 @@
 | Shutdown date | **11 January 2027** (Google's FAQ, see [Sources](#sources)) |
 | Last updated | 31 December 2026 |
 | Audited version, marketplace | `52c7a95a5854c86611cd79f1e8e9be627305c406` (main, 812 tracked files) |
-| Current phase | Phase 2: **COMPLETE – AWAITING OWNER REVIEW** |
+| Current phase | Phase 3: **IN PROGRESS** |
 
 ## Roadmap
 
 | Phase | What | Status |
 |---|---|---|
 | 1 | Mwakete marketplace audit | **APPROVED** (owner, 31 December 2026) |
-| 2 | Mwakete POS audit | **COMPLETE – AWAITING OWNER REVIEW** |
-| 3 | Shared Firebase and Google Apps Script backend audit | NOT STARTED |
+| 2 | Mwakete POS audit | **APPROVED** (owner, 31 December 2026) |
+| 3 | Shared Firebase and Google Apps Script backend audit | **IN PROGRESS** |
 | 4 | Consolidated replacement architecture and migration design | NOT STARTED |
 | 5 | Isolated staging implementation and comprehensive testing | NOT STARTED |
 | 6 | Controlled production migration and post-migration verification | NOT STARTED |
 
-**Approval:** Phase 1 is approved. Phase 2 is not approved yet. No phase starts without the owner's explicit words.
+**Approval:** Phases 1 and 2 are approved. No phase starts without the owner's explicit words.
 
 ## Safety rules (all phases until the owner says otherwise)
 
@@ -342,6 +342,7 @@ No immediate risk is known for the POS on 11 January 2027. The only open point i
 |---|---|---|
 | 31 Dec 2026 | Six phases, audit first, one approval per phase | Owner |
 | 31 Dec 2026 | Phase 1 approved, Phase 2 started | Owner |
+| 31 Dec 2026 | Phase 2 approved, Phase 3 started | Owner |
 
 # Log
 
