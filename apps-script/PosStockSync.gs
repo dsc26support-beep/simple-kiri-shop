@@ -14,6 +14,7 @@
  *                      request (same envelope as posPush / posBrandSync). For
  *                      any till, whoever is signed in on it. Off unless POS_HUB = on.
  *   posStockSyncOwner  the seller's normal owner session.
+ * Both need POS_HUB = on and the store itself not switched off (hubOffFor in IntegrationHub.gs).
  *
  * Payload: { type:'stock', changes:[{ id, variantId, delta }], rev }
  * Reply:   { rev, unchanged:true } when nothing differs from the till's rev, else
@@ -128,6 +129,8 @@ function posStockRound(owner, input, locationId, source) {
 }
 
 function actionPosStockSyncOwner(owner, body) {
+  var off = posHubEnabled() ? hubOffFor(owner) : hubPushFail('not_enabled', 'This feature is not switched on.');
+  if (off) return off;
   var input = posStockInput(body);
   if (input.error) return fail(input.error);
   if (rateLimitHit('ratelimit:posstock:own:' + owner.OwnerId, POS_STOCK_RATE_PER_MINUTE, 60)) return hubPushFail('rate_limited', 'Too many requests. Try again in a minute.');
@@ -164,6 +167,7 @@ function actionPosStockSync(body) {
   var conn = hubConn(row);
   var owner = findRowById(getSheet('Owners'), 'OwnerId', conn.ownerId);
   if (!owner || owner.Status === 'closed') return hubPushFail('invalid_signature', 'The signature is not valid.');
+  if (!posStoreOn(owner)) return hubStoreOff();
   var last = hubParseTime(conn.settings.lastSignalAt);
   if (!isFinite(last) || Date.now() - last > POS_STOCK_SIGNAL_EVERY_MS) {
     var stamp = nowIso();

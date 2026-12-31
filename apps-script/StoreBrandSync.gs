@@ -129,6 +129,7 @@ function actionPosBrandSync(body) {
     ensureColumn(ownersSheet, 'LogoUpdatedAt');
     var row = findRowById(ownersSheet, 'OwnerId', conn.ownerId);
     if (!row || row.Status === 'closed') return hubPushFail('invalid_signature', 'The signature is not valid.');
+    if (!posStoreOn(row)) return hubStoreOff();
     var stamp = nowIso();
     var patch = { lastSignalAt: stamp };
     if (!conn.settings.verifiedAt) patch.verifiedAt = stamp;

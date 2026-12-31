@@ -34,7 +34,8 @@ function posTillOrdersForget(connectionId) {
 }
 
 function actionSetPosTillOrders(owner, body) {
-  if (!posHubEnabled()) return hubOff();
+  var off = hubOffFor(owner);
+  if (off) return off;
   var on = body && body.on;
   if (on !== true && on !== false) return fail('Say on or off.');
   var row = hubConnectionRow(owner, body.connectionId);
@@ -102,9 +103,10 @@ function actionPosOpenOrders(body) {
   // A signature for another action must not open this one.
   var p = hubParse(payloadText, null);
   if (!p || typeof p !== 'object' || p.type !== 'orders') return hubPushFail('bad_payload', 'type must be orders.');
-  if (!posTillOrdersOn(connectionId)) return hubPushFail('orders_off', 'Online orders are not switched on for this till. The store owner can do that on mwakete.com, POS & Integrations.');
   var owner = findRowById(getSheet('Owners'), 'OwnerId', row.OwnerId);
   if (!owner || owner.Status === 'closed') return hubPushFail('invalid_signature', 'The signature is not valid.');
+  if (!posStoreOn(owner)) return hubStoreOff();
+  if (!posTillOrdersOn(connectionId)) return hubPushFail('orders_off', 'Online orders are not switched on for this till. The store owner can do that on mwakete.com, POS & Integrations.');
   var orders = posOpenOrdersOf(owner);
   return ok({ total: orders.length, orders: orders.slice(0, POS_ORDERS_MAX).map(posOpenOrder) });
 }

@@ -49,7 +49,8 @@ function posTillRows(owner) {
 
 /** Makes a code for the signed-in seller's own store. A new code replaces the last one. */
 function actionCreatePosTillCode(owner) {
-  if (!posHubEnabled()) return hubOff();
+  var off = hubOffFor(owner);
+  if (off) return off;
   if (rateLimitHit('ratelimit:postill:new:' + owner.OwnerId, 20, 600)) return hubPushFail('rate_limited', 'Too many codes. Wait a few minutes and try again.');
   if (posTillRows(owner).length >= POS_TILL_MAX) return fail('You can have up to ' + POS_TILL_MAX + ' tills. Remove one you no longer use first.');
   var cache = CacheService.getScriptCache();
@@ -83,6 +84,7 @@ function actionPairPosTill(body) {
     cache.remove(key); // used, whatever happens next
     var owner = findRowById(getSheet('Owners'), 'OwnerId', held.ownerId);
     if (!owner || owner.Status === 'closed') return wrong();
+    if (!posStoreOn(owner)) return hubStoreOff();
     if (posTillRows(owner).length >= POS_TILL_MAX) return fail('This store already has ' + POS_TILL_MAX + ' tills. Remove one on mwakete.com first.');
     var id = newId('till');
     var secret = hubNewSecret();
@@ -99,7 +101,7 @@ function actionPairPosTill(body) {
 }
 
 function actionListPosTills(owner) {
-  if (!posHubEnabled()) return ok({ enabled: false, tills: [] });
+  if (hubOffFor(owner)) return ok({ enabled: false, tills: [] });
   return ok({ enabled: true, tills: posTillRows(owner).map(function (row) {
     var s = hubParse(row.SettingsJson, {});
     return { connectionId: row.ConnectionId, name: String(row.Name || 'Till'), addedAt: row.CreatedAt || '', lastSeenAt: s.lastSignalAt || '', showOrders: posTillOrdersOn(row.ConnectionId) };
@@ -108,7 +110,8 @@ function actionListPosTills(owner) {
 
 /** The till can do nothing from this moment. Its past stock changes stay in the history. */
 function actionRemovePosTill(owner, body) {
-  if (!posHubEnabled()) return hubOff();
+  var off = hubOffFor(owner);
+  if (off) return off;
   var lock = LockService.getScriptLock();
   lock.waitLock(30000);
   try {

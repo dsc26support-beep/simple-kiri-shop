@@ -49,7 +49,8 @@ async function refreshAll() {
   if (!res.ok) { setStatus(res.error || 'Could not load. Try again.'); return; }
   setStatus('');   // the Loading message from the page's HTML
   hub = res;
-  show('hub-off', !res.enabled);
+  show('hub-off', !res.enabled && !res.storeOff);
+  show('hub-store-off', !res.enabled && !!res.storeOff); // by Mwakete, for this store only
   show('hub-main', !!res.enabled);
   if (!res.enabled) return;
   renderConnections();

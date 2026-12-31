@@ -112,6 +112,7 @@ const box = makeBox({
     ["v9", "p9", "own_b", "Std", 1, "", 7, "active"],
   ],
 });
+box.__props.POS_HUB = "on";
 const A = box.__sheets.Owners.objects()[0];
 const stock = (id) =>
   box.__sheets.Variants.objects().find((v) => v.VariantId === id).StockQty;
@@ -199,6 +200,8 @@ ok(
 box.updateRowFromObject(box.getSheet("Variants"), 2, { ReservedQty: 2 });
 ok("units held by online orders are reported", call([]).items[0].held === 2);
 
+box.__props.POS_HUB = "off";
+ok("the store's sign-in: refused while the hub is off", box.actionPosStockSyncOwner(A, { changes: [] }).code === "not_enabled");
 /* ---------- the signed door ---------- */
 const send = (conn, payload, o) => {
   o = o || {};

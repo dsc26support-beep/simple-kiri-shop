@@ -115,6 +115,8 @@ var PROTECTED_POST_ACTIONS = [
   'testSheetConnection', 'syncNow', 'listSyncConflicts', 'resolveSyncConflict',
   'listLocations', 'saveLocation', 'archiveLocation', 'transferStock', 'listSuppliers', 'saveSupplier', 'archiveSupplier', 'inventoryReport',
   'adminInventoryOverview',
+  // POS & Integrations on or off for one store (IntegrationHub.gs) - isOwnerAdmin-gated inside.
+  'adminListPosStores', 'adminSetPosStore',
   // Seller customer-engagement audiences (Engagement.gs) - owner session, this
   // store only; never exposes device/push data.
   'getStoreEngagementAudiences',
@@ -127,7 +129,7 @@ var PROTECTED_POST_ACTIONS = [
   'posHubStatus', 'createPosConnection', 'rotatePosSecret', 'updatePosConnection', 'setPosConnectionState', 'testPosWebhook',
   'listIntegrationMappings', 'saveIntegrationMapping', 'retireIntegrationMapping', 'listIntegrationEvents', 'resolveIntegrationEvent', 'listExternalSales',
   'listIntegrationOutbox', 'retryIntegrationOutbox', 'sendIntegrationOutboxNow',
-  // The same stock round for a till signed in to the store account (PosStockSync.gs). Needs the owner session, not POS_HUB.
+  // The same stock round for a till signed in to the store account (PosStockSync.gs). Needs the owner session, and both switches (hubOffFor).
   'posStockSyncOwner',
   // Linking tills with a one-time code (PosPairing.gs).
   'createPosTillCode', 'listPosTills', 'removePosTill', 'setPosTillOrders',
@@ -179,7 +181,7 @@ var CHAT_SUSTAINED_WINDOW_SECONDS = 60;
 // /exec?action=getVersion answers that in one click. Bump this whenever the
 // apps-script/ files change, then confirm the live URL echoes the new value
 // after redeploying (see README.md).
-var APP_VERSION = 'orders1-2026-12-31';
+var APP_VERSION = 'storeswitch1-2026-12-31';
 
 /**
  * Identity for chat rate limiting: a vendor calling with a session token is
@@ -770,6 +772,8 @@ function doPost(e) {
         case 'archiveSupplier': return jsonOut(actionArchiveSupplier(owner, body));
         case 'inventoryReport': return jsonOut(actionInventoryReport(owner, body));
         case 'adminInventoryOverview': return jsonOut(actionAdminInventoryOverview(owner));
+        case 'adminListPosStores': return jsonOut(actionAdminListPosStores(owner));
+        case 'adminSetPosStore': return jsonOut(actionAdminSetPosStore(owner, body));
         case 'posHubStatus': return jsonOut(actionPosHubStatus(owner));
         case 'createPosConnection': return jsonOut(actionCreatePosConnection(owner, body));
         case 'rotatePosSecret': return jsonOut(actionRotatePosSecret(owner, body));
