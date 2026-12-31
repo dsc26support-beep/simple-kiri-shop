@@ -170,7 +170,9 @@ owner/admin.html + admin-seller-apps.js  -->  SellerApplications.gs  admin-only 
 **Account states**
 
 - `Customers.Status = suspended`: every signed-in call is refused, and the
-  shopper cannot sign in.
+  shopper cannot sign in. Set on the admin page, **Shoppers** (`ShopperAdmin.gs`,
+  since 31 Dec 2026), which also ends their sessions, emails the reason and
+  keeps `ClosedAt`, `ClosedBy` and `ClosedNote`. No records are deleted.
 - `EmailVerified = 'false'`: the shopper can browse their profile but cannot
   order, book or message (`VERIFY_EMAIL_FIRST`). Only an explicit `'false'`
   blocks. Every existing row is unaffected.
@@ -260,8 +262,8 @@ in bulk.
      copied into `ProviderIdentities` the first time they use it. The
      `GoogleSub` column is left in place.
    - Seller hashes upgrade silently as each seller logs in.
-3. Optional: add a `Status` header to `Customers` if you ever need to suspend
-   a shopper. Type `suspended` in that shopper's row.
+3. Nothing to add for closing a shopper's account: the admin page adds the
+   `Status` column on first use.
 
 ## 6. Script Properties
 
@@ -455,9 +457,6 @@ stop being used.
 - **Facebook sign-in is not live.** It needs the owner to create the Meta app,
   which is a commitment made in Mwakete's name. The code is ready and fails
   closed.
-- **Admin UI to suspend shoppers.** Shopper suspension works on the server
-  (`Customers.Status`) but is set by hand in the sheet. It was left out to
-  keep this change smaller.
 - **Account self-deletion button.** Deletion is by email request
   (`data-deletion.html`). An automated delete would need decisions about
   order records sellers still need.

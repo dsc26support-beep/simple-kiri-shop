@@ -203,6 +203,10 @@ function runReminderSweep() {
     return !r.Reminded && !r.ConvertedOrderId && isWithinReminderLookback(r.CreatedAt) &&
       (now - new Date(r.CreatedAt).getTime()) >= REMINDER_DELAY_MS;
   });
+  if (dueCarts.length) {
+    var closedEmails = typeof closedShoppers === 'function' ? closedShoppers().emails : {}; // no reminders to a closed account (ShopperAdmin.gs)
+    dueCarts = dueCarts.filter(function (r) { return !closedEmails[normalizeEmail(r.Email)]; });
+  }
 
   if (dueCarts.length > 0) {
     // Loaded once for every due cart, not per-row - these reminders can

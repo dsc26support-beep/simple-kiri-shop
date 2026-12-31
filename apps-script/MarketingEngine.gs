@@ -78,7 +78,8 @@ function buildMarketingContext(cfg, now) {
   sheetToObjects(getSheet('Variants')).forEach(function (v) { variantProduct[v.VariantId] = v.ProductId; });
 
   var customers = sheetToObjects(getSheet('Customers')).filter(function (c) {
-    return c.CustomerId && String(c.EmailVerified) === 'true' && /@/.test(String(c.Email || ''));
+    return c.CustomerId && String(c.EmailVerified) === 'true' && /@/.test(String(c.Email || '')) &&
+      String(c.Status || '').toLowerCase() !== 'suspended'; // a closed account gets no offers (ShopperAdmin.gs)
   });
   var prefs = {};
   sheetToObjects(getSheet('MarketingPreferences')).forEach(function (p) { prefs[String(p.CustomerId)] = p; });

@@ -47,6 +47,7 @@
             <li><a href="#ov-heading">Overview</a></li>
             <li><a href="#admin-search-heading">Search</a></li>
             <li><a href="#sa-heading">New stores</a></li>
+            <li><a href="#sh-heading">Shoppers</a></li>
             <li><a href="#lr-heading">Listing review</a></li>
             <li><a href="#txa-heading">Order problems</a></li>
             <li><a href="#dlv-heading">Deliveries &amp; drivers</a></li>
@@ -134,6 +135,20 @@
           </div>
           <p id="sa-status" class="helper-text" role="status" aria-live="polite"></p>
           <div id="sa-list" class="sa-list"></div>
+        </section>
+
+        <!-- Close or reopen a shopper's account (admin-shoppers.js, backend
+             ShopperAdmin.gs). Checked again on the server, written to AuthEvents. -->
+        <section class="dash-section" aria-labelledby="sh-heading" id="shoppers">
+          <h2 id="sh-heading">Shoppers</h2>
+          <p class="helper-text">Close the account of someone who gave false details on purpose (see the <a href="../terms.html#fake-accounts">Terms</a>). A typing mistake or an old number is no reason: ask them to correct it.</p>
+          <form id="sh-form" class="sh-form" role="search" novalidate>
+            <div class="field"><label for="sh-q">Name, email or phone</label><input id="sh-q" type="search" maxlength="100" autocomplete="off"></div>
+            <div class="sa-actions"><button type="submit" class="btn btn-small btn-outline">Find shopper</button>
+              <button type="button" class="btn btn-small btn-outline" id="sh-closed-btn">Show closed accounts</button></div>
+          </form>
+          <p id="sh-status" class="helper-text" role="status" aria-live="polite"></p>
+          <div id="sh-list" class="sa-list"></div>
         </section>
 
         <!-- Listing checks review queue + category register (admin-listing-review.js,
@@ -520,6 +535,7 @@
   <script defer src="../assets/js/admin-listing-review.min.js"></script>
   <script defer src="../assets/js/admin-header-ads.min.js"></script>
   <script defer src="../assets/js/admin-seller-apps.min.js"></script>
+  <script defer src="../assets/js/admin-shoppers.min.js"></script>
   <script defer src="../assets/js/admin-pos-stores.min.js"></script>
   <script defer src="../assets/js/admin-tx.min.js"></script>
   <script defer src="../assets/js/dash-ui.min.js"></script>

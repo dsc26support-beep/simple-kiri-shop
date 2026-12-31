@@ -8270,6 +8270,16 @@ html.auth-signup .auth-divider {
   flex-wrap: wrap;
   gap: var(--space-2);
 }
+/* Admin: shoppers (admin-shoppers.js). */
+.sh-form { margin-bottom: var(--space-2); }
+.sh-closed {
+  padding: 1px 8px;
+  border-radius: 999px;
+  background: #fdeeed;
+  color: var(--color-danger);
+  font-size: 0.8rem;
+}
+.sh-warn { margin: 0 0 var(--space-2); color: var(--color-danger); font-weight: 600; }
 .register-gate .btn,
 .register-sent .btn {
   margin-top: var(--space-2);
