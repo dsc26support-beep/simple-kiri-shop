@@ -18,6 +18,8 @@ async function init() {
 
   document.getElementById('booking-list').addEventListener('change', onStatusChange);
   document.getElementById('bookings-load-more').addEventListener('click', onLoadMore);
+  document.getElementById('own-booking-form').addEventListener('submit', onAddOwn);
+  document.getElementById('own-listing').addEventListener('change', fitOwnForm);
   await loadBookings();
 }
 
@@ -34,9 +36,56 @@ async function loadBookings(opts) {
   }
   ownerBookings = res.bookings;
   bookingsHasMore = !!res.hasMore;
+  fillOwnListings(res.listings || []);
   statusEl.textContent = ownerBookings.length === 0 ? 'No booking requests yet.' : `${ownerBookings.length} of ${res.total} booking(s) shown.`;
   document.getElementById('bookings-load-more').classList.toggle('hidden', !bookingsHasMore);
   render();
+}
+
+/* ---------- a booking the seller took by phone or in the shop ---------- */
+
+let ownListings = [];
+function fillOwnListings(list) {
+  const select = document.getElementById('own-listing');
+  const chosen = select.value;
+  ownListings = list;
+  select.innerHTML = list.map((l) => `<option value="${escapeHtml(l.productId)}">${escapeHtml(l.name)}</option>`).join('');
+  if (list.some((l) => l.productId === chosen)) select.value = chosen;
+  document.getElementById('own-booking').hidden = !list.length;
+  fitOwnForm();
+}
+
+/** A rental has a pick-up and a return date, a service one day and a time. */
+function fitOwnForm() {
+  const service = isOwnService();
+  document.getElementById('own-start-label').textContent = service ? 'Day' : 'Pick-up date';
+  document.getElementById('own-end-field').hidden = service;
+  document.getElementById('own-time-field').hidden = !service;
+}
+const isOwnService = () => (ownListings.find((l) => l.productId === document.getElementById('own-listing').value) || {}).service === true;
+
+async function onAddOwn(e) {
+  e.preventDefault();
+  const value = (id) => document.getElementById(id).value.trim();
+  const errorEl = document.getElementById('own-error');
+  const service = isOwnService();
+  const start = value('own-start'), end = value('own-end'), time = value('own-time');
+  errorEl.textContent = service ? (!start || !time ? 'Choose a day and a time.' : '')
+    : !start || !end ? 'Choose a pick-up and a return date.' : start >= end ? 'Return date must be after pick-up date.' : '';
+  if (errorEl.textContent) return;
+  const asked = { productId: value('own-listing'), startDate: start, endDate: service ? start : end, startTime: service ? time : '', customerName: value('own-name') };
+  const done = setButtonBusy(document.getElementById('own-save'), 'Adding');
+  const res = await Api.post('addOwnBooking', Object.assign({ token: Auth.getToken(), requestId: sendOnceId('skiri_own_booking_try', asked) }, asked));
+  done();
+  if (res.ok || !/^Network error/.test(res.error || '')) sendOnceDone('skiri_own_booking_try');
+  if (!res.ok) {
+    errorEl.textContent = res.error || 'Could not add this booking.';
+    return;
+  }
+  const what = `${ownListings.find((l) => l.productId === asked.productId).name}, ${bookingWhenText(Object.assign({ service }, asked))}`;
+  ['own-start', 'own-end', 'own-time', 'own-name'].forEach((id) => { document.getElementById(id).value = ''; });
+  await loadBookings({ limit: ownerBookings.length + 1 });
+  document.getElementById('bookings-status').textContent = `Added: ${what}. Buyers can no longer ask for ${service ? 'this time' : 'these days'}. To free ${service ? 'it' : 'them'} again, set the booking to Cancelled.`;
 }
 
 function onLoadMore() {
@@ -71,14 +120,14 @@ function render() {
             ${statusControl}
           </div>
           <dl>
-            <dt>Listing</dt><dd>${escapeHtml(b.productName)} — ${escapeHtml(b.rateLabel)} (${formatMoney(b.ratePrice)})</dd>
+            <dt>Listing</dt><dd>${escapeHtml(b.productName)}${b.own ? ' (added by you)' : ` — ${escapeHtml(b.rateLabel)} (${formatMoney(b.ratePrice)})`}</dd>
             <dt>${b.service ? 'Day' : 'Dates'}</dt><dd>${escapeHtml(bookingWhenText(b))}</dd>
             ${b.total ? `<dt>Total</dt><dd><strong>${formatMoney(b.total)}</strong></dd>` : ''}
-            <dt>Customer</dt><dd>${escapeHtml(b.customerName)}</dd>
-            <dt>Phone</dt><dd>${escapeHtml(b.customerPhone)}</dd>
+            ${b.customerName ? `<dt>Customer</dt><dd>${escapeHtml(b.customerName)}</dd>` : ''}
+            ${b.customerPhone ? `<dt>Phone</dt><dd>${escapeHtml(b.customerPhone)}</dd>` : ''}
             ${b.customerEmail ? `<dt>Email</dt><dd>${escapeHtml(b.customerEmail)}</dd>` : ''}
             ${(b.island || b.village) ? `<dt>Location</dt><dd>${escapeHtml([b.village, b.island].filter(Boolean).join(', '))}</dd>` : ''}
-            <dt>Requested</dt><dd>${escapeHtml(new Date(b.createdAt).toLocaleString())}</dd>
+            <dt>${b.own ? 'Added' : 'Requested'}</dt><dd>${escapeHtml(new Date(b.createdAt).toLocaleString())}</dd>
             ${b.notes ? `<dt>Notes</dt><dd>${escapeHtml(b.notes)}</dd>` : ''}
           </dl>
         </article>
@@ -96,7 +145,8 @@ async function onStatusChange(e) {
   if (!BOOKING_TRANSITIONS[booking.status].includes(status)) return;
   // The buyer is told at once, so a slip of the finger is asked about first.
   const verb = { Confirmed: 'Confirm', Declined: 'Decline', Cancelled: 'Cancel' }[status];
-  if (!confirm(`${verb} the booking of ${booking.customerName} for ${booking.productName}, ${bookingWhenText(booking)}? The buyer gets an email.`)) {
+  if (!confirm(booking.own ? `Cancel your booking for ${booking.productName}, ${bookingWhenText(booking)}? Buyers can then ask for ${booking.service ? 'that time' : 'those days'} again.`
+    : `${verb} the booking of ${booking.customerName} for ${booking.productName}, ${bookingWhenText(booking)}? The buyer gets an email.`)) {
     e.target.value = booking.status;
     return;
   }
@@ -108,5 +158,5 @@ async function onStatusChange(e) {
     return;
   }
   await loadBookings({ limit: ownerBookings.length });
-  document.getElementById('bookings-status').textContent = `${status}. ` + (res.emailedBuyer ? 'We emailed the buyer.' : `Please tell the buyer: ${booking.customerPhone}.`);
+  document.getElementById('bookings-status').textContent = `${status}. ` + (booking.own ? `${booking.service ? 'That time is' : 'Those days are'} free again.` : res.emailedBuyer ? 'We emailed the buyer.' : `Please tell the buyer: ${booking.customerPhone}.`);
 }
