@@ -272,7 +272,7 @@ async function onResend(e) {
   errorEl.textContent = '';
   if (!pending[which]) return;
   const busyDone = setButtonBusy(btn, 'Sending');
-  const res = await Api.post('resendCustomerCode', { pendingToken: pending[which] });
+  const res = await Api.post('resendCustomerCode', { pendingToken: pending[which], next: getQueryParam('next') || undefined });
   busyDone();
   if (!res.ok) {
     errorEl.textContent = res.error || 'Could not send the code again. Please try again.';
@@ -328,7 +328,9 @@ async function onLoginRequest(e) {
     return;
   }
   showLoginCode('login', res.pendingToken, res.sentTo || email, 'sign in', res.resendAfterSeconds);
-  document.getElementById('login-code-hint').textContent = 'We emailed a sign-in link to ' + (res.sentTo || email) + '.';
+  document.getElementById('login-code-hint').textContent = 'We emailed a sign-in link to ' + (res.sentTo || email) + '.' +
+    // Always said, whoever it is: the page may not tell whether an email has an account.
+    ' New to Mwakete? Then that email has no code but a link to create your account.';
 }
 
 function showLoginCode(mode, pendingToken, sentTo, doing, resendAfter) {
@@ -385,7 +387,7 @@ async function onSignupRequest(e) {
   if (password.length < PASSWORD_MIN) { errorEl.textContent = PASSWORD_PROBLEM; return; }
   const btn = e.target.querySelector('button[type="submit"]');
   const busyDone = setButtonBusy(btn, 'Sending');
-  const res = await Api.post('registerCustomer', { name, email, password });
+  const res = await Api.post('registerCustomer', { name, email, password, next: getQueryParam('next') || undefined });
   busyDone();
   if (!res.ok) {
     errorEl.textContent = res.error || 'Could not send a code. Please try again.';

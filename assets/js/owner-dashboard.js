@@ -153,6 +153,12 @@ function renderRecent(list) {
 function renderAlerts(res) {
   const k = res.kpis;
   const items = [];
+  // A new store first of all needs something to sell: said at the top. Then the call that keeps it.
+  document.getElementById('dash-start').hidden = !(k.activeProducts === 0 && !k.heldProducts);
+  const check = res.storeCheck || {};
+  if (check.status === 'unchecked' && check.daysLeft != null) items.push(['warning', check.daysLeft > 0
+    ? `Call Mwakete within ${check.daysLeft} day${check.daysLeft === 1 ? '' : 's'}, or your store is removed`
+    : 'Call Mwakete now, or your store is removed', 'tel:73052765']);
   (res.problems || []).forEach((p) => items.push(['danger', `Problem reported on order ${p.orderId}: ${p.category}`, `../order-room.html?order=${encodeURIComponent(p.orderId)}&as=seller`]));
   (res.lowStock || []).forEach((s) => items.push([s.health === 'out' ? 'danger' : 'warning',
     `${s.health === 'out' ? 'Out of stock' : 'Low stock'}: ${s.name}${s.label ? ' - ' + s.label : ''} (${s.available} left)`, 'inventory.html']));

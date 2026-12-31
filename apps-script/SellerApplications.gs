@@ -54,14 +54,19 @@ function notifySellerApplication(owner, kind) {
   var base = siteBaseUrl();
   var portal = base ? base + '/owner/login.html' : '';
   var note = owner.ReviewNote ? '\n\nNote from Mwakete: ' + owner.ReviewNote : '';
+  // One sign-in (2 Nov 2026): a store has no username or password of its own.
+  var signIn = 'Sign in with your Mwakete account (' + owner.Email + ')' + (portal ? ': ' + portal : '.');
   var lines = {
     opened: ['Your Mwakete store is open',
       'Welcome to Mwakete - "' + owner.StoreName + '" is open.\n\n' +
-      'Add your products and delivery options, and shoppers can find you straight away. ' +
-      'Log in with the store username and password you chose' + (portal ? ': ' + portal : '.')],
+      'What to do now:\n' +
+      '1. Finish Settings: logo, delivery and place.\n' +
+      '2. Add your first product. Shoppers can find you as soon as it is there.\n' +
+      '3. Call Mwakete within ' + STORE_EXPIRY_DAYS + ' days on ' + STORE_EXPIRY_PHONE + ', so we can confirm that your shop is real. A store that nobody has confirmed by then is removed.\n\n' +
+      signIn],
     approved: ['Your Mwakete store is approved',
       'Good news - "' + owner.StoreName + '" is approved.\n\n' +
-      'Log in with the store username and password you chose' + (portal ? ': ' + portal : '.') + note],
+      signIn + note],
     rejected: ['About your Mwakete seller application',
       'We could not approve "' + owner.StoreName + '" this time.' + note +
       '\n\nYou can fix what is needed and apply again from your Mwakete account.'],

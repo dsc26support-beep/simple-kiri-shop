@@ -28,6 +28,9 @@ async function init() {
   const owner = await Auth.guardOwnerAuth();
   if (!owner) return;
   Auth.showWholesalePendingNotice(owner);
+  document.getElementById('settings-store-type').textContent = 'Store type: ' +
+    ({ wholesaler: 'Wholesaler', distributor: 'Wholesaler', counter: 'Counter' }[owner.storeType] || 'Retailer') +
+    '. Only Mwakete can change it: call 73052765.';
 
   document.getElementById('store-name-label').textContent = shortStoreName(owner.storeName);
 
@@ -451,6 +454,26 @@ function findFirstInvalidSettingsField(village, villageSelectValue) {
   return null;
 }
 
+/** The reason next to the field itself: the line above the Save button is out of sight once we scroll there. */
+function showFieldProblem(invalid) {
+  clearFieldProblem();
+  const note = document.createElement('p');
+  note.id = 'settings-field-error';
+  note.className = 'form-error';
+  note.textContent = invalid.message;
+  const host = invalid.el.closest('.field') || invalid.el.closest('.delivery-method-row') || invalid.el;
+  host.before(note);
+  invalid.el.setAttribute('aria-describedby', note.id);
+  invalid.el.scrollIntoView({ behavior: 'smooth', block: 'center' });
+  if (typeof invalid.el.focus === 'function') invalid.el.focus({ preventScroll: true });
+}
+
+function clearFieldProblem() {
+  const old = document.getElementById('settings-field-error');
+  if (old) old.remove();
+  document.querySelectorAll('[aria-describedby="settings-field-error"]').forEach((el) => el.removeAttribute('aria-describedby'));
+}
+
 async function onSaveSettings(e) {
   e.preventDefault();
   const errorEl = document.getElementById('settings-error');
@@ -465,11 +488,11 @@ async function onSaveSettings(e) {
       ? document.getElementById('settings-village-other').value.trim()
       : villageSelectValue;
 
+  clearFieldProblem();
   const invalid = findFirstInvalidSettingsField(village, villageSelectValue);
   if (invalid) {
     errorEl.textContent = invalid.message;
-    invalid.el.scrollIntoView({ behavior: 'smooth', block: 'center' });
-    if (typeof invalid.el.focus === 'function') invalid.el.focus({ preventScroll: true });
+    showFieldProblem(invalid);
     return;
   }
 
