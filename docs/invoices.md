@@ -6,7 +6,7 @@ Sellers can send buyers an invoice, and buyers get a receipt when they pay.
 - **Document page:** `invoice.html` (with `assets/js/invoice-view.js`). Each document's link and QR code open it.
 - **Seller design screen:** `owner/invoices.html` (**Invoices** in the seller menu). It switches the feature on, picks the template and colours (with a live preview of the invoice and the receipt), and sets VAT, notes and business details.
 - **Checkout:** an **I need an invoice** tick box, shown only for a store that offers invoices.
-- **Seller's Orders:** a "Buyer asked for an invoice" flag, **Send invoice** (and **Send invoice again**), and links to the invoice and receipt.
+- **Seller's Orders:** links to the invoice and receipt, and **Send invoice again**. If the invoice could not be made by itself: a "Buyer asked for an invoice" flag and **Send invoice**.
 - **Order room:** both buyer and seller see the invoice and receipt links. The buyer is told the invoice is coming.
 
 ## How it works (owner decisions, Oct 2026)
@@ -14,7 +14,8 @@ Sellers can send buyers an invoice, and buyers get a receipt when they pay.
 | | |
 |---|---|
 | **Switching it on** | A store switches invoices and receipts on in Settings. It is off by default, so nothing changes for a store until it does. |
-| **Invoice** | **Only on request.** At checkout the buyer ticks **I need an invoice**, and the seller is told in the new-order email. The seller sends the invoice from the order, before the buyer pays. Sending again emails the same invoice; it never makes a new number. |
+| **Invoice** | **Only on request.** At checkout the buyer ticks **I need an invoice**. Since 31 Dec 2026 (owner) the invoice is then issued and emailed **automatically** when the order is placed, to the buyer's own account address, and the new-order email tells the seller its number. A delivery fee that is still open is printed as "To be agreed". Sending again emails the same invoice; it never makes a new number. |
+| **Cancelled order** | The invoice page then says **Cancelled**, nothing needs to be paid, also on a printed copy. The number stays used. |
 | **Receipt** | **Automatic when paid.** When the order becomes Paid, the receipt is issued and emailed to the buyer, once. It happens whether the seller changed the status in the dropdown or the order room's payment check confirmed it. Every order of a store with the feature on gets one, with or without an invoice. |
 | **Numbers** | Each store numbers its own: `INV-BONG-0001` and `RCT-BONG-0001`, counting up without repeating. The prefix comes from the store name and is unique across stores (a second "bong" becomes `BONG2`). It is kept once given. |
 | **Genuine check** | Every document has a random 40-character code. Its **QR code**, with the store logo in the middle, opens `invoice.html?d=<code>`, which shows the document exactly as Mwakete holds it under a **Genuine** banner. An unknown code says the document may be a fake. |

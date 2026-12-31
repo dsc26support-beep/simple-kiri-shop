@@ -106,7 +106,7 @@ function render() {
 
 /**
  * Invoices.gs: an invoice is only sent when the buyer ticked "I need an
- * invoice" at checkout; the receipt arrives by itself once the order is paid.
+ * invoice" at checkout, by itself when the order is placed (the button sends it again); the receipt arrives by itself once the order is paid.
  */
 function docsHtml(o) {
   const docs = o.documents || [];
