@@ -65,6 +65,7 @@ function renderProductCard(product, opts) {
   const priceText = formatPriceLabel(product.variants);
 
   if (isBookingListing(product)) {
+    const isService = listingTypeOf(product) === 'service';
     const availabilityBadge =
       product.available === false
         ? '<span class="availability-badge availability-badge--unavailable">Booked today</span>'
@@ -86,14 +87,19 @@ function renderProductCard(product, opts) {
           </div>
           <div class="booking-dates-row">
             <div class="booking-date-field">
-              <label class="booking-date-label" for="start-${pid}">Pick-up date</label>
-              <input id="start-${pid}" class="booking-start-input" type="date" aria-label="Pick-up date">
+              <label class="booking-date-label" for="start-${pid}">${isService ? 'Day' : 'Pick-up date'}</label>
+              <input id="start-${pid}" class="booking-start-input" type="date" aria-label="${isService ? 'Day' : 'Pick-up date'}">
             </div>
             <div class="booking-date-field">
-              <label class="booking-date-label" for="end-${pid}">Return date</label>
-              <input id="end-${pid}" class="booking-end-input" type="date" aria-label="Return date">
+              ${isService
+    ? `<label class="booking-date-label" for="time-${pid}">Time (optional)</label>
+              <input id="time-${pid}" class="booking-end-input" type="time" aria-label="Time (optional)">`
+    : `<label class="booking-date-label" for="end-${pid}">Return date</label>
+              <input id="end-${pid}" class="booking-end-input" type="date" aria-label="Return date">`}
             </div>
           </div>
+          ${takenText(product) ? `<p class="helper-text booking-taken">${escapeHtml(takenText(product))}</p>` : ''}
+          <p class="booking-estimate" id="estimate-${pid}" aria-live="polite"></p>
           <div class="booking-contact-fields">
             <label class="sr-only" for="name-${pid}">Your name</label>
             <input id="name-${pid}" class="booking-name-input" placeholder="Your name">
@@ -171,4 +177,10 @@ function renderProductCard(product, opts) {
       </div>
     </article>
   `;
+}
+
+/** The days of a rental that are gone: "Already taken: 5 Feb 2027 to 8 Feb 2027. The return day is free again." */
+function takenText(product) {
+  const list = (product.taken || []).slice(0, 6).map((r) => `${dayText(r.from)} to ${dayText(r.to)}`);
+  return list.length ? `Already taken: ${list.join(', ')}${product.taken.length > 6 ? ' and more' : ''}. The return day is free again.` : '';
 }

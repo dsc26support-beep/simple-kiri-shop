@@ -81,6 +81,7 @@ function listingTypeOfRow(p) {
   return 'product';
 }
 
+function isServiceListing(p) { return !!p && listingTypeOfRow(p) === 'service'; } // one day at a time; a rental runs from day to day
 function isBookingRow(p) {
   return listingTypeOfRow(p) !== 'product';
 }
@@ -777,7 +778,7 @@ function actionSearchProducts(params) {
         return true;
       });
 
-    var unavailableIds = unavailableProductIdsToday(matched.filter(isBookingRow).map(function (p) { return p.ProductId; }));
+    var unavailableIds = unavailableProductIdsToday(matched.filter(function (p) { return isBookingRow(p) && !isServiceListing(p); }).map(function (p) { return p.ProductId; }));
 
     return matched
       .map(function (p) {
@@ -892,7 +893,9 @@ function actionListProducts(params) {
     var variants = sheetToObjects(getSheet('Variants')).filter(function (v) {
       return v.OwnerId === owner.OwnerId && v.Status === 'active';
     });
-    var unavailableIds = unavailableProductIdsToday(products.filter(isBookingRow).map(function (p) { return p.ProductId; }));
+    var rentalIds = products.filter(function (p) { return isBookingRow(p) && !isServiceListing(p); }).map(function (p) { return p.ProductId; });
+    var unavailableIds = unavailableProductIdsToday(rentalIds);
+    var taken = takenDays(rentalIds);
     // One Reviews read for the whole store, not one per product.
     var ratings = productRatingIndex();
 
@@ -928,6 +931,7 @@ function actionListProducts(params) {
           reviewCount: (ratings[p.ProductId] || {}).count || 0
         };
         if (isBookingRow(p)) product.available = !unavailableIds[p.ProductId];
+        if (taken[p.ProductId]) product.taken = taken[p.ProductId].slice(0, 20);
         return product;
         } catch (err) {
           try { Logger.log('actionListProducts skipped product ' + (p && p.ProductId) + ': ' + err); } catch (ignored) {}

@@ -10,28 +10,114 @@
  * that's actually enforced.
  */
 
+var BOOKING_PHONE_ERROR = 'Local phone numbers must start with 730 or 630. For an overseas number, include your country code.';
 var VALID_BOOKING_STATUSES = ['Pending', 'Confirmed', 'Declined', 'Cancelled'];
 var BOOKING_TRANSITIONS = {
   Pending: ['Confirmed', 'Declined'],
   Confirmed: ['Cancelled']
 };
 
-/** Half-open interval overlap: true iff [aStart,aEnd) and [bStart,bEnd) share any day. */
+/**
+ * A booking's day as 'YYYY-MM-DD', whatever the sheet made of it: Google Sheets turns a written '2027-02-05' into a real
+ * date at midnight in Kiribati. Compared with a day as text, that is half a day off: a free day was refused, and the edit
+ * form could not show the date (31 Dec 2026). So every reader goes through here, and days are compared as text.
+ */
+function bookingDay(v) { return headerAdDay(v); }
+
+/** Today in Kiribati, not in London. */
+function bookingToday() { return headerAdToday(); }
+
+/** Half-open interval overlap: true iff [aStart,aEnd) and [bStart,bEnd) share any day. The return day is free again. */
 function datesOverlap(aStart, aEnd, bStart, bEnd) {
-  return new Date(aStart) < new Date(bEnd) && new Date(bStart) < new Date(aEnd);
+  return bookingDay(aStart) < bookingDay(bEnd) && bookingDay(bStart) < bookingDay(aEnd);
 }
+
+/** '09:30' or ''. Kept in the sheet as '09h30', which Sheets leaves alone; '09:30' would become a date in 1899. */
+function bookingTime(v) {
+  var m = /^([01]\d|2[0-3])[h:]([0-5]\d)$/.exec(String(v == null ? '' : v).trim());
+  return m ? m[1] + ':' + m[2] : '';
+}
+
+/**
+ * Can these two not both be confirmed? Rentals: a shared day. Services: the same day at the same time - a person can do
+ * several jobs on one day, so a day alone is no clash.
+ */
+function bookingsClash(service, a, b) {
+  if (!service) return datesOverlap(a.StartDate, a.EndDate, b.StartDate, b.EndDate);
+  var t = bookingTime(a.StartTime);
+  return !!t && t === bookingTime(b.StartTime) && bookingDay(a.StartDate) === bookingDay(b.StartDate);
+}
+
+/**
+ * What the whole booking costs, or null when only the seller can say. The rate is the seller's own words ("Per day",
+ * "per week"), so only plain ones are counted: never a guess. product-page.js shows the same sum before sending.
+ */
+function bookingTotal(label, price, startDate, endDate, service) {
+  var l = String(label || '').toLowerCase();
+  if (service || /[\d\u00bd]|half|hour|person|month/.test(l) || !(Number(price) > 0)) return null;
+  var days = Math.round((Date.parse(bookingDay(endDate)) - Date.parse(bookingDay(startDate))) / 86400000);
+  if (!(days > 0)) return null;
+  if (/\b(week|weeks|weekly)\b/.test(l)) return days % 7 === 0 ? roundMoney(price * days / 7) : null;
+  return /\b(day|days|daily|night|nights)\b/.test(l) ? roundMoney(price * days) : null;
+}
+
+/** '5 Feb 2027' */
+function bookingDayText(v) {
+  var p = bookingDay(v).split('-');
+  return p.length === 3 ? Number(p[2]) + ' ' + ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'][Number(p[1]) - 1] + ' ' + p[0] : '';
+}
+
+/** 'Toyota Hilux, 5 Feb 2027 to 8 Feb 2027' and the lines both mails share. */
+function bookingLines(b, service) {
+  var time = bookingTime(b.StartTime);
+  var total = bookingTotal(b.RateLabel, b.RatePrice, b.StartDate, b.EndDate, service);
+  return b.ProductName + '\n' +
+    (service ? 'Day: ' + bookingDayText(b.StartDate) + (time ? ' at ' + time : ' (no time given)')
+      : 'Pick-up: ' + bookingDayText(b.StartDate) + '\nReturn: ' + bookingDayText(b.EndDate)) + '\n' +
+    'Rate: ' + b.RateLabel + ', ' + orderMoney(b.RatePrice) + '\n' +
+    'Total: ' + (total == null ? 'the seller says' : orderMoney(total)) + '\n';
+}
+
+/** To the seller: a new request, or one that the buyer changed. */
+function mailSellerBooking(owner, b, service, changed) {
+  if (!owner || !owner.Email) return false;
+  return sendAppEmail(owner.Email, (changed ? 'Booking request changed: ' : 'New booking request: ') + b.ProductName + ' - ' + b.CustomerName,
+    (changed ? 'The buyer changed their booking request. It now reads:' : 'You have a new booking request on Mwakete.') + '\n\n' + bookingLines(b, service) +
+    '\nBuyer: ' + b.CustomerName + '\nPhone: ' + b.CustomerPhone + '\n' + (b.Notes ? 'Notes: ' + b.Notes + '\n' : '') +
+    '\nThe buyer waits for your answer. Confirm or decline it' + (siteBaseUrl() ? ': ' + siteBaseUrl() + '/owner/bookings.html' : ' under Bookings in your store.'));
+}
+
+/** To the buyer. status: '' when just sent, else what the seller chose. */
+function mailBuyerBooking(owner, b, service, status) {
+  if (!b.CustomerEmail || !owner) return false;
+  var pay = paymentOptionsOf(owner).labels;
+  var head = {
+    '': 'We sent your booking request to ' + owner.StoreName + '. It is not confirmed yet: you get an email when they answer.',
+    Confirmed: 'Good news: ' + owner.StoreName + ' confirmed your booking.',
+    Declined: owner.StoreName + ' cannot take this booking. Try other days, or ask them.',
+    Cancelled: owner.StoreName + ' cancelled this booking. Please contact them if you did not expect that.'
+  }[status || ''];
+  var subject = { '': 'Your booking request', Confirmed: 'Booking confirmed', Declined: 'Booking declined', Cancelled: 'Booking cancelled' }[status || ''];
+  return sendAppEmail(b.CustomerEmail, subject + ': ' + b.ProductName,
+    'Hi ' + b.CustomerName + ',\n\n' + head + '\n\n' + bookingLines(b, service) +
+    (status === 'Confirmed' ? '\nHow to pay: ' + (pay.length ? 'this seller takes ' + pay.join(', ') + '. ' : '') + 'Ask the seller which account or number to use. You pay the seller, not Mwakete.\n' : '') +
+    (owner.Phone ? 'Call the seller: ' + owner.Phone + '\n' : '') +
+    (siteBaseUrl() ? '\nYour bookings: ' + siteBaseUrl() + '/customer-dashboard.html#my-bookings\n' : '') +
+    (status === 'Declined' || status === 'Cancelled' ? '' : 'To cancel, message the seller.\n'));
+}
+
+function bookingProduct(productId) { return findRowById(getSheet('Products'), 'ProductId', productId); }
 
 // Abuse guard against nonsensical date ranges, not a real product
 // constraint - see actionCreateBookingRequest's rate-limiting comment.
 var BOOKING_DATE_MAX_FUTURE_MS = 2 * 365 * 24 * 60 * 60 * 1000;
 
-function validateBookingDates(startDate, endDate) {
-  var start = new Date(startDate);
-  var end = new Date(endDate);
-  if (isNaN(start.getTime()) || isNaN(end.getTime())) return fail('Please provide valid start and end dates');
-  if (start >= end) return fail('End date must be after start date');
-  if (start < new Date(new Date().toDateString())) return fail('Start date cannot be in the past');
-  if (start.getTime() - Date.now() > BOOKING_DATE_MAX_FUTURE_MS) return fail('Start date is too far in the future');
+function validateBookingDates(startDate, endDate, service) {
+  var start = bookingDay(startDate), end = bookingDay(endDate);
+  if (!start || !end || isNaN(Date.parse(start)) || isNaN(Date.parse(end))) return fail('Please provide valid start and end dates');
+  if (service ? start > end : start >= end) return fail('End date must be after start date');
+  if (start < bookingToday()) return fail('Start date cannot be in the past');
+  if (Date.parse(start) - Date.now() > BOOKING_DATE_MAX_FUTURE_MS) return fail('Start date is too far in the future');
   return null;
 }
 
@@ -49,19 +135,27 @@ function validateBookingDates(startDate, endDate) {
  * a store with nothing to check.
  */
 function unavailableProductIdsToday(productIds) {
-  var unavailable = {};
-  if (!productIds || productIds.length === 0) return unavailable;
-  var sheet = SpreadsheetApp.getActive().getSheetByName('Bookings');
-  if (!sheet) return unavailable;
-
-  var todayStr = new Date().toISOString().slice(0, 10);
-  var tomorrowStr = new Date(Date.now() + 24 * 60 * 60 * 1000).toISOString().slice(0, 10);
-  sheetToObjects(sheet).forEach(function (b) {
-    if (b.Status !== 'Confirmed') return;
-    if (productIds.indexOf(b.ProductId) === -1) return;
-    if (datesOverlap(todayStr, tomorrowStr, b.StartDate, b.EndDate)) unavailable[b.ProductId] = true;
+  var today = bookingToday(), unavailable = {}, taken = takenDays(productIds);
+  Object.keys(taken).forEach(function (id) {
+    if (taken[id].some(function (r) { return r.from <= today && today < r.to; })) unavailable[id] = true;
   });
   return unavailable;
+}
+
+/** The days that are gone, per rental: { productId: [{ from, to }] }, soonest first, days only - never whose they are. */
+function takenDays(productIds) {
+  var out = {};
+  if (!productIds || productIds.length === 0) return out;
+  var sheet = SpreadsheetApp.getActive().getSheetByName('Bookings');
+  if (!sheet) return out;
+  var today = bookingToday();
+  sheetToObjects(sheet).forEach(function (b) {
+    if (b.Status !== 'Confirmed' || productIds.indexOf(b.ProductId) === -1) return;
+    var to = bookingDay(b.EndDate);
+    if (to > today) (out[b.ProductId] = out[b.ProductId] || []).push({ from: bookingDay(b.StartDate), to: to });
+  });
+  Object.keys(out).forEach(function (id) { out[id].sort(function (x, y) { return x.from < y.from ? -1 : 1; }); });
+  return out;
 }
 
 /**
@@ -89,6 +183,7 @@ function actionCreateBookingRequest(body) {
   var customerName = String(body.customerName || '').trim();
   var customerPhone = String(body.customerPhone || '').trim();
   if (!customerName || !customerPhone) return fail('Name and phone number are required');
+  if (!isCustomerPhoneValid(customerPhone)) return fail(BOOKING_PHONE_ERROR);
   var nameErr = capLength(customerName, 100, 'Name');
   if (nameErr) return nameErr;
   var phoneErr = capLength(customerPhone, 30, 'Phone number');
@@ -101,16 +196,27 @@ function actionCreateBookingRequest(body) {
   if (notesErr) return notesErr;
   if (!body.productId || !body.variantId) return fail('A rate/product selection is required');
 
-  var dateErr = validateBookingDates(body.startDate, body.endDate);
-  if (dateErr) return dateErr;
+  // Retry safety, as for orders (Orders.gs): the same request sent again gets the first answer, never a second request.
+  var requestId = cleanRequestId(body.requestId);
+  var cacheKey = requestId ? 'idem:booking:' + slug + ':' + requestId : '';
+  var cache = CacheService.getScriptCache();
+  var response, row, service;
 
   var lock = LockService.getScriptLock();
   lock.waitLock(30000);
   try {
+    var seen = cacheKey ? cache.get(cacheKey) : null;
+    if (seen) { try { var prior = JSON.parse(seen); prior.replayed = true; return prior; } catch (e) { /* fall through */ } }
     var product = sheetToObjects(getSheet('Products')).filter(function (p) {
       return p.ProductId === body.productId && p.OwnerId === owner.OwnerId && p.Status === 'active';
     })[0];
     if (!product || !isBookingRow(product)) return fail('This listing is not available for booking');
+    service = isServiceListing(product);
+    // One day for a service. A page from before that still sends two.
+    var startDate = bookingDay(body.startDate), endDate = bookingDay(body.endDate) || (service ? startDate : '');
+    var startTime = service ? bookingTime(body.startTime) : '';
+    var dateErr = validateBookingDates(startDate, endDate, service);
+    if (dateErr) return dateErr;
 
     var variant = sheetToObjects(getSheet('Variants')).filter(function (v) {
       return v.VariantId === body.variantId && v.ProductId === product.ProductId && v.Status === 'active';
@@ -123,15 +229,16 @@ function actionCreateBookingRequest(body) {
     // Pending requests - multiple customers can have pending requests for
     // the same window, the vendor picks one at confirm time.
     var bookingsSheet = getSheet('Bookings');
+    ensureColumn(bookingsSheet, 'StartTime');
+    var wanted = { StartDate: startDate, EndDate: endDate, StartTime: startTime };
     var conflictsConfirmed = sheetToObjects(bookingsSheet).some(function (b) {
-      return b.ProductId === product.ProductId && b.Status === 'Confirmed' &&
-        datesOverlap(body.startDate, body.endDate, b.StartDate, b.EndDate);
+      return b.ProductId === product.ProductId && b.Status === 'Confirmed' && bookingsClash(service, wanted, b);
     });
-    if (conflictsConfirmed) return fail('Those dates are already booked. Please choose different dates.');
+    if (conflictsConfirmed) return fail(service ? 'That time is already booked. Please choose another time.' : 'Those dates are already booked. Please choose different dates.');
 
     var bookingId = newId('bkg');
     var now = nowIso();
-    appendRowFromObject(bookingsSheet, {
+    row = {
       BookingId: bookingId,
       OwnerId: owner.OwnerId,
       StoreSlug: slug,
@@ -146,25 +253,36 @@ function actionCreateBookingRequest(body) {
       Island: body.island || '',
       Village: body.village || '',
       Notes: body.notes || '',
-      StartDate: body.startDate,
-      EndDate: body.endDate,
+      StartDate: startDate,
+      EndDate: endDate,
+      StartTime: startTime.replace(':', 'h'),
       Status: 'Pending',
       CreatedAt: now,
       UpdatedAt: now
-    });
+    };
+    appendRowFromObject(bookingsSheet, row);
 
-    return ok({
+    response = ok({
       bookingId: bookingId,
       status: 'Pending',
       productName: product.Name,
       rateLabel: variant.Label,
       ratePrice: Number(variant.Price),
-      startDate: body.startDate,
-      endDate: body.endDate
+      startDate: startDate,
+      endDate: endDate,
+      startTime: startTime,
+      total: bookingTotal(variant.Label, variant.Price, startDate, endDate, service),
+      emailedBuyer: false
     });
+    if (cacheKey) { try { cache.put(cacheKey, JSON.stringify(response), 3600); } catch (e) { /* best effort */ } }
   } finally {
     lock.releaseLock();
   }
+  // Outside the lock: a mail can be slow, and it must not hold up or undo a request that is safely written.
+  mailSellerBooking(owner, row, service, false);
+  response.emailedBuyer = mailBuyerBooking(owner, row, service, '');
+  if (cacheKey) { try { cache.put(cacheKey, JSON.stringify(response), 3600); } catch (e) { /* best effort */ } }
+  return response;
 }
 
 /**
@@ -182,6 +300,9 @@ function actionListOwnerBookings(owner, body) {
   var allBookings = sheetToObjects(getSheet('Bookings')).filter(function (b) { return b.OwnerId === owner.OwnerId; });
   allBookings.sort(function (a, b) { return new Date(b.CreatedAt) - new Date(a.CreatedAt); });
 
+  var types = {}; // which listings are services
+  sheetToObjects(getSheet('Products')).forEach(function (p) { if (p.OwnerId === owner.OwnerId) types[p.ProductId] = isServiceListing(p); });
+
   var confirmedByProduct = {};
   allBookings.forEach(function (b) {
     if (b.Status !== 'Confirmed') return;
@@ -196,7 +317,7 @@ function actionListOwnerBookings(owner, body) {
     var overlapsConfirmed = false;
     if (b.Status === 'Pending') {
       overlapsConfirmed = (confirmedByProduct[b.ProductId] || []).some(function (c) {
-        return c.BookingId !== b.BookingId && datesOverlap(b.StartDate, b.EndDate, c.StartDate, c.EndDate);
+        return c.BookingId !== b.BookingId && bookingsClash(types[b.ProductId], b, c);
       });
     }
     return {
@@ -211,8 +332,11 @@ function actionListOwnerBookings(owner, body) {
       island: b.Island,
       village: b.Village,
       notes: b.Notes,
-      startDate: b.StartDate,
-      endDate: b.EndDate,
+      startDate: bookingDay(b.StartDate),
+      endDate: bookingDay(b.EndDate),
+      startTime: bookingTime(b.StartTime),
+      service: !!types[b.ProductId],
+      total: bookingTotal(b.RateLabel, b.RatePrice, b.StartDate, b.EndDate, types[b.ProductId]),
       status: b.Status,
       overlapsConfirmed: overlapsConfirmed,
       createdAt: b.CreatedAt
@@ -238,7 +362,7 @@ function actionUpdateBookingStatus(owner, body) {
     // same reasoning actionUpdateOrderStatus itself relies on for skipping a
     // lock entirely.
     updateRowFromObject(sheet, existing.__row, { Status: body.status, UpdatedAt: nowIso() });
-    return ok({});
+    return bookingAnswered(owner, existing, body.status);
   }
 
   // This is the actual double-booking guarantee. Re-check for a conflicting
@@ -254,15 +378,21 @@ function actionUpdateBookingStatus(owner, body) {
   var lock = LockService.getScriptLock();
   lock.waitLock(30000);
   try {
+    var service = isServiceListing(bookingProduct(existing.ProductId));
     var conflict = sheetToObjects(sheet).some(function (b) {
-      return b.ProductId === existing.ProductId && b.Status === 'Confirmed' && b.BookingId !== existing.BookingId &&
-        datesOverlap(existing.StartDate, existing.EndDate, b.StartDate, b.EndDate);
+      return b.ProductId === existing.ProductId && b.Status === 'Confirmed' && b.BookingId !== existing.BookingId && bookingsClash(service, existing, b);
     });
     if (conflict) return fail('These dates were just confirmed for another booking - please decline this request instead.');
 
     updateRowFromObject(sheet, existing.__row, { Status: 'Confirmed', UpdatedAt: nowIso() });
-    return ok({});
   } finally {
     lock.releaseLock();
   }
+  return bookingAnswered(owner, existing, 'Confirmed');
+}
+
+/** After the seller's answer: the shop shows the right free days again, and the buyer hears it. */
+function bookingAnswered(owner, booking, status) {
+  invalidateCache([storeProductsCacheKey(owner.StoreSlug)]);
+  return ok({ emailedBuyer: mailBuyerBooking(owner, booking, isServiceListing(bookingProduct(booking.ProductId)), status) });
 }

@@ -389,6 +389,8 @@ async function loadBookings(opts) {
   allBookings = res.bookings || [];
   renderBookingFilters();
   renderBookings();
+  // From "See your request" or an email: the list above has pushed this section down since the page opened.
+  if (location.hash === '#my-bookings' && !opts) document.getElementById('my-bookings').scrollIntoView({ block: 'start' });
 }
 
 function renderBookingFilters() {
@@ -433,8 +435,9 @@ function renderBookings() {
 
 function bookingRow(b) {
   const id = escapeHtml(b.bookingId);
-  const dates = [b.startDate, b.endDate].filter(Boolean).map(dashDate).filter(Boolean).join(' \u2192 ');
-  const meta = [escapeHtml(shortStoreName(b.storeName) || b.storeSlug || ''), escapeHtml(dates)]
+  const cost = b.total ? formatMoney(b.total) : b.ratePrice ? `${b.rateLabel}, ${formatMoney(b.ratePrice)}` : '';
+  const open = b.status === 'Pending' || b.status === 'Confirmed';
+  const meta = [escapeHtml(shortStoreName(b.storeName) || b.storeSlug || ''), escapeHtml(bookingWhenText(b)), escapeHtml(cost)]
     .filter(Boolean).join(' · ');
   return `
     <div class="dash-item" data-booking-id="${id}">
@@ -447,6 +450,7 @@ function bookingRow(b) {
           ${statusPill(b.status)}
           ${dashActions(b.archived, b.canEdit, b.canArchive, 'booking', id)}
         </div>
+        ${open ? `<p class="dash-item-meta">${b.status === 'Pending' ? 'Waiting for the seller to say yes or no. ' : ''}To cancel, <a href="store.html?store=${encodeURIComponent(b.storeSlug)}">message the seller</a>.</p>` : ''}
         <p class="dash-item-error form-error" id="booking-error-${id}" role="alert"></p>
       </div>
     </div>`;
@@ -544,6 +548,11 @@ function openEditForm(kind, id) {
        <input id="edit-island-${escapeAttr(id)}" name="island" class="dash-edit-input" placeholder="Island" value="${escapeHtml(rec.island || '')}">
        <label class="sr-only" for="edit-village-${escapeAttr(id)}">Village</label>
        <input id="edit-village-${escapeAttr(id)}" name="village" class="dash-edit-input" placeholder="Village" value="${escapeHtml(rec.village || '')}">`
+    : rec.service
+    ? `<label class="dash-edit-label" for="edit-start-${escapeAttr(id)}">Day</label>
+       <input id="edit-start-${escapeAttr(id)}" name="startDate" class="dash-edit-input" type="date" value="${escapeHtml(rec.startDate || '')}" required>
+       <label class="dash-edit-label" for="edit-time-${escapeAttr(id)}">Time (optional)</label>
+       <input id="edit-time-${escapeAttr(id)}" name="startTime" class="dash-edit-input" type="time" value="${escapeHtml(rec.startTime || '')}">`
     : `<label class="dash-edit-label" for="edit-start-${escapeAttr(id)}">Pick-up date</label>
        <input id="edit-start-${escapeAttr(id)}" name="startDate" class="dash-edit-input" type="date" value="${escapeHtml(rec.startDate || '')}" required>
        <label class="dash-edit-label" for="edit-end-${escapeAttr(id)}">Return date</label>

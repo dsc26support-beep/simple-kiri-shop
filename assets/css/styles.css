@@ -9810,3 +9810,9 @@ form.search-box.is-pinned::before {
 #cart-items .cart-line { flex-wrap: wrap; }
 .cart-line-problem { flex-basis: 100%; margin: var(--space-1) 0 0; }
 .cart-line-problem:empty { display: none; }
+
+/* Booking form: the sum before sending, and what comes next. */
+.booking-estimate { margin: var(--space-2) 0 0; font-weight: 700; }
+.booking-estimate:empty { display: none; }
+.booking-taken { margin: var(--space-1) 0 0; }
+.booking-next { margin: var(--space-2) 0 0; }

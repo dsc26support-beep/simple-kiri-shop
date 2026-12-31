@@ -101,7 +101,14 @@ function makeSandbox() {
     if (f === 'Bookings.gs') {
       // Only the date helpers are under test here; the rest of that file
       // reaches for globals this sandbox deliberately does not provide.
-      src = [src.match(/function datesOverlap[\s\S]*?\n}/)[0],
+      const ads = fs.readFileSync(REPO + 'apps-script/HeaderAds.gs', 'utf8');
+      const fn = (from, name) => from.match(new RegExp('function ' + name + '\\([\\s\\S]*?\\n?}(?=\\n)'))[0];
+      sandbox.isServiceListing = () => false;
+      sandbox.roundMoney = (n) => Math.round(n * 100) / 100;
+      sandbox.mailSellerBooking = () => true;
+      src = [fn(ads, 'headerAdToday'), fn(ads, 'headerAdDay'), ...['bookingDay', 'bookingToday', 'bookingTime', 'bookingsClash', 'bookingTotal', 'bookingProduct'].map((n) => fn(src, n)),
+             src.match(/var BOOKING_PHONE_ERROR[^\n]*/)[0],
+             src.match(/function datesOverlap[\s\S]*?\n}/)[0],
              src.match(/var BOOKING_DATE_MAX_FUTURE_MS[^\n]*/)[0],
              src.match(/function validateBookingDates[\s\S]*?\n}/)[0]].join('\n');
     }

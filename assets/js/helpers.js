@@ -761,6 +761,35 @@ function browseCardKey(product) {
   return String(product.storeSlug || '') + '/' + String(product.productId);
 }
 
+/**
+ * An id for something that must arrive once (an order, a booking request), kept on the device until the server has answered.
+ * The same thing sent again within 55 minutes, also from a fresh page, gets the same id; the server remembers it for an hour.
+ */
+function sendOnceId(key, what) {
+  const sig = JSON.stringify(what);
+  try {
+    const t = JSON.parse(localStorage.getItem(key));
+    if (t && t.sig === sig && Date.now() - t.at < 55 * 60 * 1000) return t.id;
+  } catch (e) { /* nothing kept */ }
+  const id = (window.crypto && crypto.randomUUID ? crypto.randomUUID() : String(Date.now()) + Math.random().toString(16).slice(2)).replace(/[^A-Za-z0-9_-]/g, '');
+  try { localStorage.setItem(key, JSON.stringify({ id, sig, at: Date.now() })); } catch (e) { /* storage full: sent without a memory */ }
+  return id;
+}
+function sendOnceDone(key) {
+  try { localStorage.removeItem(key); } catch (e) { /* nothing kept */ }
+}
+
+/** "5 Feb 2027" for a day written as 2027-02-05. Never through a time zone: a day is a day. */
+function dayText(day) {
+  const [y, m, d] = String(day || '').slice(0, 10).split('-').map(Number);
+  return y && m && d ? new Date(y, m - 1, d).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' }) : '';
+}
+/** When a booking is: "5 Feb 2027 → 8 Feb 2027" for a rental, "5 Feb 2027 at 09:30" for a service. */
+function bookingWhenText(b) {
+  if (b.service) return dayText(b.startDate) + (b.startTime ? ' at ' + b.startTime : '');
+  return [dayText(b.startDate), dayText(b.endDate)].filter(Boolean).join(' \u2192 ');
+}
+
 /** "Review Rice" links for a received order, to each product's own reviews: one per product, three at most. */
 function reviewLinks(items, storeSlug) {
   const seen = new Set();
