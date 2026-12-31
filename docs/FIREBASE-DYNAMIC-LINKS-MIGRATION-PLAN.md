@@ -8,7 +8,7 @@
 | Shutdown date | **11 January 2027** (Google's FAQ, see [Sources](#sources)) |
 | Last updated | 31 December 2026 |
 | Audited version, marketplace | `52c7a95a5854c86611cd79f1e8e9be627305c406` (main, 812 tracked files) |
-| Current phase | Phase 4: **IN PROGRESS** |
+| Current phase | Phase 4: **COMPLETE – AWAITING OWNER REVIEW** |
 
 ## Roadmap
 
@@ -17,18 +17,18 @@
 | 1 | Mwakete marketplace audit | **APPROVED** (owner, 31 December 2026) |
 | 2 | Mwakete POS audit | **APPROVED** (owner, 31 December 2026) |
 | 3 | Shared Firebase and Google Apps Script backend audit | **APPROVED** (owner, 31 December 2026; owner's console checks still open, S7) |
-| 4 | Consolidated replacement architecture and migration design | **IN PROGRESS** |
+| 4 | Consolidated replacement architecture and migration design | **COMPLETE – AWAITING OWNER REVIEW** |
 | 5 | Isolated staging implementation and comprehensive testing | NOT STARTED |
 | 6 | Controlled production migration and post-migration verification | NOT STARTED |
 
-**Approval:** Phases 1 to 3 are approved. No phase starts without the owner's explicit words.
+**Approval:** Phases 1 to 3 are approved. Phase 4 is not approved yet. No phase starts without the owner's explicit words.
 
 ## Safety rules (all phases until the owner says otherwise)
 
 - No production code change, deployment, or change to Firebase, Google Apps Script, Cloudflare, DNS or routing.
 - No change to accounts, sign-in, inventory, orders, payments or customer records. No link is deleted.
 - No package upgrades or installations, and no new paid provider without a stated need and the owner's approval.
-- Phases 1 to 3 may change this file only.
+- Phases 1 to 4 may change this file only.
 
 ---
 
@@ -426,14 +426,142 @@ Only 1 and 3 matter for 11 January 2027. Never send keys, passwords or the value
 
 ---
 
-# Phase 4: Consolidated design (prepared, NOT STARTED)
+# Phase 4: Consolidated design (short version)
 
-1. Take in the owner's answers to S7.
-2. Write down the link rules for both apps (Phase 1, section 8) as the permanent standard.
-3. Design the repairs, each separate and with its own test and way back: L1 (price alerts), L2 and L3 (notification links), P-1 (Android proof file), S-2 (leftover function).
-4. Design the guards: a test in both repositories against Dynamic Links terms, and a check of the Android proof file after each POS deploy.
-5. Plan the check on 11 January 2027 and after.
-6. Update this file and stop for approval. No code is written in Phase 4.
+A plan only. No code was written, tested or changed in this phase. **M:** `simple-kiri-shop`, **P:** `mwakete-pos`.
+
+## D1. Decision on the link infrastructure
+
+**Keep what Mwakete has. Add nothing.** Phases 1 to 3 found no Dynamic Links, so there is nothing to migrate.
+
+| Option | Verdict |
+|---|---|
+| **Own addresses on `mwakete.com` and `mwakete-pos.web.app`** | **Recommended.** Already in use, no cost |
+| Cloudflare Worker for short links | Not needed. Adds a new part that can fail, and a DNS change |
+| Paid link service (Branch, AppsFlyer and others) | Not needed. Cost, and customer data would go to another company |
+| Firebase Hosting links | Not needed for the marketplace; the POS already uses them |
+
+If this ever changes, for example with a marketplace app in the app stores, use Android App Links and Apple Universal Links on `mwakete.com`.
+
+## D2. Link standard for both apps
+
+1. Links use `https` and a domain that Mwakete owns or already uses (`mwakete.com`, `mwakete-pos.web.app`).
+2. The addresses in Phase 1, section 8, keep their meaning forever. `/invoice.html?d=` is printed on paper.
+3. A link never carries a password, a session or a phone number. One-time links expire, work once and are stored as a hash.
+4. Knowing a link never gives access to an order; the server checks who is signed in. Invoices are the one accepted exception (L4).
+5. A link that a seller types may only open a Mwakete page, except in places meant for outside addresses (paid adverts, the store's own contact links, webhooks).
+6. No Dynamic Links, no rented link domain, no click tracking in sign-in emails.
+7. The Apps Script address never changes (S4).
+
+## D3. The repairs
+
+### Repair A: notification links (L1, L2 and L3 together)
+
+**One small check in the backend, used in three places.** That repairs new notifications and also the ones customers already have. No website page has to change.
+
+| Step | Where | What |
+|---|---|---|
+| 1 | New function in `M:apps-script/EngagementEngine.gs` | Takes a link and the store. Gives back a safe link, or nothing |
+| 2 | Saving a draft: `M:apps-script/SellerEngagement.gs:69`, `:86` | A link to another website is refused with a clear sentence |
+| 3 | Sending: `M:apps-script/EngagementEngine.gs:139` | The last gate, also for drafts and scheduled ones saved before the repair, and for push |
+| 4 | Showing: `M:apps-script/Engagement.gs:290` | Old notifications are corrected when the customer opens the list. The sheet itself is not changed |
+| 5 | `M:apps-script/PriceWatch.gs:78`, `:93`, `:108` | Writes `product.html?store=...&product=...` from the start |
+
+**Rules of the check**
+
+| Link | Result |
+|---|---|
+| `store.html?store=...`, `product.html?store=...&product=...`, and the pages index, stores, categories, recent, help | Kept |
+| `https://mwakete.com/` followed by one of these pages | Kept, shortened to the page |
+| `product.html?id=X` (old price alert) | Becomes `product.html?store=<the notification's store>&product=X` |
+| Any other website, `javascript:`, `data:`, `//...`, `page.link` | Refused when saving. When sending or showing: the message stays, without a link |
+
+- **Words for the seller:** "The link must open a page on Mwakete, for example store.html?store=your-store."
+- **Safe for data:** nothing is deleted, no sheet column is added, limits and audiences stay as they are.
+
+### Repair B: Android proof file (P-1)
+
+| Step | Where | What |
+|---|---|---|
+| 1 | `P:firebase.json`, hosting part | Add `"appAssociation": "NONE"`. The Firebase tool in use (16.0.1) knows this setting |
+| 2 | Before going live | Read `/.well-known/assetlinks.json` on the preview address. It must name `com.mwakete.pos` |
+| 3 | After going live | Read the same address on the live site |
+| 4 | Only if the app is in Google Play | Compare the fingerprint with the Play Console (P-2) |
+
+- **Known obstacle:** the last previews (POS pull requests 76 to 79) got no preview address, most likely because too many old previews exist. If that happens again, the repair can be checked right after going live: the file is empty today, so it cannot get worse, and the web POS does not use it.
+- **Side effect:** the matching Apple file, empty today, will no longer be made. Mwakete has no iPhone app, so nothing is lost.
+
+### Repair C: leftover test function (S-2)
+
+Remove `firebaseVerify` from `M:apps-script/Code.gs:35` and `:588` and `M:apps-script/FirebaseAuth.gs:132`. The real sign-in (`firebaseSignIn`) stays as it is. Its two checks in `tests/test-firebase-auth.js` are replaced by one: the name is now refused. Goes with the same deploy as Repair A.
+
+### Repair D: guards
+
+| Guard | Where | Catches |
+|---|---|---|
+| Search test | One test in each repository | Dynamic Links terms entering the code (this plan is left out) |
+| Proof file check | A last step in `P:.github/workflows/deploy-pos.yml` after the live deploy | An empty or wrong Android file; it reports, and does not undo the deploy |
+
+The marketplace has no automatic run of its whole test set. There, the search test runs when Claude runs all tests before a merge.
+
+## D4. Order, size and way back
+
+| Order | Repair | Goes live by | Size | Way back |
+|---|---|---|---|---|
+| 1 | A + C | Merge in `simple-kiri-shop`, then backend deploy | Small: 6 backend files | Revert, deploy again. The old version stays in the code history |
+| 2 | B + guards of the POS | Merge in `mwakete-pos` (goes live by itself) | Small: 1 line, 1 test, 1 workflow step | Revert the merge |
+| 3 | Search test, marketplace | With A | Very small | Remove the test |
+
+Each has its own pull request. None changes stock, orders, payments, accounts or sign-in.
+
+## D5. Test plan for Phase 5
+
+**No new staging system is recommended.** "Isolated" is reached with local copies of the real code, as in Phases 1 to 3, and with the POS preview. A second backend would need its own sheet, keys and upkeep for four small repairs.
+
+| Area | Tests |
+|---|---|
+| Repair A | Every row of the rules table; at least 15 hostile links; a draft saved before the repair; a scheduled one; an old notification in the list; push link; price drop, back in stock and new arrival open the right product in a real browser at phone size |
+| Repair C | `firebaseVerify` refused, `firebaseSignIn` still works |
+| Repair B | Preview or live file names the app; all other POS headers and pages unchanged |
+| Everything else | All existing tests of both repositories, the connection test, the live check |
+
+## D6. Plan for 11 January 2027
+
+| When | What | Who |
+|---|---|---|
+| Before | Console checks 1 and 3 of S7 | Owner |
+| 11 or 12 January | Live check; both test stores; the pages behind the sign-in emails answer | Claude, when asked |
+| If a POS sign-in email fails | Set the address template in the Firebase console back to the default. No code needed | Owner, with exact steps from Claude |
+
+## D7. What the owner decides
+
+| # | Decision | Recommendation |
+|---|---|---|
+| 1 | Build A, B, C and D in Phase 5? | Yes, all four |
+| 2 | May a seller's notification open only Mwakete pages? | Yes |
+| 3 | Work without a separate staging system? | Yes |
+
+Still unanswered from S7: console checks 1 and 3, whether the POS app is in Google Play, and whether store notifications are on. None of them stops Phase 5.
+
+---
+
+# Phase 5: Build and test (prepared, NOT STARTED)
+
+1. Build Repair A, C and the search test on a branch of `simple-kiri-shop`, with tests. Draft pull request.
+2. Build Repair B and the POS guards on a branch of `mwakete-pos`, with tests. Draft pull request.
+3. Run the whole test plan (D5) and report real results.
+4. Update this file and stop for approval. **Nothing is merged or deployed in Phase 5.**
+
+Phase 5 needs the owner's permission to change code, because the safety rules forbid it until then.
+
+---
+
+# Phase 6: Going live (prepared, NOT STARTED)
+
+1. Merge and deploy in the order of D4, only on the owner's words.
+2. Check each repair live before the next one.
+3. Do the checks of D6 on 11 or 12 January 2027.
+4. Update this file and close the plan.
 
 ---
 
@@ -453,3 +581,4 @@ Only 1 and 3 matter for 11 January 2027. Never send keys, passwords or the value
 | 31 Dec 2026 | No earlier plan existed; `docs/firebase-migration-roadmap.md` is about moving the backend and does not mention Dynamic Links. This file was created. Phase 1 done, awaiting review |
 | 31 Dec 2026 | Phase 2 done (read-only), awaiting review. Found P-1, the empty Android proof file |
 | 31 Dec 2026 | Phase 3 done (read-only), awaiting review. No dependency found; S-1 to S-3 noted; owner's console checks still open |
+| 31 Dec 2026 | Phase 4 done (design only), awaiting review. Four repairs planned, A to D; no new link system |
