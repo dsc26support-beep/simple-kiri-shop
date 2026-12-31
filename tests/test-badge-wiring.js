@@ -79,7 +79,7 @@ function ctx(extra) {
     isStoreOpenForBusiness: (o) => !!o && o.Status === 'active',
     publicStoreFields: (o) => ({ storeName: o.StoreName, storeSlug: o.StoreSlug }),
     productRatingIndex: () => ({}),
-    unavailableProductIdsToday: () => ({}),
+    unavailableProductIdsToday: () => ({}), takenDays: () => ({}),
     // ProductVariants.gs isn't loaded here: no store has wholesale bulk prices.
     bulkPricingOn: () => false,
     getOwnerBySlug: (slug) => OWNERS.filter((o) => o.StoreSlug === slug)[0] || null,

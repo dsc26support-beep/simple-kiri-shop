@@ -47,11 +47,6 @@ function statusClass(status) {
   return 'status-' + status.toLowerCase().replace(/\s+/g, '-');
 }
 
-function formatDateRange(startDate, endDate) {
-  const fmt = (d) => new Date(d).toLocaleDateString();
-  return `${fmt(startDate)} – ${fmt(endDate)}`;
-}
-
 function render() {
   const listEl = document.getElementById('booking-list');
   listEl.innerHTML = ownerBookings
@@ -77,7 +72,8 @@ function render() {
           </div>
           <dl>
             <dt>Listing</dt><dd>${escapeHtml(b.productName)} — ${escapeHtml(b.rateLabel)} (${formatMoney(b.ratePrice)})</dd>
-            <dt>Dates</dt><dd>${formatDateRange(b.startDate, b.endDate)}</dd>
+            <dt>${b.service ? 'Day' : 'Dates'}</dt><dd>${escapeHtml(bookingWhenText(b))}</dd>
+            ${b.total ? `<dt>Total</dt><dd><strong>${formatMoney(b.total)}</strong></dd>` : ''}
             <dt>Customer</dt><dd>${escapeHtml(b.customerName)}</dd>
             <dt>Phone</dt><dd>${escapeHtml(b.customerPhone)}</dd>
             ${b.customerEmail ? `<dt>Email</dt><dd>${escapeHtml(b.customerEmail)}</dd>` : ''}
@@ -96,7 +92,14 @@ async function onStatusChange(e) {
   const card = e.target.closest('.order-card');
   const bookingId = card.dataset.bookingId;
   const status = e.target.value;
-  if (!BOOKING_TRANSITIONS[ownerBookings.find((b) => b.bookingId === bookingId).status].includes(status)) return;
+  const booking = ownerBookings.find((b) => b.bookingId === bookingId);
+  if (!BOOKING_TRANSITIONS[booking.status].includes(status)) return;
+  // The buyer is told at once, so a slip of the finger is asked about first.
+  const verb = { Confirmed: 'Confirm', Declined: 'Decline', Cancelled: 'Cancel' }[status];
+  if (!confirm(`${verb} the booking of ${booking.customerName} for ${booking.productName}, ${bookingWhenText(booking)}? The buyer gets an email.`)) {
+    e.target.value = booking.status;
+    return;
+  }
 
   const res = await Api.post('updateBookingStatus', { token: Auth.getToken(), bookingId, status });
   if (!res.ok) {
@@ -105,4 +108,5 @@ async function onStatusChange(e) {
     return;
   }
   await loadBookings({ limit: ownerBookings.length });
+  document.getElementById('bookings-status').textContent = `${status}. ` + (res.emailedBuyer ? 'We emailed the buyer.' : `Please tell the buyer: ${booking.customerPhone}.`);
 }

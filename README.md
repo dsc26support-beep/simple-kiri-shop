@@ -117,7 +117,7 @@ Sheet and deploy the Apps Script backend under your own Google account first.
 
    **Bookings** (date-range requests against a `rentals`/`services`-category
    Product — see "Booking listings" below)
-   `BookingId | OwnerId | StoreSlug | ProductId | ProductName | VariantId | RateLabel | RatePrice | CustomerName | CustomerPhone | CustomerEmail | Island | Village | Notes | StartDate | EndDate | Status | CreatedAt | UpdatedAt`
+   `BookingId | OwnerId | StoreSlug | ProductId | ProductName | VariantId | RateLabel | RatePrice | CustomerName | CustomerPhone | CustomerEmail | Island | Village | Notes | StartDate | EndDate | Status | CreatedAt | UpdatedAt | StartTime`
 
    (`ProductName`/`RateLabel`/`RatePrice` are snapshotted at request time, so
    a booking keeps showing what the customer actually saw even if the

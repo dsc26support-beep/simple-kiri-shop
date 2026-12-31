@@ -9,26 +9,15 @@ document.addEventListener('DOMContentLoaded', init);
 window.GOOGLE_SIGNIN_DEFER = true;
 
 let currentSlug = null;
-function newOrderRequestId() {
-  return (window.crypto && crypto.randomUUID ? crypto.randomUUID() : String(Date.now()) + Math.random().toString(16).slice(2)).replace(/[^A-Za-z0-9_-]/g, '');
-}
 /* The id of an order that was sent but never answered, kept on the device: the store may well have it. Ordering the same
  * again (also from a fresh page) sends the same id, and the server answers with the first order instead of making a second.
  * The server remembers an id for an hour, so an older one is worth nothing. */
 const ORDER_TRY_KEY = 'skiri_order_try';
-const ORDER_TRY_MS = 55 * 60 * 1000;
 function orderRequestIdFor(payload) {
-  const sig = JSON.stringify([payload.storeSlug, payload.customerEmail, payload.deliveryMethod, payload.island, payload.village, payload.items]);
-  try {
-    const t = JSON.parse(localStorage.getItem(ORDER_TRY_KEY));
-    if (t && t.sig === sig && Date.now() - t.at < ORDER_TRY_MS) return t.id;
-  } catch (e) { /* nothing kept */ }
-  const id = newOrderRequestId();
-  try { localStorage.setItem(ORDER_TRY_KEY, JSON.stringify({ id, sig, at: Date.now() })); } catch (e) { /* storage full: as before */ }
-  return id;
+  return sendOnceId(ORDER_TRY_KEY, [payload.storeSlug, payload.customerEmail, payload.deliveryMethod, payload.island, payload.village, payload.items]);
 }
 function forgetOrderTry() {
-  try { localStorage.removeItem(ORDER_TRY_KEY); } catch (e) { /* nothing kept */ }
+  sendOnceDone(ORDER_TRY_KEY);
 }
 let storeInfo = null;
 

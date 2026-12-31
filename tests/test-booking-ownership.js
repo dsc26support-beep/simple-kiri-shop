@@ -37,6 +37,7 @@ const box = makeBox(
       ["tok-vic", "c_vic", "", FUTURE],
       ["tok-att", "c_att", "", FUTURE],
     ],
+    Products: [["ProductId", "OwnerId", "Name", "Status", "ListingType"], ["p1", "own", "Boat", "active", "rental"]],
     Bookings: [
       [
         "BookingId",

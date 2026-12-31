@@ -115,7 +115,7 @@ function paintProduct(res, productId, statusEl, first) {
   // Kept for the post-booking contact buttons below - the response is not in
   // scope by the time a request is sent.
   storeContact = { phone: res.storePhone || '', whatsapp: res.storeWhatsapp || '',
-                   messenger: res.storeMessenger || '' };
+                   messenger: res.storeMessenger || '', pay: res.storePaymentOptions || [] };
   // Floating Messenger button, shown only when the store has a handle.
   wireStoreMessengerFab(res.storeMessenger);
 
@@ -313,7 +313,7 @@ function wireActions() {
   const addBtn = document.querySelector('#product-detail .add-to-cart-btn');
   if (addBtn) addBtn.addEventListener('click', () => onAddToCart(addBtn));
   const bookBtn = document.querySelector('#product-detail .request-booking-btn');
-  if (bookBtn) bookBtn.addEventListener('click', () => onRequestBooking(bookBtn));
+  if (bookBtn) wireBooking(bookBtn);
 }
 
 // Thumbnail gallery sync (mirrors store.js) - clicking a thumb scrolls the track.
@@ -435,56 +435,100 @@ function showAddingToCartState(btn) {
   }, 900);
 }
 
-// Compact single-product version of store.js's booking handler.
+/* ---------- Rentals and services: ask for a booking ---------- */
+
+const BOOKING_DRAFT_KEY = 'skiri_booking_draft';
+const BOOKING_TRY_KEY = 'skiri_booking_try';
+const bookingField = (name) => document.getElementById(`${name}-${product.productId}`);
+const isServiceProduct = () => listingTypeOf(product) === 'service';
+
+function bookingValues() {
+  const v = {};
+  ['variety', 'start', 'end', 'time', 'name', 'phone', 'notes'].forEach((n) => { const el = bookingField(n); v[n] = el ? el.value.trim() : ''; });
+  return v;
+}
+
+/**
+ * What this booking costs, in one line, before it is sent. The same sum as bookingTotal in Bookings.gs: only plain rates
+ * ("Per day", "Per week") are counted, everything else is for the seller to say.
+ */
+function bookingEstimateText(v) {
+  const rate = product.variants.find((x) => x.variantId === v.variety);
+  if (!rate || !v.start || (!isServiceProduct() && !v.end)) return '';
+  const price = formatMoney(rate.price);
+  const ask = `Rate: ${rate.label}, ${price}. The seller tells you the total.`;
+  if (isServiceProduct()) return ask;
+  const days = Math.round((Date.parse(v.end) - Date.parse(v.start)) / 86400000);
+  if (!(days > 0)) return '';
+  const n = `${days} day${days === 1 ? '' : 's'}`;
+  const label = String(rate.label).toLowerCase();
+  if (/[\d\u00bd]|half|hour|person|month/.test(label)) return `${n}. ${ask}`;
+  if (/\b(week|weeks|weekly)\b/.test(label)) {
+    const weeks = days / 7;
+    return days % 7 === 0 ? `${weeks} week${weeks === 1 ? '' : 's'} \u00d7 ${price} = ${formatMoney(weeks * rate.price)}`
+      : `This rate is for whole weeks and you chose ${n}. Choose another rate or other days, or ask the seller for the price.`;
+  }
+  return /\b(day|days|daily|night|nights)\b/.test(label) ? `${n} \u00d7 ${price} = ${formatMoney(days * rate.price)}` : `${n}. ${ask}`;
+}
+
+function wireBooking(btn) {
+  btn.addEventListener('click', () => onRequestBooking(btn));
+  // What was typed before the sign-in, else the name and phone this device or account already knows.
+  let draft = {};
+  try {
+    const d = JSON.parse(localStorage.getItem(BOOKING_DRAFT_KEY));
+    if (d && d.productId === product.productId && Date.now() - d.at < 86400000) draft = d.values || {};
+  } catch (e) { /* no draft */ }
+  let known = {};
+  try { known = JSON.parse(localStorage.getItem('skiri_checkout_profile')) || {}; } catch (e) { /* never ordered here */ }
+  const me = (typeof CustomerAuth !== 'undefined' && CustomerAuth.getCustomer()) || {};
+  const fill = Object.assign({}, draft, { name: draft.name || me.name || known.customerName || '', phone: draft.phone || me.phone || known.customerPhone || '' });
+  Object.keys(fill).forEach((n) => {
+    const el = bookingField(n);
+    if (!el || !fill[n] || (el.value && n !== 'variety')) return;
+    if (n !== 'variety' || product.variants.some((x) => x.variantId === fill[n])) el.value = fill[n];
+  });
+  const now = new Date();
+  bookingField('start').min = [now.getFullYear(), String(now.getMonth() + 1).padStart(2, '0'), String(now.getDate()).padStart(2, '0')].join('-');
+  const show = () => { bookingField('estimate').textContent = bookingEstimateText(bookingValues()); };
+  ['variety', 'start', 'end'].forEach((n) => { const el = bookingField(n); if (el) el.addEventListener('change', show); });
+  show();
+}
+
+function signInToBook() {
+  try { localStorage.setItem(BOOKING_DRAFT_KEY, JSON.stringify({ productId: product.productId, at: Date.now(), values: bookingValues() })); } catch (e) { /* typed again, as before */ }
+  window.location.href = CustomerAuth.signInUrl('book');
+}
+
 async function onRequestBooking(btn) {
   // Guests are viewers (owner decision, Oct 2026): booking needs a sign-in,
-  // then straight back to this page.
-  if (!CustomerAuth.getToken()) {
-    window.location.href = CustomerAuth.signInUrl('book');
-    return;
-  }
+  // then straight back to this page, with what was typed.
+  if (!CustomerAuth.getToken()) return signInToBook();
   const pid = product.productId;
+  const service = isServiceProduct();
+  const v = bookingValues();
   const statusEl = document.getElementById(`booking-status-${pid}`);
-  const select = document.getElementById(`variety-${pid}`);
-  const startInput = document.getElementById(`start-${pid}`);
-  const endInput = document.getElementById(`end-${pid}`);
-  const nameInput = document.getElementById(`name-${pid}`);
-  const phoneInput = document.getElementById(`phone-${pid}`);
-  const notesInput = document.getElementById(`notes-${pid}`);
-
-  const customerName = nameInput.value.trim();
-  const customerPhone = phoneInput.value.trim();
-  if (!customerName || !customerPhone) {
-    setFormStatus(statusEl, 'Please enter your name and phone number.', 'error');
-    return;
-  }
-  if (!startInput.value || !endInput.value) {
-    setFormStatus(statusEl, 'Please choose a pick-up and return date.', 'error');
-    return;
-  }
-  if (startInput.value >= endInput.value) {
-    setFormStatus(statusEl, 'Return date must be after pick-up date.', 'error');
-    return;
-  }
+  const wrong = !v.name || !v.phone ? 'Please enter your name and phone number.'
+    : !isCustomerPhoneValid(v.phone) ? 'Local phone numbers must start with 730 or 630. For an overseas number, include your country code (e.g. +64\u2026).'
+    : service && !v.start ? 'Please choose a day.'
+    : !service && (!v.start || !v.end) ? 'Please choose a pick-up and return date.'
+    : !service && v.start >= v.end ? 'Return date must be after pick-up date.'
+    : !service && (product.taken || []).some((r) => v.start < r.to && r.from < v.end) ? 'Those dates are already booked. Please choose different dates.' : '';
+  if (wrong) return setFormStatus(statusEl, wrong, 'error');
 
   const busyDone = setButtonBusy(btn, 'Sending');
   setFormStatus(statusEl, '');
 
-  const res = await Api.post('createBookingRequest', {
-    customerSession: CustomerAuth.getToken(),
-    storeSlug: slug,
-    productId: pid,
-    variantId: select.value,
-    startDate: startInput.value,
-    endDate: endInput.value,
-    customerName,
-    customerPhone,
-    notes: notesInput.value.trim()
-  });
+  const asked = { storeSlug: slug, productId: pid, variantId: v.variety, startDate: v.start, endDate: service ? v.start : v.end, startTime: v.time };
+  const res = await Api.post('createBookingRequest', Object.assign({
+    customerSession: CustomerAuth.getToken(), customerName: v.name, customerPhone: v.phone, notes: v.notes,
+    // The same request sent again (no answer came back) stays one request.
+    requestId: sendOnceId(BOOKING_TRY_KEY, asked)
+  }, asked));
+  if (res.ok || !/^Network error/.test(res.error || '')) sendOnceDone(BOOKING_TRY_KEY);
   if (!res.ok && res.signInRequired) {
     CustomerAuth.clearSession();
-    window.location.href = CustomerAuth.signInUrl('book');
-    return;
+    return signInToBook();
   }
 
   if (!res.ok) {
@@ -495,13 +539,16 @@ async function onRequestBooking(btn) {
   busyDone({ keep: true });
   btn.disabled = true;
   btn.textContent = 'Requested';
-  setFormStatus(statusEl, 'Booking request sent — the vendor will confirm or decline.', 'success');
+  sendOnceDone(BOOKING_DRAFT_KEY);
+  setFormStatus(statusEl, 'Booking request sent. It is not confirmed yet: the seller says yes or no' + (res.emailedBuyer ? ', and we email you.' : '.'), 'success');
 
   // This page rendered no way to reach the seller at all after a request - the
   // store page had the contact block and this one, which is where most rental
   // requests actually come from, silently did not.
   const contactEl = document.getElementById(`booking-contact-${pid}`);
   if (contactEl) {
+    contactEl.insertAdjacentHTML('beforebegin', `<p class="helper-text booking-next">${storeContact.pay.length ? `How to pay, once confirmed: this seller takes ${escapeHtml(storeContact.pay.join(', '))}. ` : ''}To cancel, message the seller.
+      <a href="customer-dashboard.html#my-bookings">See your request</a></p>`);
     contactEl.innerHTML = sellerContactButtons({
       phone: storeContact.phone,
       whatsapp: storeContact.whatsapp,

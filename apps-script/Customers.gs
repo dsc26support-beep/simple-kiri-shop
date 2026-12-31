@@ -840,11 +840,10 @@ function bookingIsEditable(b) {
 function bookingIsArchivable(b) {
   if (CUSTOMER_ARCHIVABLE_BOOKING_STATUSES.indexOf(b.Status) !== -1) return true;
   if (b.Status !== 'Confirmed') return false;
-  var end = new Date(b.EndDate).getTime();
-  // Midnight today, the same way validateBookingDates gets it - so a booking
-  // ending today is still current, not already archivable.
-  var startOfToday = new Date(new Date().toDateString()).getTime();
-  return !!end && !isNaN(end) && end < startOfToday;
+  // The same days as validateBookingDates uses - so a booking ending today is
+  // still current, not already archivable.
+  var end = bookingDay(b.EndDate);
+  return !!end && end < bookingToday();
 }
 
 // Ownership is by the verified account email only. The profile phone is
@@ -973,13 +972,16 @@ function actionUpdateCustomerBooking(body) {
   if (nameErr) return nameErr;
   var phoneErr = capLength(phone, 30, 'Phone number');
   if (phoneErr) return phoneErr;
+  if (phone !== String(b.CustomerPhone) && !isCustomerPhoneValid(phone)) return fail(BOOKING_PHONE_ERROR);
   var notes = String(body.notes || '');
   var notesErr = capLength(notes, 2000, 'Notes');
   if (notesErr) return notesErr;
 
+  var service = isServiceListing(bookingProduct(b.ProductId));
   var startDate = String(body.startDate || '').trim();
-  var endDate = String(body.endDate || '').trim();
-  var dateErr = validateBookingDates(startDate, endDate);
+  var endDate = String(body.endDate || '').trim() || (service ? startDate : '');
+  var startTime = service ? bookingTime(body.startTime) : '';
+  var dateErr = validateBookingDates(startDate, endDate, service);
   if (dateErr) return dateErr;
 
   var lock = LockService.getScriptLock();
@@ -996,15 +998,17 @@ function actionUpdateCustomerBooking(body) {
       return other.BookingId !== fresh.BookingId &&
         other.ProductId === fresh.ProductId &&
         other.Status === 'Confirmed' &&
-        datesOverlap(startDate, endDate, other.StartDate, other.EndDate);
+        bookingsClash(service, { StartDate: startDate, EndDate: endDate, StartTime: startTime }, other);
     });
-    if (clash) return fail('Those dates are already booked. Please choose different dates.');
+    if (clash) return fail(service ? 'That time is already booked. Please choose another time.' : 'Those dates are already booked. Please choose different dates.');
+    ensureColumn(sheet, 'StartTime');
 
     updateRowFromObject(sheet, fresh.__row, {
       CustomerName: name,
       CustomerPhone: phone,
       StartDate: startDate,
       EndDate: endDate,
+      StartTime: startTime.replace(':', 'h'),
       Notes: notes,
       UpdatedAt: nowIso()
     });
@@ -1013,6 +1017,10 @@ function actionUpdateCustomerBooking(body) {
   }
 
   invalidateCustomerListCaches(found.customer);
+  // The seller has a mail with the old days: tell them, or they answer the wrong request.
+  if (startDate !== bookingDay(b.StartDate) || endDate !== bookingDay(b.EndDate) || startTime !== bookingTime(b.StartTime)) {
+    mailSellerBooking(getOwnerBySlug(b.StoreSlug), Object.assign({}, b, { CustomerName: name, CustomerPhone: phone, StartDate: startDate, EndDate: endDate, StartTime: startTime, Notes: notes }), service, true);
+  }
   return ok({ updated: true });
 }
 
@@ -1155,6 +1163,8 @@ function buildCustomerBookings(customer, body) {
   });
   rows.sort(function (a, b) { return new Date(b.CreatedAt) - new Date(a.CreatedAt); });
 
+  var types = {};
+  if (rows.length) sheetToObjects(getSheet('Products')).forEach(function (p) { types[p.ProductId] = isServiceListing(p); });
   var out = rows.map(function (b) {
     return {
       bookingId: b.BookingId,
@@ -1162,8 +1172,12 @@ function buildCustomerBookings(customer, body) {
       storeName: storeName(b.StoreSlug),
       productName: b.ProductName,
       rateLabel: b.RateLabel,
-      startDate: b.StartDate,
-      endDate: b.EndDate,
+      startDate: bookingDay(b.StartDate),
+      endDate: bookingDay(b.EndDate),
+      startTime: bookingTime(b.StartTime),
+      service: !!types[b.ProductId],
+      ratePrice: Number(b.RatePrice) || 0,
+      total: bookingTotal(b.RateLabel, b.RatePrice, b.StartDate, b.EndDate, types[b.ProductId]),
       status: b.Status,
       createdAt: b.CreatedAt,
       customerName: b.CustomerName,
