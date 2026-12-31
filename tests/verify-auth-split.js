@@ -156,6 +156,19 @@ const PAGES = ['customer-login.html', 'owner/login.html', 'owner/forgot-password
     const { ctx, p } = await open(1366, 'owner/login.html');
     const v = await p.evaluate(() => ({ password: !!document.querySelector('input[type="password"]'), signin: !!document.getElementById('login-signin-link') && !document.getElementById('login-signin').hidden }));
     ok('Seller page: one Mwakete-account sign-in, no store password field (2 Nov 2026)', !v.password && v.signin, J(v));
+    // "Switch account" stayed white when the computer page lost its purple (owner's picture, 31 Dec 2026).
+    for (const w of [390, 768, 899, 900, 1366]) {
+      await p.setViewportSize({ width: w, height: 900 });
+      const s = await p.evaluate(() => {
+        document.getElementById('google-signin-wrap').hidden = false;
+        const cs = getComputedStyle(document.querySelector('.switch-pill'));
+        let e = document.querySelector('.switch-pill'), purple = false;
+        for (; e; e = e.parentElement) if (/gradient/.test(getComputedStyle(e).backgroundImage)) purple = true;
+        const white = (c) => c === 'rgb(255, 255, 255)';
+        return { purple, word: white(cs.color), line: white(cs.borderTopColor) };
+      });
+      ok(`Seller page ${w}px: "Switch account" can be read (${s.purple ? 'white on purple' : 'dark on white'})`, s.word === s.purple && s.line === s.purple, J(s));
+    }
     await ctx.close();
   }
 
