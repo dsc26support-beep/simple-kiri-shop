@@ -101,6 +101,7 @@ body* (no `Authorization` header) so Apps Script avoids CORS preflight.
 | Customer comms / engagement | chat (`Chat.gs`), marketing (`Marketing.gs`, `MarketingEngine.gs`), CESN follow/like/notify (`Engagement.gs`, `EngagementEngine.gs`, `PriceWatch.gs`, `Push.gs`) |
 | **POS Integration Hub** | `posPush`, `posHubStatus`, `createPosConnection`, `rotatePosSecret`, `listIntegrationEvents`, `resolveIntegrationEvent`, `listExternalSales` + outbox (`IntegrationHub.gs`, `IntegrationOutbox.gs`) |
 | **POS till pairing** | `createPosTillCode`, `pairPosTill`, `listPosTills`, `removePosTill` (`PosPairing.gs`) |
+| **Orders and chats waiting on a till** | `posWaiting` (signed), `posWaitingOwner` (owner session) (`PosOpenOrders.gs`): two numbers, every connected till |
 | **POS shared stock** | `posStockSync` (signed), `posStockSyncOwner` (owner session) (`PosStockSync.gs`) |
 | **POS brand sync** | `posBrandSync` (`StoreBrandSync.gs`) |
 | Datastore | Google Sheet; tabs declared in `REQUIRED_TABS`/`CRITICAL_TABS` (`Code.gs`); integration tabs `InventoryConnections`, `IntegrationMappings`, `IntegrationEvents`, `ExternalSales`, `IntegrationOutbox`, `StockMovements`, `Variants`, `Owners`. |

@@ -288,6 +288,11 @@ ok(
   })(),
 );
 ok(
+  "how many orders and chats wait: refused, both ways",
+  off(signed(tillA, "posWaiting", { type: "waiting" })) &&
+    off(as("tok-a", "posWaitingOwner")),
+);
+ok(
   "sales pushed by another system: refused",
   off(signed(push, "posPush", { type: "ping" })),
 );
@@ -426,10 +431,20 @@ for (const f of files) {
     const m = part.match(/^function (action\w+)/);
     if (!m) continue;
     looked++;
-    if (!/hubOffFor\(owner\)|posStoreOn\(|isOwnerAdmin\(owner\)/.test(part))
+    if (
+      !/hubOffFor\(owner\)|posStoreOn\(|isOwnerAdmin\(owner\)|posTillCaller\(body/.test(
+        part,
+      )
+    )
       forgot.push(f + ": " + m[1]);
   }
 }
+ok(
+  "the shared check of signed tills (posTillCaller) asks for the store itself",
+  /function posTillCaller\([\s\S]*?\n\}/
+    .exec(fs.readFileSync(path.join(dir, "PosOpenOrders.gs"), "utf8"))[0]
+    .includes("if (!posStoreOn(owner)) return"),
+);
 ok(
   "every action of the POS files asks for the store (" + looked + ")",
   looked > 20 && !forgot.length,

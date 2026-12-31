@@ -332,6 +332,39 @@ for (let i = 0; i < 40; i++)
   );
 ok("asking too often is stopped", last.code === "rate_limited", last);
 
+/* ---- how many wait: two numbers, for every connected till ---- */
+{
+  box.__sheets.Conversations = undefined;
+  const tab = box.SpreadsheetApp.getActive().insertSheet("Conversations");
+  tab.grid = [
+    ["ConversationId", "OwnerId", "CustomerId", "CustomerName", "Status", "UnreadByVendor", "LastMessageAt", "CreatedAt", "LastMessagePreview"],
+    ["c1", "own_a", "x", "Secretname", "open", "true", "2026-12-30", "", "secret words"],
+    ["c2", "own_a", "y", "Secretname", "open", "false", "2026-12-30", "", "secret words"],
+    ["c3", "own_a", "z", "Secretname", "deleted", "true", "2026-12-30", "", "secret words"],
+    ["c4", "own_b", "x", "Secretname", "open", "true", "2026-12-30", "", "secret words"],
+  ];
+  const waiting = (t, o) => post(sign(t, { type: "waiting" }, Object.assign({ action: "posWaiting" }, o)));
+  r = waiting(till);
+  ok("a till gets how many orders and unread chats wait", r.ok && r.orders === 2 && r.messages === 1, r);
+  ok("...two numbers and nothing else", Object.keys(r).sort().join() === "messages,ok,orders" && !/secret/i.test(JSON.stringify(r)), r);
+  r = waiting(other);
+  ok("also with the switch for buyers' details off", ask(other).code === "orders_off" && r.ok && r.orders === 2, r);
+  r = waiting(theirs);
+  ok("another store's till gets its own", r.ok && r.orders === 1 && r.messages === 1, r);
+  ok("a wrong key gets nothing", waiting(till, { secret: "x".repeat(40) }).code === "invalid_signature");
+  ok(
+    "a signature for one question does not open the other",
+    post(sign(till, { type: "orders" }, { action: "posWaiting" })).code === "bad_payload" && post(sign(till, { type: "waiting" })).code === "bad_payload",
+  );
+  ok("an old request is refused", waiting(till, { ts: Date.now() - 3600000 }).code === "stale_timestamp");
+  r = as("tok-a", "posWaitingOwner");
+  ok("a till connected with the store account gets the same", r.ok && r.orders === 2 && r.messages === 1, r);
+  ok("...and nobody without a session", !post({ action: "posWaitingOwner" }).ok);
+  box.__props.POS_HUB = "off";
+  ok("POS_HUB off: neither", waiting(till).code === "not_enabled" && as("tok-a", "posWaitingOwner").code === "not_enabled");
+  box.__props.POS_HUB = "on";
+}
+
 /* ---- it stops at once ---- */
 post(sign(till, { type: "stock", changes: [] }, { action: "posStockSync" })); // the till checks in, which rewrites its row
 as("tok-a", "setPosTillOrders", { connectionId: till.connectionId, on: false });
