@@ -89,6 +89,8 @@ var PUBLIC_POST_ACTIONS = [
   'pairPosTill',
   // The store's open orders for a till the seller chose (PosOpenOrders.gs). The till's own key signs it; off for every till at first.
   'posOpenOrders',
+  // Only how many orders and unread chats wait (PosOpenOrders.gs). Signed by the till's own key.
+  'posWaiting',
   // Job chat and fee agreement (Deliveries.gs, driver wallet phase 2). Off unless the wallet covers the driver.
   'txJobMessage', 'txProposeFee', 'txAgreeFee', 'driverJobMessage', 'driverProposeFee', 'driverAgreeFee',
   // The seller's payment to Mwakete for a wallet job (phase 3). The admin steps are in the admin list below.
@@ -133,6 +135,8 @@ var PROTECTED_POST_ACTIONS = [
   'listIntegrationOutbox', 'retryIntegrationOutbox', 'sendIntegrationOutboxNow',
   // The same stock round for a till signed in to the store account (PosStockSync.gs). Needs the owner session, and both switches (hubOffFor).
   'posStockSyncOwner',
+  // How many orders and unread chats wait, for such a till (PosOpenOrders.gs).
+  'posWaitingOwner',
   // Linking tills with a one-time code (PosPairing.gs).
   'createPosTillCode', 'listPosTills', 'removePosTill', 'setPosTillOrders',
   // Marketing engine - every one checks isOwnerAdmin inside (Marketing.gs).
@@ -183,7 +187,7 @@ var CHAT_SUSTAINED_WINDOW_SECONDS = 60;
 // /exec?action=getVersion answers that in one click. Bump this whenever the
 // apps-script/ files change, then confirm the live URL echoes the new value
 // after redeploying (see README.md).
-var APP_VERSION = 'autoinvoice1-2026-12-31';
+var APP_VERSION = 'tillinbox1-2026-12-31';
 
 /**
  * Identity for chat rate limiting: a vendor calling with a session token is
@@ -660,6 +664,7 @@ function doPost(e) {
         case 'posStockSync': return jsonOut(actionPosStockSync(body));
         case 'pairPosTill': return jsonOut(actionPairPosTill(body));
         case 'posOpenOrders': return jsonOut(actionPosOpenOrders(body));
+        case 'posWaiting': return jsonOut(actionPosWaiting(body));
         case 'smsPairDevice': return jsonOut(actionSmsPairDevice(body));
         case 'smsDeviceSync': return jsonOut(actionSmsDeviceSync(body));
         case 'smsDeviceRotate': return jsonOut(actionSmsDeviceRotate(body));
@@ -749,6 +754,7 @@ function doPost(e) {
         case 'receiveStock': return jsonOut(actionReceiveStock(owner, body));
         case 'adjustStock': return jsonOut(actionAdjustStock(owner, body));
         case 'posStockSyncOwner': return jsonOut(actionPosStockSyncOwner(owner, body));
+        case 'posWaitingOwner': return jsonOut(actionPosWaitingOwner(owner));
         case 'createPosTillCode': return jsonOut(actionCreatePosTillCode(owner));
         case 'listPosTills': return jsonOut(actionListPosTills(owner));
         case 'removePosTill': return jsonOut(actionRemovePosTill(owner, body));

@@ -5,6 +5,8 @@
  *   setPosTillOrders  owner session   { connectionId, on } : the switch, one per till
  *   posOpenOrders     public          the till's own key signs the request (same
  *                                     envelope as posStockSync): the store's open orders
+ *   posWaiting        public          signed too: only HOW MANY orders and unread chats wait
+ *   posWaitingOwner   owner session   the same, for a till connected with the store account
  *
  * Buyers' details are personal data on a device that stands on a counter:
  *  - OFF for every till until the seller switches it on for that till.
@@ -15,6 +17,8 @@
  *  - Only orders whose goods are still in the shop. View only: a till cannot
  *    change an order.
  *  - The store is the one the till's key belongs to, never taken from the request.
+ *  - The two numbers say nothing about a buyer, so every connected till gets
+ *    them, also with the switch off (owner, 31 Dec 2026).
  * The Privacy Policy (privacy.html) says the same. Keep them in step.
  *
  * The switch is a Script Property, not a field of the till's row: a till rewrites
@@ -23,6 +27,7 @@
 
 var POS_ORDERS_MAX = 50;
 var POS_ORDERS_RATE_PER_MINUTE = 20; // for each till
+var POS_WAITING_MAX = 1000;          // the till shows 99+ long before this
 
 function posTillOrdersKey(connectionId) { return 'POSTILLORDERS_' + connectionId; }
 function posTillOrdersOn(connectionId) {
@@ -79,34 +84,63 @@ function posOpenOrdersOf(owner) {
     .sort(function (a, b) { return new Date(a.CreatedAt) - new Date(b.CreatedAt); });
 }
 
-/** body: { connectionId, timestamp, payload: '{"type":"orders"}', signature }, as in actionPosStockSync. */
-function actionPosOpenOrders(body) {
-  if (!posHubEnabled()) return hubPushFail('not_enabled', 'This feature is not switched on.');
+/**
+ * Who asks: { error } or { owner, connectionId }.
+ * body: { connectionId, timestamp, payload: '{"type":"<type>"}', signature }, as in actionPosStockSync.
+ * mayAsk(row): which kinds of connection. bucket: its own limit a minute.
+ */
+function posTillCaller(body, type, mayAsk, bucket) {
+  if (!posHubEnabled()) return { error: hubPushFail('not_enabled', 'This feature is not switched on.') };
+  var no = function (code, words) { return { error: hubPushFail(code, words) }; };
   var connectionId = hubStr(body && body.connectionId, 60);
   var payloadText = typeof (body && body.payload) === 'string' ? body.payload : '';
   var signature = hubStr(body && body.signature, 100).toLowerCase();
-  if (!connectionId || !payloadText || !signature || payloadText.length > 200) return hubPushFail('bad_request', 'connectionId, timestamp, payload and signature are required.');
+  if (!connectionId || !payloadText || !signature || payloadText.length > 200) return no('bad_request', 'connectionId, timestamp, payload and signature are required.');
   var ts = hubParseTime(body.timestamp);
-  if (!isFinite(ts)) return hubPushFail('bad_request', 'A valid timestamp is required.');
+  if (!isFinite(ts)) return no('bad_request', 'A valid timestamp is required.');
   // Unknown till, wrong key and wrong kind of connection look the same to the caller.
   var secret = PropertiesService.getScriptProperties().getProperty(hubSecretKey(connectionId));
   var row = secret ? findRowById(getInventoryConnectionsSheet(), 'ConnectionId', connectionId) : null;
   var expected = secret ? hubHmacHex(secret, hubSignedText(connectionId, String(body.timestamp), payloadText)) : '';
-  var good = !!row && row.Type === POS_TILL_TYPE && row.Status !== 'disconnected' && hubSafeEqual(expected, signature);
+  var good = !!row && mayAsk(row) && row.Status !== 'disconnected' && hubSafeEqual(expected, signature);
   if (!good) {
-    if (rateLimitHit('ratelimit:posorders:bad', HUB_RATE_PER_MINUTE, 60)) return hubPushFail('rate_limited', 'Too many requests. Try again in a minute.');
-    return hubPushFail('invalid_signature', 'The signature is not valid.');
+    if (rateLimitHit('ratelimit:' + bucket + ':bad', HUB_RATE_PER_MINUTE, 60)) return no('rate_limited', 'Too many requests. Try again in a minute.');
+    return no('invalid_signature', 'The signature is not valid.');
   }
-  if (rateLimitHit('ratelimit:posorders:' + connectionId, POS_ORDERS_RATE_PER_MINUTE, 60)) return hubPushFail('rate_limited', 'Too many requests. Try again in a minute.');
-  if (Math.abs(Date.now() - ts) > HUB_TIMESTAMP_WINDOW_MS) return hubPushFail('stale_timestamp', 'The clock on this device is more than 5 minutes out. Fix the date and time, then try again.');
-  if (row.Status === 'paused') return hubPushFail('paused', 'This connection is paused on mwakete.com.');
+  if (rateLimitHit('ratelimit:' + bucket + ':' + connectionId, POS_ORDERS_RATE_PER_MINUTE, 60)) return no('rate_limited', 'Too many requests. Try again in a minute.');
+  if (Math.abs(Date.now() - ts) > HUB_TIMESTAMP_WINDOW_MS) return no('stale_timestamp', 'The clock on this device is more than 5 minutes out. Fix the date and time, then try again.');
+  if (row.Status === 'paused') return no('paused', 'This connection is paused on mwakete.com.');
   // A signature for another action must not open this one.
   var p = hubParse(payloadText, null);
-  if (!p || typeof p !== 'object' || p.type !== 'orders') return hubPushFail('bad_payload', 'type must be orders.');
+  if (!p || typeof p !== 'object' || p.type !== type) return no('bad_payload', 'type must be ' + type + '.');
   var owner = findRowById(getSheet('Owners'), 'OwnerId', row.OwnerId);
-  if (!owner || owner.Status === 'closed') return hubPushFail('invalid_signature', 'The signature is not valid.');
-  if (!posStoreOn(owner)) return hubStoreOff();
-  if (!posTillOrdersOn(connectionId)) return hubPushFail('orders_off', 'Online orders are not switched on for this till. The store owner can do that on mwakete.com, POS & Integrations.');
-  var orders = posOpenOrdersOf(owner);
+  if (!owner || owner.Status === 'closed') return no('invalid_signature', 'The signature is not valid.');
+  if (!posStoreOn(owner)) return { error: hubStoreOff() };
+  return { owner: owner, connectionId: connectionId };
+}
+
+function actionPosOpenOrders(body) {
+  var from = posTillCaller(body, 'orders', function (row) { return row.Type === POS_TILL_TYPE; }, 'posorders');
+  if (from.error) return from.error;
+  if (!posTillOrdersOn(from.connectionId)) return hubPushFail('orders_off', 'Online orders are not switched on for this till. The store owner can do that on mwakete.com, POS & Integrations.');
+  var orders = posOpenOrdersOf(from.owner);
   return ok({ total: orders.length, orders: orders.slice(0, POS_ORDERS_MAX).map(posOpenOrder) });
+}
+
+/** How many orders wait, and how many chats have something unread. Two numbers: never add a name or a word of a chat. */
+function posWaitingOf(owner) {
+  var most = function (n) { return Math.min(POS_WAITING_MAX, Number(n) || 0); };
+  // No Messages tab yet: nobody has written. The orders must show all the same.
+  var chats = SpreadsheetApp.getActive().getSheetByName('Conversations') ? actionGetUnreadCount(owner).unreadCount : 0;
+  return ok({ orders: most(posOpenOrdersOf(owner).length), messages: most(chats) });
+}
+function actionPosWaiting(body) {
+  var from = posTillCaller(body, 'waiting', posTillOrPush, 'poswaiting');
+  return from.error || posWaitingOf(from.owner);
+}
+function actionPosWaitingOwner(owner) {
+  var off = posHubEnabled() ? hubOffFor(owner) : hubPushFail('not_enabled', 'This feature is not switched on.');
+  if (off) return off;
+  if (rateLimitHit('ratelimit:poswaiting:own:' + owner.OwnerId, HUB_RATE_PER_MINUTE, 60)) return hubPushFail('rate_limited', 'Too many requests. Try again in a minute.');
+  return posWaitingOf(owner);
 }
