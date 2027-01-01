@@ -1007,6 +1007,8 @@ function actionGetProduct(params) {
  */
 function actionListOwnerProducts(owner, body) {
   body = body || {};
+  // Once after the update of 1 Jan 2027, for all stores (CategoryAsk.gs). Never a reason for the list to fail.
+  try { fillSubcategoriesOnce(); } catch (e) { Logger.log('subcategories not filled: ' + e); }
   var allProducts = sheetToObjects(getSheet('Products')).filter(function (p) { return p.OwnerId === owner.OwnerId; });
   var variants = sheetToObjects(getSheet('Variants')).filter(function (v) { return v.OwnerId === owner.OwnerId; });
 
@@ -1091,6 +1093,15 @@ function actionCreateOrUpdateProduct(owner, body) {
   if (body.productId && (!priorRow || priorRow.OwnerId !== owner.OwnerId)) return fail('Product not found');
   // 'Other' is no longer offered (owner-products.js); only a listing already there keeps it.
   if (category === 'other' && !(priorRow && categoryIdOf(priorRow.Category) === 'other')) return fail('Please choose a category from the list.');
+  // From a till (CategoryAsk.gs): it knows no subcategories, and its category may not fit the name.
+  var fromTill = null;
+  if (isFromTill(body) && !priorRow) {
+    fromTill = placeFromTill(name, String(body.description || ''), category, filedProductsOf(owner.OwnerId), getListingRegister());
+    category = fromTill.category;
+    if (body.subcategoryId === undefined) subcategoryId = fromTill.subcategoryId;
+  }
+  // A till that repairs a listing sends no subcategory: the one it has stays.
+  if (isTillRepair(body) && priorRow && body.subcategoryId === undefined && categoryIdOf(priorRow.Category) === category) subcategoryId = String(priorRow.SubcategoryId || '');
   var listingInput = {
     name: name, description: String(body.description || ''), categoryId: category, subcategoryId: subcategoryId, listingType: listingType,
     // Details the seller filled in answer the listing checks' "add the
@@ -1111,6 +1122,9 @@ function actionCreateOrUpdateProduct(owner, body) {
     var saved = idempotentResult('product:' + owner.OwnerId, body.requestId, function () {
       return saveProductLocked(owner, body, name, category, subcategoryId, listingType, gate, listingInput, detailsIn ? detailsIn.details : null);
     });
+    if (fromTill && fromTill.ask && saved && saved.ok && !saved.replayed) {
+      saveCategoryAsk((saved.product && saved.product.productId) || saved.productId, fromTill.ask);
+    }
     // Mwakete POS tills re-read a product whose name, prices or barcodes changed (PosSync.gs).
     if (saved && saved.ok && !saved.replayed && typeof posEmitCatalogChange === 'function') {
       posEmitCatalogChange(owner.OwnerId, (saved.product && (saved.product.productId || saved.product.ProductId)) || saved.productId || body.productId || '');
@@ -1185,6 +1199,8 @@ function saveProductLocked(owner, body, name, category, subcategoryId, listingTy
         RequestedStatus: held ? sellerStatusOf(body, existing) : '',
         SortOrder: body.sortOrder !== undefined ? body.sortOrder : existing.SortOrder,
         AttributesJson: details ? JSON.stringify(details) : existing.AttributesJson,
+        // The seller chose another category: nothing left to ask on the till (CategoryAsk.gs).
+        CategoryAsk: categoryIdOf(existing.Category) === category ? existing.CategoryAsk : '',
         UpdatedAt: now
       });
       if (body.imageUrl2 === '') {

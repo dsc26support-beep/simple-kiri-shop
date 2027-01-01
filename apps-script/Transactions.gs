@@ -88,7 +88,9 @@ function txRows(name) {
 var TX_PAYMENT_STATES = ['pending', 'submitted', 'verified', 'rejected'];
 var TX_FULFILMENT_STATES = ['', 'preparing', 'ready_dispatch', 'ready_collection', 'dispatched', 'delivered', 'handed_over'];
 var TX_RECEIPT_CHOICES = ['ok', 'problem', 'partial', 'not_received', 'unable'];
-var TX_PAYMENT_METHODS = { bank_transfer: 'Bank transfer', mobile_money: 'Mobile money', cash: 'Cash in person', other: 'Other' };
+/* The order room offers the first four, the same names as in the store's settings (owner, 1 January 2027). The others are from
+   before: still taken, so an older order, or a page that was already open, keeps working. */
+var TX_PAYMENT_METHODS = { ib: 'IB', teremo: 'Teremo', mpaisa: 'MPaisa', cash: 'Cash', bank_transfer: 'Bank transfer', mobile_money: 'Mobile money', other: 'Other' };
 
 var TX_PAYMENT_LABEL = {
   pending: 'Payment not yet confirmed', submitted: 'Payment details sent - waiting for the seller to check',

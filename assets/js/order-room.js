@@ -25,7 +25,13 @@ const OrderRoom = (function () {
     ['not_received', 'I have not received it'],
     ['unable', 'I cannot confirm yet']
   ];
-  const METHODS = [['bank_transfer', 'Bank transfer'], ['mobile_money', 'Mobile money'], ['cash', 'Cash in person'], ['other', 'Other']];
+  const METHODS = [['ib', 'IB'], ['teremo', 'Teremo'], ['mpaisa', 'MPaisa'], ['cash', 'Cash']];
+  // What the buyer said, for the seller's list. "Mobile money" of an older order can be two of them: then the seller chooses.
+  const arrivedList = () => {
+    const said = (room.paymentSubmission && room.paymentSubmission.method) || 'ib';
+    const now = said === 'bank_transfer' ? 'ib' : said;
+    return METHODS.some((m) => m[0] === now) ? select('f-method', METHODS, now) : select('f-method', [['', 'Choose']].concat(METHODS), '');
+  };
   const FILE_CATEGORIES = [['other', 'Other'], ['payment', 'Payment receipt'], ['goods', 'Goods condition'], ['defect', 'Defect'],
     ['packaging', 'Packaging'], ['dispatch', 'Dispatch'], ['handover', 'Handover'], ['delivery', 'After delivery'], ['dispute', 'Problem report']];
 
@@ -806,7 +812,7 @@ const OrderRoom = (function () {
   const forms = {
     submitPayment: () => `
       <p class="tx-warn"><strong>Hide sensitive details</strong> (full account numbers, balances) before adding a screenshot. Your order is marked paid only when the seller confirms the money arrived in their account.</p>
-      ${field('f-method', 'How did you pay?', select('f-method', METHODS, 'bank_transfer'))}
+      ${field('f-method', 'How did you pay?', select('f-method', METHODS, 'ib'))}
       ${field('f-reference', 'Transfer reference', text('f-reference', 'maxlength="60" autocomplete="off"'), room.policy.paymentNeedsProof ? 'Give the reference, a receipt, or both.' : '')}
       ${field('f-amount', 'Amount paid (AUD)', '<input id="f-amount" type="number" min="0" step="0.01" inputmode="decimal">', 'Order total: ' + formatMoney(room.total))}
       ${field('f-note', 'Note (optional)', area('f-note', 'maxlength="500"'))}
@@ -818,8 +824,8 @@ const OrderRoom = (function () {
         <div class="tx-check"><input type="radio" name="f-result" id="f-res-r" value="rejected"><label for="f-res-r">I cannot find this payment</label></div>
         <div class="tx-check"><input type="radio" name="f-result" id="f-res-m" value="more_info"><label for="f-res-m">I need more information</label></div>
       </fieldset>
-      ${field('f-method', 'How it arrived', select('f-method', METHODS, (room.paymentSubmission && room.paymentSubmission.method) || 'bank_transfer'))}
-      ${field('f-reference', 'Reference shown in your account', text('f-reference', 'maxlength="60" autocomplete="off"'), 'Not needed for cash.')}
+      ${field('f-method', 'How it arrived', arrivedList())}
+      ${field('f-reference', 'Reference', text('f-reference', 'maxlength="60" autocomplete="off"'), 'Not needed for cash.')}
       ${field('f-amount', 'Amount that arrived (AUD)', '<input id="f-amount" type="number" min="0" step="0.01" inputmode="decimal">', 'Order total: ' + formatMoney(room.total))}
       ${check('f-checked', 'I checked my own account (or counted the cash) and the money has arrived')}
       ${check('f-accept', 'Accept a different amount (explain below)')}

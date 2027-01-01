@@ -189,7 +189,7 @@ var CHAT_SUSTAINED_WINDOW_SECONDS = 60;
 // /exec?action=getVersion answers that in one click. Bump this whenever the
 // apps-script/ files change, then confirm the live URL echoes the new value
 // after redeploying (see README.md).
-var APP_VERSION = 'orderpage1-2027-01-01';
+var APP_VERSION = 'tillcats1-2027-01-01';
 
 /**
  * Identity for chat rate limiting: a vendor calling with a session token is
@@ -366,6 +366,8 @@ function actionCheckSetup() {
   if (typeof actionPosStockSync !== 'function') missingFiles.push('PosStockSync.gs');
   if (typeof actionPairPosTill !== 'function') missingFiles.push('PosPairing.gs');
   if (typeof actionPosOpenOrders !== 'function') missingFiles.push('PosOpenOrders.gs');
+  if (typeof CategorySuggest === 'undefined') missingFiles.push('CategorySuggest.gs');
+  if (typeof placeFromTill !== 'function') missingFiles.push('CategoryAsk.gs');
   // Storefront / checkout / messaging files whose absence takes a whole public
   // flow down. Inventory.gs joined after a deploy that omitted it threw
   // "availableOf is not defined" on every product list and blanked the whole

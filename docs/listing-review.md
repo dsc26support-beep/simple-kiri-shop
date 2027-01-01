@@ -17,6 +17,7 @@ assumed. Everything here fits the existing architecture:
 | Category register, review queue, audit log, admin actions | `apps-script/ListingReview.gs` |
 | Product save runs the checks | `actionCreateOrUpdateProduct` in `apps-script/Products.gs` |
 | Inventory import runs the checks on new products | `applyImportPlan` in `apps-script/InventorySync.gs` |
+| Category and subcategory filled in from the name of a new product | `assets/js/owner-category-suggest.js` |
 | Seller form: live check, subcategory, suggestions, request a category | `owner/products.html`, `assets/js/owner-listing-check.js`, `assets/js/owner-products.js` |
 | Admin queue, decisions, category register | `owner/admin.html` (Listing review section), `assets/js/admin-listing-review.js` |
 | Routes | `apps-script/Code.gs` |
@@ -24,7 +25,10 @@ assumed. Everything here fits the existing architecture:
 The 17 top-level categories (`CATEGORIES` in `helpers.js`, `CATEGORY_IDS` in
 `Products.gs`) are unchanged: same ids, and no stored product is rewritten.
 The register adds **optional subcategories** under them, such as Food & Groceries →
-Canned Fish & Tuna. The brief's starter tree maps onto them like this:
+Canned Fish & Tuna. Since 1 January 2027 eight more categories have them (Electronics, Building,
+Vehicles, Fishing, Agriculture, Handicrafts, Property, Solar); these have no keywords, so the
+checks are as strict as before. A subcategory new in the code counts at once, also when the
+`Categories` sheet does not have it yet; a row in the sheet always wins. The brief's starter tree maps onto them like this:
 
 - **Food & Beverages** → the existing Food & Groceries.
 - **Clothing & Fashion** → Fashion & Beauty.

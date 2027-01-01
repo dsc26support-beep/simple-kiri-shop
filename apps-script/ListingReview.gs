@@ -64,7 +64,7 @@ function reviewTransitionAllowed(from, to) {
   return !!(REVIEW_TRANSITIONS[from] && REVIEW_TRANSITIONS[from].indexOf(to) !== -1);
 }
 
-var LISTING_REGISTER_CACHE_KEY = 'v1:listingRegister';
+var LISTING_REGISTER_CACHE_KEY = 'v1:listingRegister:subs2';
 var LISTING_REASON_MIN = 10;
 var CATEGORY_REQUEST_OPEN_MAX = 5;
 // Too broad to be a category on their own.
@@ -123,8 +123,9 @@ function categoryRowToRegister(r) {
 }
 
 /**
- * Register rows in engine shape. The sheet wins once it exists; before setup
- * the built-in seed is used, so listing checks work from the first deploy.
+ * Register rows in engine shape. A row in the sheet wins over the built-in seed;
+ * what the sheet lacks comes from the seed, so the checks work from the first
+ * deploy and a new subcategory is there as soon as the code is.
  * Cached 10 minutes; every admin change clears it (invalidateListingRegister).
  */
 function listingRegisterRows() {
@@ -133,7 +134,10 @@ function listingRegisterRows() {
   if (hit) { try { return JSON.parse(hit); } catch (e) { /* rebuild */ } }
   var sheet = SpreadsheetApp.getActive().getSheetByName('Categories');
   var rows = sheet ? sheetToObjects(sheet).map(categoryRowToRegister).filter(function (r) { return !!r.id; }) : [];
-  if (!rows.length) rows = LISTING_CATEGORY_SEED.map(function (s) { return s; });
+  // What the sheet does not have yet (new in the code, written to it on the next admin visit) counts at once.
+  var have = {};
+  rows.forEach(function (r) { have[r.id] = true; });
+  rows = rows.concat(LISTING_CATEGORY_SEED.filter(function (s) { return !have[s.id]; }));
   try { cache.put(LISTING_REGISTER_CACHE_KEY, JSON.stringify(rows), 600); } catch (e) { /* too big to cache - fine */ }
   return rows;
 }

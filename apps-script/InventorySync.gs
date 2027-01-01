@@ -318,7 +318,8 @@ function buildImportPlan(records, variants, products, opts) {
             reason: 'already on Mwakete as "' + existingName + '" - add its SKU or Mwakete ID column to update it instead' });
           return;
         }
-        plan.newItems.push({ line: rec.line, fields: rec.fields, category: place.category, subcategoryId: place.subcategoryId });
+        plan.newItems.push({ line: rec.line, fields: rec.fields, category: place.category,
+          subcategoryId: place.subcategoryId || (opts.register ? subcategoryFor(rec.fields.productName, place.category, opts.filed, opts.register) : '') });
       } else {
         plan.unmatched.push({ line: rec.line, name: rec.fields.productName || '', key: rec.fields.sku || rec.fields.externalId || rec.fields.barcode || rec.fields.mwaketeId || '',
           reason: opts.createNew ? 'needs a product name and a price above 0 to be added' : 'not on Mwakete yet' });
@@ -531,7 +532,7 @@ function planFromRequest(owner, body) {
   }
   var plan = buildImportPlan(records, ctx.variants, ctx.products,
     { createNew: !!body.createNew && mode !== 'export', category: category, mode: mode, snapshot: conn ? conn.snapshot : {},
-      register: body.createNew ? getListingRegister() : null, existingNames: existingNames });
+      register: body.createNew ? getListingRegister() : null, existingNames: existingNames, filed: body.createNew ? filedProductsOf(owner.OwnerId) : [] });
   var stockHeader = Object.keys(mapping).filter(function (h) { return mapping[h] === 'physicalStock'; })[0] || '';
   return { plan: plan, ctx: ctx, type: type, mapping: mapping, mode: mode, conn: conn, connector: connector, stockHeader: stockHeader,
     settings: conn ? conn.settings : (body.settings || {}) };

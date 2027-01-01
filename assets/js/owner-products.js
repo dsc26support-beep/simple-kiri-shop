@@ -95,6 +95,7 @@ async function init() {
   document.getElementById('owner-product-list').addEventListener('click', onListClick);
   document.getElementById('products-load-more').addEventListener('click', onLoadMore);
   wireListingCheck();
+  CategoryAuto.init(() => ownerProducts);
   ProductOptionsEditor.init();
   ProductPhotos.init();
   ProductSteps.init();
@@ -427,6 +428,8 @@ function openForm(product, opts) {
   updateVarietyLabels();
   updateDescriptionCount();
   saveRequestId = newSaveRequestId();
+  // A new listing gets its category from the name; one that has a category keeps it.
+  CategoryAuto.open(!document.getElementById('product-category').value);
   // An existing listing is checked straight away, so a seller opening one an
   // admin flagged sees why without having to type first.
   ListingCheck.forget();

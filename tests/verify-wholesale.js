@@ -82,6 +82,8 @@ const backToList = async (pg) => { if (await pg.locator('#cancel-product-btn').i
     await pg.selectOption('#product-category', 'home');
     ok('then only those of that category', await pg.locator('#subcategory-field').isVisible() && (await subs()) === 4, await subs());
     await pg.selectOption('#product-category', 'fishing');
+    ok('a category that got them on 1 Jan 2027', await pg.locator('#subcategory-field').isVisible() && (await subs()) === 5, await subs());
+    await pg.selectOption('#product-category', 'events');
     ok('and none where there are none', await pg.locator('#subcategory-field').isHidden());
     await backToList(pg); await pg.click('.owner-product-row[data-product-id="pf"] [data-action="edit"]'); await pg.waitForTimeout(200);
     ok('editing their Food listing keeps it in Food', (await pg.$eval('#product-category', (s) => s.value)) === 'food');
