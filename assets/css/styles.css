@@ -8145,27 +8145,36 @@ html.auth-signup .auth-divider {
    typed looks right (customer-login.js refreshReady). Hidden ones take no
    space and can't be tabbed to. */
 .auth-reveal {
+  display: grid;
+  grid-template-rows: 0fr;
   opacity: 0;
   visibility: hidden;
-  transform: translateY(6px);
-  transition: opacity 0.25s ease, transform 0.25s ease, visibility 0s linear 0.25s;
+  transition: grid-template-rows 0.25s ease, margin 0.25s ease, opacity 0.25s ease, visibility 0s linear 0.25s;
 }
-/* The space stays reserved while hidden, so nothing on the page moves when
-   they appear (and a remembered email doesn't shift the layout). */
+.auth-reveal > div {
+  min-height: 0;
+  overflow: hidden;
+}
+/* No empty place is kept for the button (owner, 1 Jan 2027): closed, Google
+   stands right under the box; the button pushes it down when it slides in. */
+#login-form > .auth-reveal { margin-bottom: calc(-1 * var(--space-3)); }
 .is-ready > .auth-reveal,
 .auth-reveal.is-ready {
+  grid-template-rows: 1fr;
   opacity: 1;
   visibility: visible;
-  transform: none;
-  transition: opacity 0.25s ease, transform 0.25s ease;
+  transition: grid-template-rows 0.25s ease, margin 0.25s ease, opacity 0.25s ease;
 }
+.is-ready > .auth-reveal > div { overflow: visible; }
+/* Signed in here before: the email is filled in by itself, so the place is
+   open from the first paint and nothing jumps. */
+.has-remembered-email #login-form > .auth-reveal { grid-template-rows: 1fr; }
+.has-remembered-email #login-form > .auth-reveal,
+#login-form.is-ready > .auth-reveal { margin-bottom: 0; }
 @media (prefers-reduced-motion: reduce) {
   .auth-reveal,
   .is-ready > .auth-reveal,
-  .auth-reveal.is-ready {
-    transform: none;
-    transition: none;
-  }
+  .auth-reveal.is-ready { transition: none; }
 }
 
 /* Phones and tablets (owner request, Oct 2026): the purple covers the whole

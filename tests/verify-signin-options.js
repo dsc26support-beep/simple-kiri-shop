@@ -185,7 +185,8 @@ async function makeContext(browser, opts) {
     await page.setViewportSize({ width: w, height: 844 });
     await page.goto(BASE + '/customer-login.html', { waitUntil: 'load' });
     await page.waitForSelector('#fake-google-btn', { timeout: 5000 });
-    const sel = ['#google-signin-wrap .auth-provider-btn'];
+    await page.fill('#login-email', 'tia@example.com'); // the button takes its place only then (owner, 1 Jan 2027)
+    await page.waitForTimeout(400);
     const g = await page.evaluate(() => ['#login-email', '#login-submit', '#google-signin-wrap .auth-provider-btn'].map((q) => {
       const r = document.querySelector(q).getBoundingClientRect(); return [Math.round(r.width), Math.round(r.height), Math.round(r.top)]; }));
     ok(`${w}px: Google's button is 48px tall`, g[2][1] === 48, JSON.stringify(g));
