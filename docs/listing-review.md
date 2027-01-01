@@ -24,7 +24,10 @@ assumed. Everything here fits the existing architecture:
 The 17 top-level categories (`CATEGORIES` in `helpers.js`, `CATEGORY_IDS` in
 `Products.gs`) are unchanged: same ids, and no stored product is rewritten.
 The register adds **optional subcategories** under them, such as Food & Groceries →
-Canned Fish & Tuna. The brief's starter tree maps onto them like this:
+Canned Fish & Tuna. Since 1 January 2027 eight more categories have them (Electronics, Building,
+Vehicles, Fishing, Agriculture, Handicrafts, Property, Solar); these have no keywords, so the
+checks are as strict as before. A subcategory new in the code counts at once, also when the
+`Categories` sheet does not have it yet; a row in the sheet always wins. The brief's starter tree maps onto them like this:
 
 - **Food & Beverages** → the existing Food & Groceries.
 - **Clothing & Fashion** → Fashion & Beauty.

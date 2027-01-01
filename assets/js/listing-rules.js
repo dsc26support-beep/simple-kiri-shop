@@ -149,7 +149,61 @@ var LISTING_CATEGORY_SEED = [
     keywords: 'shampoo, conditioner, toothpaste, toothbrush, body lotion, deodorant, sanitary pad, nappy, diaper, razor, perfume, coconut oil soap, bath soap, body wash',
     alsoIn: 'fashion' },
   { id: 'home-storage', name: 'Household Storage', parentId: 'home', kind: 'storage',
-    keywords: 'storage box, storage container, plastic container, water tank, bucket, basket, shelf, laundry basket, drum, jerry can' }
+    keywords: 'storage box, storage container, plastic container, water tank, bucket, basket, shelf, laundry basket, drum, jerry can' },
+
+  // ==== Eight more categories (owner, 1 Jan 2027) ====
+  // No keywords of their own, and the kind of the category above them: they help a seller to sort, and the checks stay
+  // exactly as strict as they were. Words can be added per subcategory on the admin page.
+
+  // ---- Electronics & Phones ----
+  { id: 'electronics-phones', name: 'Phones & Tablets', parentId: 'electronics', kind: 'electronics' },
+  { id: 'electronics-phone-accessories', name: 'Phone Accessories', parentId: 'electronics', kind: 'electronics' },
+  { id: 'electronics-computers', name: 'Computers', parentId: 'electronics', kind: 'electronics' },
+  { id: 'electronics-tv-audio', name: 'TV & Audio', parentId: 'electronics', kind: 'electronics' },
+
+  // ---- Building & Hardware ----
+  { id: 'building-tools', name: 'Tools', parentId: 'building', kind: 'building' },
+  { id: 'building-timber-roofing', name: 'Timber & Roofing', parentId: 'building', kind: 'building' },
+  { id: 'building-paint', name: 'Paint', parentId: 'building', kind: 'building' },
+  { id: 'building-plumbing', name: 'Plumbing', parentId: 'building', kind: 'building' },
+  { id: 'building-electrical', name: 'Electrical', parentId: 'building', kind: 'building' },
+
+  // ---- Vehicles & Transport ----
+  { id: 'vehicles-cars', name: 'Cars & Trucks', parentId: 'vehicles', kind: 'vehicle' },
+  { id: 'vehicles-motorbikes', name: 'Motorbikes', parentId: 'vehicles', kind: 'vehicle' },
+  { id: 'vehicles-bicycles', name: 'Bicycles', parentId: 'vehicles', kind: 'vehicle' },
+  { id: 'vehicles-parts', name: 'Parts & Tyres', parentId: 'vehicles', kind: 'vehicle' },
+
+  // ---- Fishing & Marine ----
+  { id: 'fishing-lines-hooks', name: 'Lines & Hooks', parentId: 'fishing', kind: 'fishing-gear' },
+  { id: 'fishing-nets', name: 'Nets', parentId: 'fishing', kind: 'fishing-gear' },
+  { id: 'fishing-boats', name: 'Boats & Canoes', parentId: 'fishing', kind: 'fishing-gear' },
+  { id: 'fishing-engines', name: 'Engines & Parts', parentId: 'fishing', kind: 'fishing-gear' },
+  { id: 'fishing-safety', name: 'Safety', parentId: 'fishing', kind: 'fishing-gear' },
+
+  // ---- Agriculture & Local Products ----
+  { id: 'agriculture-fruit-veg', name: 'Fruit & Vegetables', parentId: 'agriculture', kind: 'produce' },
+  { id: 'agriculture-plants', name: 'Plants & Seeds', parentId: 'agriculture', kind: 'produce' },
+  { id: 'agriculture-copra', name: 'Copra & Coconut', parentId: 'agriculture', kind: 'produce' },
+  { id: 'agriculture-feed', name: 'Animal Feed', parentId: 'agriculture', kind: 'produce' },
+
+  // ---- Handicrafts & Souvenirs ----
+  { id: 'handicrafts-mats', name: 'Mats & Weaving', parentId: 'handicrafts', kind: 'handicraft' },
+  { id: 'handicrafts-shells', name: 'Jewellery & Shells', parentId: 'handicrafts', kind: 'handicraft' },
+  { id: 'handicrafts-carvings', name: 'Carvings', parentId: 'handicrafts', kind: 'handicraft' },
+  { id: 'handicrafts-gifts', name: 'Gifts', parentId: 'handicrafts', kind: 'handicraft' },
+
+  // ---- Property & Accommodation ----
+  { id: 'property-houses', name: 'Houses', parentId: 'property', kind: 'property' },
+  { id: 'property-rooms', name: 'Rooms & Guesthouses', parentId: 'property', kind: 'property' },
+  { id: 'property-land', name: 'Land', parentId: 'property', kind: 'property' },
+  { id: 'property-shops', name: 'Shops & Offices', parentId: 'property', kind: 'property' },
+
+  // ---- Everything Solar ----
+  { id: 'solar-panels', name: 'Panels', parentId: 'solar', kind: 'solar' },
+  { id: 'solar-batteries', name: 'Batteries', parentId: 'solar', kind: 'solar' },
+  { id: 'solar-lights', name: 'Lights', parentId: 'solar', kind: 'solar' },
+  { id: 'solar-kits', name: 'Inverters & Kits', parentId: 'solar', kind: 'solar' }
 ];
 
 /* ---------- Details (rule D) ----------
