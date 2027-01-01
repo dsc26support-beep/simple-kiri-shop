@@ -968,6 +968,12 @@ function actionGetTxRoom(body) {
     checklistDone: !!checklist, readyInfo: ready ? parseTxJson(ready.DataJson, {}) : null,
     dispatchInfo: dispatch ? parseTxJson(dispatch.DataJson, {}) : null, handoverInfo: handover ? parseTxJson(handover.DataJson, {}) : null
   };
+  // When each step of the tracking line was done (the page shows the day under it).
+  var timeOf = function (type, result) { var r = latestTxRecord(records, type); return r && (!result || r.Result === result) ? r.CreatedAt : ''; };
+  view.stepTimes = {
+    paid: timeOf('payment_verification', 'verified'), packed: timeOf('ready') || timeOf('checklist'),
+    sent: timeOf('dispatch') || timeOf('handover'), received: state.ReceiptState === 'confirmed' ? timeOf('receipt') : ''
+  };
   // How this store takes payment (IB, MPaisa, ...). Names only: an account number is never here.
   view.paymentOptions = store ? paymentOptionsOf(store).labels : [];
   if (viewer !== 'buyer') {

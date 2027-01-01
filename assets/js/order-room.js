@@ -83,11 +83,21 @@ const OrderRoom = (function () {
     $('tx-composer-camera').addEventListener('change', (e) => { addFiles(composerQueue, e.target.files, $('tx-composer-uploads'), 'goods'); e.target.value = ''; });
     $('tx-older').addEventListener('click', loadOlder);
     $('tx-timeline').addEventListener('click', onTimelineClick);
+    $('tx-timeline').addEventListener('toggle', (e) => { const id = e.target.dataset.line; if (id) openLines[e.target.open ? 'add' : 'delete'](id); }, true);
+    $('tx-message').addEventListener('input', growMessage);
+    growMessage();
     // A saved file is already on the timeline server-side - show it now.
     document.addEventListener('tx-uploads-changed', () => poll());
     document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') poll(); });
     await load();
     pollTimer = setInterval(() => { if (document.visibilityState === 'visible') poll(); }, POLL_MS);
+  }
+
+  /** The box grows with what is written, up to five lines. */
+  function growMessage() {
+    const b = $('tx-message');
+    b.style.height = 'auto';
+    if (b.value) b.style.height = Math.min(b.scrollHeight + 2, 140) + 'px';
   }
 
   function setStatus(text) { $('tx-status').textContent = text || ''; }
@@ -172,12 +182,54 @@ const OrderRoom = (function () {
     renderDispute();
     renderActions(opts && opts.keepPanel);
     renderTimeline({ stickToBottom: true });
+    const other = side === 'buyer' ? 'seller' : side === 'seller' ? 'buyer' : 'both';
+    $('tx-chat-heading').textContent = side === 'admin' ? 'Messages and records' : 'Chat with ' + (side === 'buyer' ? room.storeName : (room.buyer && room.buyer.name) || 'the buyer');
+    $('tx-message').placeholder = $('tx-message-label').textContent = 'Message ' + other + ' about this order';
     const composer = $('tx-composer');
     composer.hidden = room.actions.indexOf('message') === -1;
   }
 
   function statusRow(label, text, tone) {
     return `<div class="tx-state tx-state--${tone}"><dt>${esc(label)}</dt><dd>${esc(text)}</dd></div>`;
+  }
+
+  /* ---------- tracking line ---------- */
+
+  const STEP_ICON = { done: '<path d="M5 12.5l4.5 4.5L19 7.5"/>', problem: '<path d="M12 6v8"/><path d="M12 18h.01"/>' };
+  const shortDay = (v) => {
+    const d = /^\d{4}-\d{2}-\d{2}$/.test(String(v || '')) ? new Date(v + 'T00:00:00') : new Date(v || NaN);
+    return isNaN(d) ? '' : d.toLocaleDateString('en-GB', { day: 'numeric', month: 'short' });
+  };
+
+  /** Placed - Paid - Packed - Sent - Received, each worked out from the order's own state. */
+  function orderSteps(r) {
+    const t = r.stepTimes || {};
+    const rank = { preparing: 1, ready_dispatch: 2, ready_collection: 2, dispatched: 3, delivered: 3, handed_over: 3 }[r.fulfilment.state] || 0;
+    const cancelled = r.status === 'Cancelled';
+    const closed = r.status === 'Fulfilled';
+    const placed = { label: 'Placed', state: 'done', day: r.createdAt };
+    if (cancelled) return [placed, { label: 'Cancelled', state: 'problem', day: '' }];
+    const paid = { label: 'Paid', day: t.paid, state: r.payment.state === 'verified' ? 'done' : r.payment.state === 'rejected' ? 'problem' : r.payment.state === 'submitted' ? 'busy' : '' };
+    // An order from before order rooms: the seller sets Paid and Fulfilled on the Orders page.
+    if (r.flow === 'legacy') {
+      paid.state = closed || r.status === 'Paid' ? 'done' : paid.state;
+      return [placed, paid, { label: 'Completed', state: closed ? 'done' : '', day: '' }];
+    }
+    const bad = r.receipt.state && r.receipt.state !== 'confirmed';
+    return [placed, paid,
+      { label: r.collection ? 'Ready' : 'Packed', state: rank >= 2 ? 'done' : rank === 1 ? 'busy' : '', day: rank ? t.packed : '' },
+      { label: r.collection ? 'Collected' : 'Sent', state: rank >= 3 ? 'done' : '', day: rank >= 3 ? (r.dispatchInfo && r.dispatchInfo.date) || t.sent : '' },
+      { label: 'Received', state: r.receipt.state === 'confirmed' ? 'done' : bad ? 'problem' : '', day: t.received }];
+  }
+
+  function stepsHtml(r) {
+    const steps = orderSteps(r);
+    const next = steps.findIndex((s) => s.state !== 'done');
+    const said = { done: 'done', busy: 'in progress', problem: 'needs attention', '': 'not yet' };
+    return `<ol class="tx-steps" aria-label="Tracking">${steps.map((s, i) => `<li class="tx-step${s.state ? ' is-' + s.state : ''}${i === next ? ' is-next' : ''}"${i === next ? ' aria-current="step"' : ''}>
+        <span class="tx-step-dot" aria-hidden="true">${STEP_ICON[s.state] ? `<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">${STEP_ICON[s.state]}</svg>` : ''}</span>
+        <span class="tx-step-name">${esc(s.label)}<span class="sr-only">: ${said[s.state]}</span></span>
+        <span class="tx-step-day">${s.state && s.day ? esc(shortDay(s.day)) : ''}</span></li>`).join('')}</ol>`;
   }
 
   function renderSummary() {
@@ -194,11 +246,23 @@ const OrderRoom = (function () {
     const flags = r.paymentFlags && r.paymentFlags.length ? `<p class="tx-flag" role="note"><strong>Please check carefully:</strong> ${r.paymentFlags.map(flagText).map(esc).join(' ')}</p>` : '';
     const legacy = r.flow === 'legacy' ? `<p class="helper-text tx-legacy">This order was placed before order rooms. Its payment and status are set by the seller on the Orders page.</p>` : '';
     const sub = r.paymentSubmission ? `<p class="helper-text">Payment details sent ${esc(when(r.paymentSubmission.at))}: ${esc(r.paymentSubmission.methodLabel || '')}${r.paymentSubmission.reference ? ', ref ' + esc(r.paymentSubmission.reference) : ''}${r.paymentSubmission.amount ? ', ' + formatMoney(r.paymentSubmission.amount) : ''}</p>` : '';
+    const before = $('tx-details');
+    const openDetails = before ? before.open : false;
+    const goods = r.items.map((l) => l.qty + ' × ' + l.label).join(', ');
     $('tx-summary').innerHTML = `
       <div class="tx-summary-head">
-        <div><strong>${esc(r.storeName)}</strong><br><span class="helper-text">Placed ${esc(when(r.createdAt))} · ${esc(r.deliveryLabel || '')}</span></div>
-        <span class="tx-stage" aria-label="Order stage">${esc(r.stage)}</span>
+        <div><strong>${esc(r.storeName)}</strong><br><span class="helper-text">${esc(goods)}</span></div>
+        <strong class="tx-sum">${formatMoney(r.total)}</strong>
       </div>
+      ${stepsHtml(r)}
+      <p class="tx-now"><span class="tx-stage" aria-label="Order stage">${esc(r.stage)}</span></p>
+      ${r.readyInfo && r.readyInfo.instructions ? `<p class="helper-text">Collection: ${esc(r.readyInfo.instructions)}${r.readyInfo.when ? ' · ' + esc(r.readyInfo.when) : ''}</p>` : ''}
+      ${r.dispatchInfo ? `<p class="helper-text">Sent ${esc(dayText(r.dispatchInfo.date) || r.dispatchInfo.date)} by ${esc(r.dispatchInfo.method)}${r.dispatchInfo.tracking ? ' · tracking ' + esc(r.dispatchInfo.tracking) : ''}</p>` : ''}
+      ${side !== 'buyer' && r.payment.state === 'submitted' ? sub : ''}${flags}${legacy}
+      ${r.hold && r.hold.on ? `<p class="tx-flag">On hold: ${esc(r.hold.reason)}</p>` : ''}
+      ${deliveryHtml(r.delivery)}
+      <details class="tx-details" id="tx-details"${openDetails ? ' open' : ''}><summary>Order details</summary>
+      <p class="helper-text">Placed ${esc(when(r.createdAt))} · ${esc(r.deliveryLabel || '')}</p>
       <ul class="tx-items">${items}</ul>
       <p class="tx-total">Delivery: ${esc(delivery)} · <strong>Total ${formatMoney(r.total)}</strong></p>
       <dl class="tx-states">
@@ -207,12 +271,9 @@ const OrderRoom = (function () {
         ${statusRow('Receipt', r.receipt.label, tone(r.receipt.state, 'confirmed'))}
         ${r.refund ? statusRow('Refund', { due: 'Refund due from the seller', sent: 'Seller reports refund sent', received: 'Buyer confirmed the refund' }[r.refund] || r.refund, r.refund === 'received' ? 'done' : 'active') : ''}
       </dl>
-      ${r.readyInfo && r.readyInfo.instructions ? `<p class="helper-text">Collection: ${esc(r.readyInfo.instructions)}${r.readyInfo.when ? ' · ' + esc(r.readyInfo.when) : ''}</p>` : ''}
-      ${r.dispatchInfo ? `<p class="helper-text">Sent ${esc(dayText(r.dispatchInfo.date) || r.dispatchInfo.date)} by ${esc(r.dispatchInfo.method)}${r.dispatchInfo.tracking ? ' · tracking ' + esc(r.dispatchInfo.tracking) : ''}</p>` : ''}
-      ${sub}${flags}${buyerBlock}${legacy}
-      ${r.hold && r.hold.on ? `<p class="tx-flag">On hold: ${esc(r.hold.reason)}</p>` : ''}
-      ${deliveryHtml(r.delivery)}
-      ${invoiceHtml(r.invoice)}`;
+      ${side !== 'buyer' && r.payment.state === 'submitted' ? '' : sub}${buyerBlock}
+      ${invoiceHtml(r.invoice)}
+      </details>`;
   }
 
   /** Invoices.gs: the invoice the buyer asked for and the receipt, each with its own page. */
@@ -352,9 +413,10 @@ const OrderRoom = (function () {
     if (room.collection) ACTION_LABELS.markReady = 'Ready for collection'; else ACTION_LABELS.markReady = 'Mark ready to send';
     ACTION_LABELS.submitPayment = room.payment.state === 'submitted' ? 'Send payment details again' : 'Send payment details';
     $('tx-next-hint').textContent = nextHint(list);
+    const main = list.find((a) => PRIMARY.indexOf(a) !== -1); // the one to do now stands out
     $('tx-action-buttons').innerHTML = list.map((a) => {
       const danger = a === 'cancel' || a === 'openDispute';
-      const cls = PRIMARY.indexOf(a) !== -1 ? 'btn btn-primary' : danger ? 'btn btn-outline tx-btn-quiet' : 'btn btn-outline';
+      const cls = PRIMARY.indexOf(a) !== -1 ? 'btn btn-primary' + (a === main ? ' btn-solid' : '') : danger ? 'btn btn-outline tx-btn-quiet' : 'btn btn-outline';
       return `<button type="button" class="${cls}" data-action="${a}" aria-expanded="${openAction === a}">${esc(ACTION_LABELS[a] || a)}</button>`;
     }).join('');
     if (side === 'buyer' && room.status === 'Fulfilled') $('tx-action-buttons').insertAdjacentHTML('beforeend', reviewLinks(room.items, room.storeSlug));
@@ -401,24 +463,69 @@ const OrderRoom = (function () {
     const el = $('tx-timeline');
     const prevHeight = el.scrollHeight;
     $('tx-older').hidden = !hasMoreBefore;
-    el.innerHTML = events.map(eventHtml).join('') + pendingMessagesHtml();
+    el.innerHTML = timelineHtml() + pendingMessagesHtml();
     hydrateThumbs(el);
     if (opts && opts.keepScroll) el.scrollTop = el.scrollHeight - prevHeight;
     else if (opts && opts.stickToBottom) el.scrollTop = el.scrollHeight;
   }
 
-  function eventHtml(e) {
-    const mine = e.byLabel === 'You';
-    const system = e.by === 'system';
-    const kindLabel = { message: '', system: 'Automatic message', evidence: 'File added', payment: 'Payment', fulfilment: e.by === 'driver' ? 'Delivery' : 'Goods',
-      receipt: 'Receipt', dispute: 'Problem', status: 'Order', note: 'Admin note' }[e.kind] || '';
-    const cls = ['tx-event', 'tx-event--' + e.kind, mine ? 'is-mine' : '', system ? 'is-system' : '', e.audience ? 'is-private' : ''].join(' ');
+  /** What people wrote or sent, as opposed to a step that was recorded. */
+  const isTalk = (e) => e.by !== 'system' && ['message', 'evidence', 'dispute'].indexOf(e.kind) !== -1;
+  // A recorded step the reader opened stays open when the list is drawn again.
+  const openLines = new Set();
+
+  function timelineHtml() {
+    let day = '', by = '';
+    return events.map((e) => {
+      const d = new Date(e.at);
+      const today = isNaN(d) ? '' : d.toLocaleDateString('en-GB', { weekday: 'short', day: 'numeric', month: 'long' });
+      const head = today && today !== day ? `<li class="tx-day" role="presentation"><span>${esc(today)}</span></li>` : '';
+      if (head) { day = today; by = ''; }
+      const talk = isTalk(e);
+      const html = talk ? eventHtml(e, e.byLabel !== by) : lineHtml(e);
+      by = talk ? e.byLabel : '';
+      return head + html;
+    }).join('');
+  }
+
+  const clock = (iso) => { const d = new Date(iso); return isNaN(d) ? '' : d.toLocaleTimeString(undefined, { hour: 'numeric', minute: '2-digit' }); };
+  const withDays = (s) => String(s || '').replace(/\b\d{4}-\d{2}-\d{2}\b/g, (x) => dayText(x) || x);
+
+  /** One short line for a recorded step; the whole record opens under it. */
+  function shortLine(e) {
+    const b = withDays(e.body).trim();
+    const sent = /^Seller recorded sending on (.+?) by ([^.(]+)/.exec(b);
+    if (sent) return 'Sent by ' + sent[2].trim().toLowerCase() + ', ' + sent[1];
+    if (/^Goods check/.test(b)) return /✗|Defects noted:|Change agreed:/.test(b) ? 'Goods checked - please read the notes' : 'Goods checked against the order';
+    const known = [[/^Payment details sent/, 'Payment details sent'], [/^Payment confirmed/, 'Payment confirmed by the seller'],
+      [/^Seller recorded the handover/, 'Handed over'], [/^Buyer confirmed they received/, 'Order received'], [/^Order completed: /, 'Order completed']].find((k) => k[0].test(b));
+    if (known) return known[1];
+    const first = b.split(/(?<=[.?!])\s/)[0].replace(/\.$/, '');
+    return first.length > 64 ? first.slice(0, 60).replace(/\s+\S*$/, '') + '…' : first;
+  }
+
+  function lineHtml(e) {
     const files = (e.evidence || []).map(fileHtml).join('');
-    return `<li class="${cls}" data-seq="${e.seq}">
-      <div class="tx-event-meta"><strong>${esc(e.byLabel)}</strong>${kindLabel ? ` · ${esc(kindLabel)}` : ''}${e.audience ? ` · <span class="tx-private">only you can see this</span>` : ''}
-        <time datetime="${esc(e.at)}">${esc(when(e.at))}</time></div>
+    const alert = /could not find this payment|needs more information|cannot confirm receipt|cancelled/i.test(e.body) || e.kind === 'note';
+    return `<li class="tx-event tx-line tx-event--${esc(e.kind)}${e.by === 'system' ? ' is-system' : ''}${alert ? ' is-alert' : ''}" data-seq="${e.seq}">
+      <details data-line="${esc(e.id)}"${alert || openLines.has(e.id) ? ' open' : ''}>
+        <summary><span>${esc(shortLine(e))}</span> <time datetime="${esc(e.at)}">${esc(clock(e.at))}</time></summary>
+        <p class="tx-event-body">${esc(e.kind === 'payment' ? e.body : withDays(e.body))}</p>
+        <p class="tx-line-by">${esc(e.by === 'system' ? 'Automatic message from Mwakete' : e.byLabel)}${e.audience ? ' · <span class="tx-private">only you can see this</span>' : ''}</p>
+      </details>
+      ${files ? `<div class="tx-files">${files}</div>` : ''}
+    </li>`;
+  }
+
+  function eventHtml(e, named) {
+    const mine = e.byLabel === 'You';
+    const files = (e.evidence || []).map(fileHtml).join('');
+    const who = mine ? '' : side === 'buyer' && e.by === 'seller' ? room.storeName : side === 'seller' && e.by === 'buyer' ? (room.buyer && room.buyer.name) || e.byLabel : e.byLabel;
+    return `<li class="tx-event tx-bubble tx-event--${esc(e.kind)}${mine ? ' is-mine' : ''}" data-seq="${e.seq}">
+      ${named && who ? `<strong class="tx-who">${esc(who)}</strong>` : `<span class="sr-only">${esc(mine ? 'You' : who)}: </span>`}
       ${e.body ? `<p class="tx-event-body">${esc(e.body)}</p>` : ''}
       ${files ? `<div class="tx-files">${files}</div>` : ''}
+      <time datetime="${esc(e.at)}">${esc(clock(e.at))}</time>
     </li>`;
   }
 
@@ -484,9 +591,9 @@ const OrderRoom = (function () {
   const composerQueue = [];
 
   function pendingMessagesHtml() {
-    return pendingMessages.map((m, i) => `<li class="tx-event tx-event--message is-mine is-pending">
-      <div class="tx-event-meta"><strong>You</strong> · <span class="tx-unsent">${m.failed ? 'Not sent' : 'Sending…'}</span></div>
+    return pendingMessages.map((m, i) => `<li class="tx-event tx-bubble tx-event--message is-mine is-pending">
       <p class="tx-event-body">${esc(m.text)}</p>
+      <span class="tx-unsent">${m.failed ? 'Not sent' : 'Sending…'}</span>
       ${m.failed ? `<p><button type="button" class="btn btn-small" data-retry-msg="${i}">Retry</button> <span class="helper-text">${esc(m.error)}</span></p>` : ''}
     </li>`).join('');
   }
@@ -506,6 +613,7 @@ const OrderRoom = (function () {
     const msg = { text, requestId: rid(), failed: false, error: '' };
     pendingMessages.push(msg);
     box.value = '';
+    growMessage();
     writeDraft('');
     renderTimeline({ stickToBottom: true });
     await sendPending(msg);

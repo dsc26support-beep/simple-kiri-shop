@@ -157,6 +157,44 @@ const file = (name) => ({ name: name || 'photo.png', mimeType: 'image/png', buff
   await bp.check('#f-ch-ok');
   await save(bp);
   await bp.waitForFunction(() => /Completed/.test(document.querySelector('.tx-stage').textContent), null, { timeout: 8000 });
+
+  /* ===== the page as tracking and chat (owner, 1 Jan 2027) ===== */
+  {
+    const steps = (p) => p.$$eval('.tx-step', (els) => els.map((e) => e.querySelector('.tx-step-name').firstChild.textContent + (e.classList.contains('is-done') ? '+' : e.classList.contains('is-problem') ? '!' : e.classList.contains('is-busy') ? '~' : '-')).join(' '));
+    const n = order({ items: [{ variantId: 'v_phone', qty: 1 }] });
+    const np = await page(buyerCtx, `order-room.html?order=${n}&as=buyer`);
+    await np.waitForSelector('#tx-body:not([hidden])', { timeout: 8000 });
+    ok('tracking: a new order is only placed', (await steps(np)) === 'Placed+ Paid- Packed- Sent- Received-', await steps(np));
+    ok('tracking: a finished order has every step, each with its day', (await steps(bp)) === 'Placed+ Paid+ Packed+ Sent+ Received+' && (await bp.$$eval('.tx-step-day', (els) => els.every((e) => /^\d{1,2} [A-Z][a-z]+$/.test(e.textContent)))), await steps(bp));
+    ok('the box asks the buyer to message the seller', (await np.getAttribute('#tx-message', 'placeholder')) === 'Message seller about this order' && /^Chat with /.test(await np.textContent('#tx-chat-heading')));
+    await np.fill('#tx-message', 'Can it come on Friday?'); await np.click('.tx-send');
+    await np.waitForFunction(() => document.querySelector('.tx-bubble.is-mine') && !document.querySelector('.is-pending'), null, { timeout: 8000 });
+    const ns = await page(sellerCtx, `order-room.html?order=${n}&as=seller`);
+    await ns.waitForSelector('#tx-body:not([hidden])', { timeout: 8000 });
+    ok('and the seller to message the buyer', (await ns.getAttribute('#tx-message', 'placeholder')) === 'Message buyer about this order');
+    await ns.fill('#tx-message', 'Yes, on Friday.'); await ns.click('.tx-send');
+    await ns.waitForFunction(() => document.querySelector('.tx-bubble.is-mine') && !document.querySelector('.is-pending'), null, { timeout: 8000 });
+    await np.reload(); await np.waitForSelector('#tx-body:not([hidden])', { timeout: 8000 });
+    const sides = (p) => p.evaluate(() => { const l = document.getElementById('tx-timeline').getBoundingClientRect(), mid = l.left + l.width / 2; return [...document.querySelectorAll('.tx-bubble')].map((b) => { const r = b.getBoundingClientRect(); return b.querySelector('.tx-event-body').textContent.slice(0, 4) + (l.right - r.right < r.left - l.left ? ' right' : ' left'); }).join(', '); });
+    ok('my messages stand right, the other side\'s left: buyer', (await sides(np)) === 'Can  right, Yes, left', await sides(np));
+    ok('...and seller', (await sides(ns)) === 'Can  left, Yes, right', await sides(ns));
+    ok('the other side has a name, I do not', (await np.$$eval('.tx-who', (e) => e.length)) === 1 && (await ns.textContent('.tx-who')) === (await ns.textContent('#tx-chat-heading')).replace('Chat with ', ''));
+    const line = np.locator('.tx-line details').first();
+    ok('an automatic message is one short line in the middle', !(await line.evaluate((d) => d.open)) && (await line.locator('summary span').first().textContent()).length <= 64 && !(await line.locator('.tx-event-body').isVisible()));
+    await line.locator('summary').click();
+    ok('a tap opens the whole of it', await line.locator('.tx-event-body').isVisible() && /Automatic message/.test(await line.textContent()));
+    await np.click('#tx-details > summary');
+    await np.fill('#tx-message', 'Thank you'); await np.click('.tx-send');
+    await np.waitForFunction(() => document.querySelectorAll('.tx-bubble.is-mine').length === 2 && !document.querySelector('.is-pending'), null, { timeout: 8000 });
+    ok('what I opened stays open when a message comes in', await np.locator('.tx-line details').first().evaluate((d) => d.open) && await np.$eval('#tx-details', (d) => d.open));
+    ok('no day is written as 2027-01-01', !/\b20\d\d-\d\d-\d\d\b/.test((await bp.textContent('#tx-body')).split(a).join('')), (await bp.textContent('#tx-body')).match(/.{20}20\d\d-\d\d-\d\d.{10}/));
+    for (const w of [320, 820, 1280]) {
+      await np.setViewportSize({ width: w, height: 800 }); await np.waitForTimeout(150);
+      const g = await np.evaluate(() => { const r = (s) => document.querySelector(s).getBoundingClientRect(), b = document.getElementById('tx-message'); return { over: document.documentElement.scrollWidth - innerWidth, beside: r('.tx-chat').left >= r('.tx-summary').right, send: r('.tx-send').right <= r('.tx-chat').right, cut: b.scrollHeight > b.clientHeight + 2 }; });
+      ok(w + ' px: nothing sticks out or is cut' + (w > 999 ? ', the chat stands beside the tracking' : ''), g.over <= 0 && g.send && !g.cut && g.beside === (w > 999), JSON.stringify(g));
+    }
+    await np.close(); await ns.close();
+  }
   ok('A: buyer confirms receipt -> Completed', status(a) === 'Fulfilled');
 
   /* ===== Journey B: collection ===== */
