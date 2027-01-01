@@ -44,35 +44,6 @@ function isBulkSeller(owner) {
 }
 
 /**
- * Food & Groceries listing permission - one place, so business types can grow.
- * Owner decision, Oct 2026: wholesalers and distributors everywhere, and
- * retailers on every island EXCEPT South Tarawa and, since 1 Jan 2027,
- * Kiritimati. A store with no island set counts as South Tarawa until it sets
- * one.
- */
-var FOOD_RETAIL_CLOSED_ISLANDS = ['South Tarawa', 'Kiritimati'];
-// On these, food that is already listed is hidden from shoppers too. On
-// Kiritimati it stays (owner, 1 Jan 2027): only new food is refused there.
-var FOOD_RETAIL_HIDDEN_ISLANDS = ['South Tarawa'];
-var FOOD_CLOSED_MESSAGE = 'Food & Groceries isn\'t open to retailers on South Tarawa and Kiritimati (wholesalers and distributors can list it).';
-function canListFood(owner) {
-  if (isBulkSeller(owner)) return true;
-  var island = String((owner && owner.Island) || '').trim();
-  return !!island && FOOD_RETAIL_CLOSED_ISLANDS.indexOf(island) === -1;
-}
-
-/**
- * A Food & Groceries listing of a South Tarawa retailer (or one that moved
- * there) is hidden from shoppers - kept, never deleted, back as soon as the
- * store may list food again. On Kiritimati it stays visible.
- */
-function foodListingHidden(owner, p) {
-  if (categoryIdOf(p && p.Category) !== 'food' || canListFood(owner)) return false;
-  var island = String((owner && owner.Island) || '').trim();
-  return !island || FOOD_RETAIL_HIDDEN_ISLANDS.indexOf(island) !== -1;
-}
-
-/**
  * A new wholesaler means someone at Mwakete has to book a verification call,
  * so every admin gets the details needed to do it. Best effort - a failed
  * send never blocks the registration that triggered it.
@@ -216,7 +187,7 @@ function buildTips() {
     sheetToObjects(getSheet('Products')).forEach(function (p) {
       if (!want[p.ProductId] || p.Status !== 'active') return;
       var owner = ownersById[p.OwnerId];
-      if (!isStoreBrowsable(owner) || foodListingHidden(owner, p)) return;
+      if (!isStoreBrowsable(owner)) return;
       var pv = variants
         .filter(function (v) { return v.ProductId === p.ProductId && v.Status === 'active'; })
         .map(function (v) { return { variantId: v.VariantId, label: v.Label, price: Number(v.Price) }; });
@@ -640,11 +611,10 @@ function actionAdminSetStoreType(owner, body) {
   } finally {
     lock.releaseLock();
   }
-  invalidateCache(storeCacheKeys(row.StoreSlug)); // food may be shown or hidden now
+  invalidateCache(storeCacheKeys(row.StoreSlug));
   try {
     if (row.Email) sendAppEmail(row.Email, 'Your Mwakete store type has changed',
       '"' + row.StoreName + '" is now a ' + STORE_TYPE_NAMES[type].toLowerCase() + ' store on Mwakete.' +
-      (canListFood(Object.assign({}, row, { StoreType: type })) ? ' You can list Food & Groceries.' : ' ' + FOOD_CLOSED_MESSAGE) +
       '\n\nQuestions? Call ' + STORE_EXPIRY_PHONE + '.');
   } catch (e) { Logger.log('store type email failed'); }
   return ok({ ownerId: row.OwnerId, storeType: type });

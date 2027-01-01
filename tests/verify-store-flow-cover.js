@@ -81,7 +81,7 @@ const callGet = (url) => { clear(); const u = new URL(url); const p = {}; u.sear
     ok(`${tag}: no red header; the store's cover photo and round logo instead`, g.header === 'none' && g.cover && g.coverImg && g.logo && g.avatar.top < g.cover.bottom && g.avatar.top + g.avatar.h > g.cover.bottom, g);
     ok(`${tag}: store name with the verified tick on the cover`, g.name === 'Burabonita' && g.tick, g);
     ok(`${tag}: no Products / Photos / Info / Share buttons, no bottom bar`, !g.buttons && !g.bottomNav, g);
-    ok(`${tag}: the back arrow goes one step back (${back})`, g.back === back, g.back);
+    ok(`${tag}: the back arrow goes one step back (${back})`, g.back === back || (back === 'cart.html' && /^cart\.html\?store=/.test(g.back)), g.back);
     ok(`${tag}: the page title "${title}" comes under the logo`, g.title === title && g.titleTop > g.avatar.top + g.avatar.h - 4, g);
     ok(`${tag}: no sideways scrolling`, g.over <= 1, g.over);
   };
@@ -133,7 +133,7 @@ const callGet = (url) => { clear(); const u = new URL(url); const p = {}; u.sear
   await p.waitForTimeout(300);
   g = await look(p);
   ok('sign-in to order: the store\'s cover and logo on top, no red header', g.header === 'none' && g.cover && g.coverImg && g.logo && g.name === 'Burabonita', g);
-  ok('...the back arrow goes back to the cart', g.back === 'cart.html', g.back);
+  ok('...the back arrow goes back to the cart', /^cart\.html\?store=/.test(g.back), g.back);
   const form = await p.evaluate(() => ({ bg: getComputedStyle(document.querySelector('main.auth-page')).backgroundImage, google: !!document.querySelector('.auth-card') && getComputedStyle(document.querySelector('.auth-card')).display !== 'none' }));
   ok('...the sign-in form below it on white (not the purple screen)', form.bg === 'none' && form.google, form);
   ok('...no sideways scrolling', g.over <= 1, g.over);

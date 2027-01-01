@@ -239,8 +239,8 @@ const ph = (page) => page.$eval('#search-input', (el) => el.placeholder);
       /All payments are arranged directly between you and the seller/.test(checkout));
     ok('and it is not said twice on that page',
       (checkout.match(/All payments/g) || []).length === 1);
-    ok('the line that was already there is kept, not replaced',
-      /we'll email the store your details automatically/.test(checkout));
+    ok('it is told beside what happens after ordering',
+      /After you order, the store is told at once/.test(checkout));
   }
 
   /* ---- the Search button is gone from home, and only from home --------- */

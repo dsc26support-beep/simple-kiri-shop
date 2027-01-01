@@ -13,7 +13,7 @@ products, variants and orders.
 | Stock model, ledger, order stock, seller stock actions | `apps-script/Inventory.gs` |
 | Connectors, field mapping, preview → apply, Google Sheets, conflicts, schedule | `apps-script/InventorySync.gs` |
 | Locations, transfers, suppliers, reports | `apps-script/InventoryLocations.gs` |
-| Business types, Food rule, admin monitoring | `apps-script/Admin.gs` (`storeTypeOf`, `isBulkSeller`, `canListFood`, `actionAdminInventoryOverview`) |
+| Business types, admin monitoring | `apps-script/Admin.gs` (`storeTypeOf`, `isBulkSeller`, `actionAdminInventoryOverview`) |
 | Seller pages | `owner/inventory.html` + `assets/js/owner-inventory.js`, `owner/inventory-sync.html` + `assets/js/owner-inventory-sync.js`, `owner/inventory-help.html` |
 | Admin | `owner/admin.html` → *Inventory & sync* |
 | Tests | `tests/test-inventory-*.js` (real `.gs` on an in-memory sheet via `tests/lib/gas-harness.js`), `tests/verify-inventory-*.js` (browser, pages against the real backend) |
@@ -83,7 +83,7 @@ fixed an old bug where cancellations lost stock).
 
 One engine, progressive screens. `storeTypeOf(owner)` → `retailer` (default,
 and every older store) · `wholesaler` · `distributor` (multi-location).
-`isBulkSeller` = wholesaler or distributor: Food & Groceries, the verification
+`isBulkSeller` = wholesaler or distributor: the verification
 call, and the advanced tools. `getInventory` returns `capabilities`:
 
 | Capability | Retailer | Wholesaler / Distributor |

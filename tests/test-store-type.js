@@ -1,6 +1,6 @@
 /**
  * Only Mwakete changes a store's type (Admin.gs actionAdminSetStoreType), on the REAL backend sources: who may, what it
- * does to Food & Groceries on South Tarawa, extra locations are never lost out of sight, the log and the email.
+ * leaves alone, extra locations are never lost out of sight, the log and the email.
  */
 const { makeBox } = require("./lib/gas-harness.js");
 let pass = 0,
@@ -111,10 +111,13 @@ const set = (token, ownerId, storeType) =>
     }).s,
   );
 const row = (id) => box.__sheets.Owners.objects().find((o) => o.OwnerId === id);
-const hidden = () => box.foodListingHidden(row("own_a"), { Category: "food" });
+const shown = () => {
+  Object.keys(box.__cache).forEach((k) => delete box.__cache[k]);
+  return (box.actionListProducts({ storeSlug: "a" }).products || []).some((p) => p.productId === "p1");
+};
 const mails = () => box.__mail.length;
 
-ok("a retailer on South Tarawa: food is hidden", hidden() === true);
+ok("a retailer on South Tarawa: its food is shown (the food rule is gone)", shown());
 ok(
   "a seller cannot change it, nor somebody without a sign-in",
   !set("tok-a", "own_a", "wholesaler").ok &&
@@ -148,10 +151,10 @@ ok(
 );
 let before = mails();
 ok(
-  "the admin makes it a wholesaler: food shows",
+  "the admin makes it a wholesaler",
   set("tok-m", "own_a", "wholesaler").ok &&
     row("own_a").StoreType === "wholesaler" &&
-    hidden() === false,
+    shown(),
 );
 ok(
   "without a verification it never had",
@@ -168,9 +171,9 @@ ok(
   set("tok-m", "own_a", "wholesaler").ok && mails() === before,
 );
 ok(
-  "back to retailer: food is hidden, not deleted",
+  "back to retailer: its food stays",
   set("tok-m", "own_a", "retailer").ok &&
-    hidden() === true &&
+    shown() &&
     box.__sheets.Products.objects().length === 1,
 );
 const no = set("tok-m", "own_w", "retailer");

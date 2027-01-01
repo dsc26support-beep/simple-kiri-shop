@@ -73,7 +73,11 @@ const SCREENS = {
       ),
     );
     await ctx.addInitScript(() => {
-      localStorage.setItem("skiri_cookie_consent", "true");
+// Opened before: on a phone the cart and checkout otherwise start folded
+// (verify-shopper-faults.js looks at that).
+if (localStorage.getItem("mwakete_fabs_folded") === null)
+  localStorage.setItem("mwakete_fabs_folded", "0");
+localStorage.setItem("skiri_cookie_consent", "true");
       localStorage.setItem("skiri_active_store", "bong");
       localStorage.setItem("skiri_customer_token", "t");
       localStorage.setItem(

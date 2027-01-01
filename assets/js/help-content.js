@@ -182,8 +182,8 @@ const HELP_FAQS = [
   {
     id: 'buying-delivery', category: 'buying',
     title: 'Does Mwakete provide delivery?',
-    subtitle: 'No - sellers arrange their own delivery',
-    description: 'Mwakete does not deliver anything. Each seller chooses which delivery methods they offer and what they cost. You choose one of those methods when you order, and the seller arranges it with you.',
+    subtitle: 'The seller arranges it, sometimes with a Mwakete driver',
+    description: 'Each seller chooses which delivery methods they offer and what they cost. You choose one when you order, and the seller arranges it with you.\n\nFor delivery by truck, a seller can ask a Mwakete driver. Drivers are independent people whose ID Mwakete has checked; they set their own fee with the seller. You follow the delivery on your order page.',
     keywords: ['delivery', 'deliver', 'courier', 'transport', 'shipping'],
     related: ['delivery-islands', 'delivery-who-pays', 'buying-pickup']
   },
@@ -199,7 +199,7 @@ const HELP_FAQS = [
     id: 'buying-pay', category: 'buying',
     title: 'How do I pay?',
     subtitle: 'You pay the seller directly',
-    description: 'You pay the seller directly, in whatever way the two of you agree. Mwakete never takes payment for what you buy and never holds that money.\n\nPlacing an order is a request to buy, not a completed sale: the seller contacts you to arrange payment and delivery.',
+    description: 'You pay the seller directly, in whatever way the two of you agree. Mwakete never takes payment for what you buy and never holds that money.\n\nPlacing an order is a request to buy, not a completed sale. Open the order from My Account: its page shows how this seller takes payment, and you can send your transfer reference or receipt there. The order is marked paid when the seller confirms that the money arrived.',
     keywords: ['pay', 'payment', 'payments', 'money', 'cash', 'bank', 'transfer', 'price', 'cost'],
     related: ['safety-payment-requests', 'buying-problem']
   },
@@ -214,8 +214,8 @@ const HELP_FAQS = [
   {
     id: 'buying-problem', category: 'buying',
     title: 'What if there is a problem with my order?',
-    subtitle: 'Talk to the seller first',
-    description: 'Message the seller first - most problems are sorted out that way, and the chat on Mwakete keeps a record. Because the sale is between you and the seller, Mwakete cannot issue refunds or recover money.\n\nIf a seller is acting dishonestly, tell Mwakete. We will look into it and may act on their store.',
+    subtitle: 'Report it on the order page',
+    description: 'Open the order from My Account and write to the seller there - most problems are sorted out that way, and the order page keeps a record. If that does not help, choose Report a problem on the same page and add photos. The seller answers there, and Mwakete looks at both sides.\n\nBecause the sale is between you and the seller, Mwakete cannot issue refunds or recover money.\n\nIf a seller is acting dishonestly, tell Mwakete. We will look into it and may act on their store.',
     keywords: ['problem', 'issue', 'wrong item', 'not delivered', 'damaged', 'refund', 'complaint', 'dispute'],
     related: ['safety-report', 'support-contact']
   },
@@ -268,7 +268,7 @@ const HELP_FAQS = [
     id: 'selling-good-listing', category: 'selling',
     title: 'How do I create a good listing?',
     subtitle: 'Real photos, clear prices, honest details',
-    description: 'Use your own clear photos, a plain name customers would search for, the real price, and an honest description of size, condition and what is included. Choose the right category, and set your delivery options and costs so customers know what to expect.',
+    description: 'Use your own clear photos, a plain English name customers would search for (a Kiribati word may stand beside it, as in Babwai (swamp taro)), the real price, and an honest description of size, condition and what is included. Choose the right category, and set your delivery options and costs so customers know what to expect.',
     keywords: ['listing', 'photo', 'photos', 'description', 'title', 'price', 'tips', 'good', 'better'],
     related: ['guide-first-listing', 'selling-edit']
   },
@@ -407,7 +407,7 @@ const HELP_FAQS = [
     id: 'business-wholesale', category: 'business',
     title: 'Can wholesalers use Mwakete?',
     subtitle: 'Yes - choose Wholesaler when you sign up',
-    description: 'Yes. Choose Wholesaler / Distributor as your business type. Mwakete contacts new wholesalers to verify them. Wholesalers and distributors can list Food & Groceries, add several locations and move stock between them.',
+    description: 'Yes. Choose Wholesaler / Distributor as your business type. Mwakete contacts new wholesalers to verify them. Wholesalers and distributors can add several locations and move stock between them.',
     keywords: ['wholesale', 'wholesaler', 'distributor', 'bulk', 'supplier', 'verification'],
     related: ['general-businesses', 'business-inventory']
   },
@@ -422,8 +422,8 @@ const HELP_FAQS = [
   {
     id: 'business-inventory', category: 'business',
     title: 'Can Mwakete connect with my existing stock records?',
-    subtitle: 'Yes - CSV files and Google Sheets',
-    description: 'Yes. Under Stock, Import & Sync can read a CSV file from Excel, your till or another system, or link a Google Sheet. You see every change before anything is applied. Direct links to other systems are not available yet.',
+    subtitle: 'Yes - Mwakete POS, CSV files and Google Sheets',
+    description: 'Yes. Under Stock, Import & Sync can read a CSV file from Excel, your till or another system, or link a Google Sheet. You see every change before anything is applied.\n\nThe free Mwakete POS can be connected to your store directly, so both show the same stock. Direct links to other tills are not available yet.',
     keywords: ['inventory', 'stock', 'sync', 'csv', 'excel', 'google sheet', 'spreadsheet', 'pos', 'till', 'import'],
     related: ['guide-connect-stock']
   },
@@ -432,7 +432,7 @@ const HELP_FAQS = [
     id: 'business-pos', category: 'business',
     title: 'Is there a free POS for my shop?',
     subtitle: 'Yes - Mwakete POS, a free till for your phone',
-    description: 'Yes. Mwakete POS is a free till that runs in your browser on a phone or tablet. Ring up sales, scan barcodes with the camera, record cash and other payments, print or share receipts, and keep selling with no signal; it syncs when you are back online. Choose Counter, Retail or Wholesale mode.\n\nIt is a separate app from your Mwakete store, with its own sign-in. Sales you ring up in the POS do not appear as Mwakete orders.\n\nA recorded card, mobile-money or bank payment is only a record - Mwakete does not check it. Check your totals, which are worked out on the device.',
+    description: 'Yes. Mwakete POS is a free till that runs in your browser on a phone or tablet. Ring up sales, scan barcodes with the camera, record cash and other payments, print or share receipts, and keep selling with no signal; it syncs when you are back online. Choose Counter, Retail or Wholesale mode.\n\nIt is a separate app with its own sign-in. If you also have a Mwakete store you can connect the two: a sale on the till lowers the stock online, and online orders show on the till. Sales you ring up in the POS do not appear as Mwakete orders.\n\nA recorded card, mobile-money or bank payment is only a record - Mwakete does not check it. Check your totals, which are worked out on the device.',
     keywords: ['pos', 'till', 'point of sale', 'cash register', 'barcode', 'receipt', 'offline', 'free', 'shop', 'counter'],
     action: { label: 'About the free POS', href: 'free-pos.html' },
     related: ['business-pos-data', 'business-inventory']
@@ -510,8 +510,8 @@ const HELP_FAQS = [
   {
     id: 'account-access', category: 'account',
     title: 'What if I cannot get into my account?',
-    subtitle: 'Request a new code, or contact us',
-    description: 'Shoppers sign in with a code sent to their email, or with Google - request a new code if the old one expired. Sellers can use “Forgot password” on the store sign-in page.\n\nStill stuck, or think someone else got in? Email Mwakete from the address on your account.',
+    subtitle: 'Request a new code or password, or contact us',
+    description: 'Shoppers sign in with a code sent to their email, with Google, or with a password. Request a new code if the old one expired, or use “Forgot password”. Sellers find “Forgot password” on the store sign-in page.\n\nStill stuck, or think someone else got in? Email Mwakete from the address on your account.',
     keywords: ['locked out', 'cannot login', 'forgot', 'password', 'code', 'access', 'sign in'],
     action: { label: 'Email Mwakete', href: HELP_CONTACT_HREF },
     related: ['account-protect']

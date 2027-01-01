@@ -85,7 +85,7 @@ ok('a guest cannot review', !r.ok, J(r));
 /* ---------- the pages ---------- */
 const fs = require('fs'); const path = require('path');
 const read = (f) => fs.readFileSync(path.join(__dirname, '..', f), 'utf8');
-ok('checkout sends guests to sign in first, then back to checkout', /CustomerAuth\.signInUrl\('order', 'checkout\.html'\)/.test(read('assets/js/checkout.js')));
+ok('checkout sends guests to sign in first, then back to checkout', /CustomerAuth\.signInUrl\('order', checkoutHref\(\)\)/.test(read('assets/js/checkout.js')));
 ok('checkout sends the customer session with the order', /customerSession: CustomerAuth\.getToken\(\)/.test(read('assets/js/checkout.js')));
 ok('bookings send the session on both pages', ['assets/js/store.js', 'assets/js/product-page.js'].every((f) => /signInUrl\('book'\)/.test(read(f)) && /customerSession: CustomerAuth\.getToken\(\)/.test(read(f))));
 ok('the chat window offers Sign in instead of the input for guests', /showSignInGate/.test(read('assets/js/chat-window.js')) && /signInUrl\('message'/.test(read('assets/js/chat-window.js')));

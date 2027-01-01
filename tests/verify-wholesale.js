@@ -70,24 +70,29 @@ const backToList = async (pg) => { if (await pg.locator('#cancel-product-btn').i
     await ctx.close();
   }
 
-  /* ---- product form: Food only for wholesalers ---- */
+  /* ---- product form: Food for every store (owner, 1 Jan 2027: the food rule is gone) ---- */
   const foodOffered = (pg) => pg.$$eval('#product-category option', (os) => os.some((o) => o.value === 'food'));
   {
     const { ctx, pg } = await page(browser, '/owner/products.html', { storeType: 'retailer' });
     await pg.click('#add-product-btn'); await pg.selectOption('#product-listing-type', 'product'); await pg.waitForTimeout(150);
-    ok('a retailer is not offered Food & Groceries for a new listing', !(await foodOffered(pg)));
-    ok('...and is told why', await pg.locator('#food-wholesale-hint').isVisible());
+    ok('a retailer is offered Food & Groceries for a new listing', await foodOffered(pg));
+    // All 17 main categories stood in the Subcategory box until a category was chosen (owner, 1 Jan 2027).
+    const subs = () => pg.$$eval('#product-subcategory option', (os) => os.length - 1);
+    ok('no subcategory box before a category is chosen', await pg.locator('#subcategory-field').isHidden() && (await subs()) === 0, await subs());
+    await pg.selectOption('#product-category', 'home');
+    ok('then only those of that category', await pg.locator('#subcategory-field').isVisible() && (await subs()) === 4, await subs());
+    await pg.selectOption('#product-category', 'fishing');
+    ok('and none where there are none', await pg.locator('#subcategory-field').isHidden());
     await backToList(pg); await pg.click('.owner-product-row[data-product-id="pf"] [data-action="edit"]'); await pg.waitForTimeout(200);
-    ok('editing their existing Food listing keeps it in Food (grandfathered)', (await pg.$eval('#product-category', (s) => s.value)) === 'food');
+    ok('editing their Food listing keeps it in Food', (await pg.$eval('#product-category', (s) => s.value)) === 'food');
     await backToList(pg); await pg.click('.owner-product-row[data-product-id="pf"] [data-action="duplicate"]'); await pg.waitForTimeout(200);
-    ok('a duplicate of it is a NEW listing, so it must leave Food', (await pg.$eval('#product-category', (s) => s.value)) === '' && !(await foodOffered(pg)));
+    ok('a duplicate of it stays in Food', (await pg.$eval('#product-category', (s) => s.value)) === 'food');
     await ctx.close();
   }
   {
     const { ctx, pg } = await page(browser, '/owner/products.html', { storeType: 'wholesaler', verified: false });
     await pg.click('#add-product-btn'); await pg.selectOption('#product-listing-type', 'product'); await pg.waitForTimeout(150);
     ok('a wholesaler is offered Food & Groceries (verification not required to list)', await foodOffered(pg));
-    ok('...with no wholesale hint', await pg.locator('#food-wholesale-hint').isHidden());
     await ctx.close();
   }
 
@@ -115,33 +120,6 @@ const backToList = async (pg) => { if (await pg.locator('#cancel-product-btn').i
     await ctx.close();
   }
   await browser.close();
-
-  /* ---- backend: the Food rule in actionCreateOrUpdateProduct ---- */
-  {
-    const src = fs.readFileSync(REPO + 'apps-script/Products.gs', 'utf8');
-    const guard = src.match(/  if \(category === 'food' && !canListFood\(owner\)\) \{[\s\S]*?\n  \}\n/)[0];
-    const admin = fs.readFileSync(REPO + 'apps-script/Admin.gs', 'utf8');
-    // storeTypeOf + isBulkSeller + canListFood: the one shared Food rule.
-    const storeTypeOf = ['FOOD_RETAIL_CLOSED_ISLANDS', 'FOOD_CLOSED_MESSAGE'].map((n) => admin.match(new RegExp('var ' + n + ' = .*'))[0])
-      .concat(['storeTypeOf', 'isBulkSeller', 'canListFood'].map((n) => admin.match(new RegExp('function ' + n + '[\\s\\S]*?\\n}'))[0])).join('\n');
-    const run = (owner, body, priorRow) => {
-      const box = { owner, body, category: 'food', fail: (m) => ({ ok: false, error: m }),
-        getSheet: () => ({}), findRowById: () => priorRow || null, categoryIdOf: (c) => c, result: null };
-      vm.createContext(box);
-      vm.runInContext(storeTypeOf + '\nresult = (function(){' + guard + ' return { ok: true }; })();', box);
-      return box.result;
-    };
-    ok('server: a South Tarawa retailer cannot file a NEW listing in Food', run({ OwnerId: 'o', StoreType: '', Island: 'South Tarawa' }, {}).ok === false);
-    ok('server: a retailer with no island set counts as South Tarawa', run({ OwnerId: 'o', StoreType: '' }, {}).ok === false);
-    ok('server: a retailer on another island CAN list in Food', run({ OwnerId: 'o', StoreType: 'retailer', Island: 'Abaiang' }, {}).ok === true);
-    ok('server: the refusal names South Tarawa', /South Tarawa/.test(run({ OwnerId: 'o', StoreType: '' }, {}).error));
-    ok('server: nor move an existing listing INTO Food', run({ OwnerId: 'o', StoreType: 'retailer' }, { productId: 'p' }, { OwnerId: 'o', Category: 'home' }).ok === false);
-    ok('server: but can keep editing a listing already in Food', run({ OwnerId: 'o', StoreType: '' }, { productId: 'p' }, { OwnerId: 'o', Category: 'food' }).ok === true);
-    ok('server: someone else\'s Food listing id does not grandfather anything', run({ OwnerId: 'o', StoreType: '' }, { productId: 'p' }, { OwnerId: 'other', Category: 'food' }).ok === false);
-    ok('server: a wholesaler (verified or not) can list in Food', run({ OwnerId: 'o', StoreType: 'wholesaler' }, {}).ok === true);
-    ok('server: so can a distributor (owner decision: like wholesaler)', run({ OwnerId: 'o', StoreType: 'distributor' }, {}).ok === true);
-    ok('server: an unknown type is a retailer', run({ OwnerId: 'o', StoreType: 'boss' }, {}).ok === false);
-  }
 
   let f = 0; for (const [s, n, x] of R) { if (s === 'FAIL') f++; console.log(`${s}  ${n}${x !== '' ? '  [' + x + ']' : ''}`); }
   console.log(`\n${R.length - f}/${R.length} passed`);

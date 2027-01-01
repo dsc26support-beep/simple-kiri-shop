@@ -346,3 +346,12 @@ python3 -m http.server 8099 & node tests/verify-listing-review.js
 **Not tested here:** the live Apps Script deployment and real Google Sheets.
 This sandbox cannot reach script.google.com. The harness runs the real `.gs`
 files against an in-memory sheet with the same row-1-headers behaviour.
+
+## English names (owner, 1 January 2027)
+
+A listing needs an English name. Refused is a name that is clearly te taetae ni Kiribati ("Matau", "te bun"); a brand or an unknown word passes, and so does Kiribati beside English ("Babwai (swamp taro)"). There is no "send to Mwakete" for it.
+
+- **How:** `listingNameIsKiribati` in `ListingRules.gs`. Kiribati has thirteen letters and syllables that end in a vowel, m, n or ng; a word of any other shape is not Kiribati. English words with that shape ("tuna", "onion") are in `LISTING_ENGLISH_LOOKALIKES`: add to it when a good English name is refused, then run `npm run build`.
+- **Where:** saving on the seller pages, CSV and Google Sheet imports (the line is named), and publishing from a till. The POS itself accepts any name.
+- **Listings from before** stay visible and need an English name when they are next changed. Admins are not stopped by the rule.
+- Test: `tests/test-english-names.js`.

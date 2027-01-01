@@ -108,7 +108,27 @@ async function fallBackIfFeaturedEmpty() {
   // They tapped a category while we were waiting - their choice wins.
   if (currentCategory !== FEATURED_VIEW.id) return;
   if (featuredProducts && featuredProducts.length) return;
-  await selectCategory(activeCategories()[0].id, { replaceUrl: false });
+  const id = await fullestCategory();
+  if (currentCategory !== FEATURED_VIEW.id) return;
+  await selectCategory(id, { replaceUrl: false });
+}
+
+/**
+ * The category most of the popular products are in (a list the backend keeps
+ * ready for the home page). The first one on the rail may well be empty: retailers on
+ * South Tarawa cannot list food. Without an answer, the first one it is.
+ */
+async function fullestCategory() {
+  const ids = activeCategories().map((c) => c.id);
+  const home = Api.recall('home');
+  let products = (home && home.products) || [];
+  if (!products.length) {
+    const res = await Api.get('listTopProducts', {});
+    products = (res && res.ok && res.products) || [];
+  }
+  const counts = {};
+  products.forEach((p) => { if (ids.indexOf(p.category) !== -1) counts[p.category] = (counts[p.category] || 0) + 1; });
+  return ids.slice().sort((a, b) => (counts[b] || 0) - (counts[a] || 0) || ids.indexOf(a) - ids.indexOf(b))[0];
 }
 
 /**

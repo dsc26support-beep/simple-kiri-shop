@@ -159,14 +159,12 @@ const ok = (n, c, e) => {
     ).includes("archived"),
   );
 
-  // May not be shown: food, in a store that has become a South Tarawa retailer.
-  const owners = sheet("Owners");
-  const set = (col, v) =>
-    owners.getRange(2, owners.grid[0].indexOf(col) + 1).setValue(v);
-  set("StoreType", "retailer");
-  set("Island", "South Tarawa");
+  // May not be shown: a name from before, in Kiribati (names are English since 1 Jan 2027).
   const ps = sheet("Products");
   ps.getRange(2, ps.grid[0].indexOf("Status") + 1).setValue("archived");
+  ps.getRange(2, ps.grid[0].indexOf("Name") + 1).setValue("Te raiti");
+  // Changed in the sheet directly: the kept copy of the store page goes too.
+  Object.keys(be.box.__cache).forEach((k) => delete be.box.__cache[k]);
   await open();
   await row("p_rice").getByText("Unarchive").click();
   await p.waitForTimeout(1200);
@@ -186,7 +184,7 @@ const ok = (n, c, e) => {
   );
   ok(
     "and the seller is told why",
-    /Food/.test(seen) || /Food/.test(await row("p_rice").textContent()),
+    /English name/.test(seen) || /English name/.test(await row("p_rice").textContent()),
     seen,
   );
   ok("no page errors", !errors.length, errors);

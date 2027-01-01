@@ -29,20 +29,31 @@ const CHECKOUT_PROFILE_KEY = 'skiri_checkout_profile';
 // EXCEPT these three) - see computeEligibleDeliveryMethods below.
 const TRUCK_ELIGIBLE_VILLAGES = ['buota', 'abatao', 'tabiteuea'];
 
+const cartHref = () => `cart.html?store=${encodeURIComponent(currentSlug)}`;
+const checkoutHref = () => `checkout.html?store=${encodeURIComponent(currentSlug)}`;
+
 async function init() {
-  currentSlug = localStorage.getItem('skiri_active_store');
+  // ?store= (from the cart) wins over the remembered store: with two stores open in two tabs, the remembered one is
+  // whichever was opened last, and the wrong goods were ordered.
+  const remembered = localStorage.getItem('skiri_active_store');
+  currentSlug = getQueryParam('store') || remembered;
   const errorEl = document.getElementById('checkout-error');
+  if (currentSlug && Cart.getCart(currentSlug).length) {
+    try { localStorage.setItem('skiri_active_store', currentSlug); } catch (e) { /* storage unavailable - the address still says it */ }
+    document.getElementById('back-to-cart-link').href = cartHref();
+    document.getElementById('sp-back').href = cartHref();
+  }
 
   if (!currentSlug || Cart.getCart(currentSlug).length === 0) {
     // Signed in, but no store was ever opened in this browser: an account made from the link in the mail app. The cart
     // waits in the browser where it was filled, and the cart page says so.
-    window.location.href = !currentSlug && CustomerAuth.getToken() ? 'cart.html?elsewhere=1' : 'cart.html';
+    window.location.href = !remembered && CustomerAuth.getToken() ? 'cart.html?elsewhere=1' : (currentSlug ? cartHref() : 'cart.html');
     return;
   }
   // Guests are viewers (owner decision, Oct 2026): sign in first, then come
   // straight back here - the cart is kept on this phone meanwhile.
   if (!CustomerAuth.getToken()) {
-    window.location.href = CustomerAuth.signInUrl('order', 'checkout.html');
+    window.location.href = CustomerAuth.signInUrl('order', checkoutHref());
     return;
   }
 
@@ -645,7 +656,7 @@ async function onSubmit(e) {
   // send-it-yourself fallback below, which would get round the sign-in.
   if (!res.ok && res.signInRequired) {
     CustomerAuth.clearSession();
-    window.location.href = CustomerAuth.signInUrl('order', 'checkout.html');
+    window.location.href = CustomerAuth.signInUrl('order', checkoutHref());
     return;
   }
   if (!res.ok) {

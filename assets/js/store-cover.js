@@ -67,9 +67,11 @@ const StoreCover = (() => {
     // <html> before first paint): the cover of the store being ordered from.
     if (document.documentElement.classList.contains('auth-for-store') && typeof Api !== 'undefined') {
       let slug = '';
-      try { slug = localStorage.getItem('skiri_active_store') || ''; } catch (e) { /* private mode */ }
+      // The store named in ?next=checkout.html?store=... first; the remembered one may be another tab's.
+      const next = /[?&]store=([^&]+)/.exec(new URLSearchParams(location.search).get('next') || '');
+      try { slug = (next && decodeURIComponent(next[1])) || localStorage.getItem('skiri_active_store') || ''; } catch (e) { /* private mode */ }
       if (!slug) return;
-      setBack('cart.html');
+      setBack('cart.html?store=' + encodeURIComponent(slug));
       Api.get('getStorePublicInfo', { storeSlug: slug }).then((r) => { if (r && r.ok && r.store) fill(r.store); });
     }
   });

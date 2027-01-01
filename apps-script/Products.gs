@@ -418,7 +418,7 @@ function actionSiteStats() {
       stores++;
     });
     var products = sheetToObjects(getSheet('Products')).filter(function (p) {
-      return p.Status === 'active' && owners[p.OwnerId] && !foodListingHidden(owners[p.OwnerId], p);
+      return p.Status === 'active' && owners[p.OwnerId];
     }).length;
     return { stores: stores, products: products };
   }));
@@ -437,7 +437,7 @@ function getTopProductsCached() {
     var ratings = productRatingIndex();
 
     return sheetToObjects(getSheet('Products'))
-      .filter(function (p) { return p.Status === 'active' && ownersById[p.OwnerId] && !foodListingHidden(ownersById[p.OwnerId], p); })
+      .filter(function (p) { return p.Status === 'active' && ownersById[p.OwnerId]; })
       .map(function (p) {
         // One malformed product row (bad photos/options/details JSON, a
         // variant that cannot be shaped, a missing field) must not blank an
@@ -764,7 +764,7 @@ function actionSearchProducts(params) {
     var ratings = productRatingIndex();
 
     var matched = sheetToObjects(getSheet('Products'))
-      .filter(function (p) { return p.Status === 'active' && ownersById[p.OwnerId] && !foodListingHidden(ownersById[p.OwnerId], p); })
+      .filter(function (p) { return p.Status === 'active' && ownersById[p.OwnerId]; })
       .filter(function (p) {
         // Compared against the MAPPED id, so "Food & Groceries" finds the
         // products still stored as the legacy 'pantry'. Matching the raw
@@ -888,7 +888,7 @@ function actionListProducts(params) {
     if (!isStoreBrowsable(owner)) return null;
 
     var products = sheetToObjects(getSheet('Products')).filter(function (p) {
-      return p.OwnerId === owner.OwnerId && p.Status === 'active' && !foodListingHidden(owner, p);
+      return p.OwnerId === owner.OwnerId && p.Status === 'active';
     });
     var variants = sheetToObjects(getSheet('Variants')).filter(function (v) {
       return v.OwnerId === owner.OwnerId && v.Status === 'active';
@@ -1042,9 +1042,6 @@ function actionListOwnerProducts(owner, body) {
       options: productOptionsOf(p),
       requestedStatus: String(p.RequestedStatus || ''),
       review: cases[p.ProductId] || null,
-      // Food & Groceries not shown to shoppers for this store (Admin.gs
-      // foodListingHidden) - the Products page says so.
-      foodHidden: foodListingHidden(owner, p),
       sortOrder: p.SortOrder,
       variants: productVariants
     };
@@ -1084,16 +1081,6 @@ function actionCreateOrUpdateProduct(owner, body) {
     // field. Recover it from what the row already said rather than defaulting
     // to 'product', which would silently turn a rental into a cart item.
     listingType = listingTypeOfRow({ ListingType: '', Category: body.category });
-  }
-
-  // Food & Groceries (owner decisions): not for retailers on South Tarawa and
-  // Kiritimati (canListFood). A listing already filed there can still be edited -
-  // on South Tarawa it is hidden from shoppers (foodListingHidden) - but nothing
-  // new is filed.
-  if (category === 'food' && !canListFood(owner)) {
-    var prior = body.productId ? findRowById(getSheet('Products'), 'ProductId', body.productId) : null;
-    var alreadyFood = !!(prior && prior.OwnerId === owner.OwnerId && categoryIdOf(prior.Category) === 'food');
-    if (!alreadyFood) return fail(FOOD_CLOSED_MESSAGE + ' Please choose another category.');
   }
 
   // Listing checks (ListingReview.gs). Run before anything is written: a

@@ -1,7 +1,7 @@
 /**
  * The welcome screen's live counts (owner request, Nov 2026): siteStats
  * counts the stores and listings a shopper can actually see - browsable
- * stores, their active listings, minus Food a store may not list - and
+ * stores, their active listings - and
  * nothing else. On the REAL backend sources (gas-harness).
  */
 const { makeBox } = require('./lib/gas-harness.js');
@@ -30,7 +30,7 @@ ok('fixture: the suspended store is not browsable', browsable.indexOf('o_off') =
 
 let res = box.actionSiteStats();
 ok('counts the browsable stores only', res.ok && res.stores === 3, J(res));
-ok('counts active listings a shopper can see (no inactive, no hidden Food, no suspended store)', res.products === 3, J(res));
+ok('counts active listings a shopper can see (no inactive, no suspended store; food counts for every store)', res.products === 4, J(res));
 ok('answers counts and nothing else', Object.keys(res).sort().join(',') === 'ok,products,stores', J(res));
 
 // Public GET route, like listStores.

@@ -30,7 +30,9 @@ async function init() {
   const res = await request;
   stopLoading();
   if (!res.ok) {
-    showLoadFailedMessage(statusEl);
+    if (isStoreMissing(res)) {
+      showStoreNotFound(statusEl);
+    } else showLoadFailedMessage(statusEl);
     return;
   }
 

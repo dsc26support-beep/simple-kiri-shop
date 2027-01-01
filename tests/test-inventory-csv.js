@@ -94,7 +94,7 @@ const newRows = [['NEW-9', 'Sugar', 40, 3, ''], ['NEW-10', 'Sugar', 5, 12, ''], 
 res = box.actionPreviewInventoryImport(A, req(newRows, { createNew: true }));
 ok('creating new products needs a category', !res.ok && /category/.test(res.error));
 res = box.actionPreviewInventoryImport(A, req(newRows, { createNew: true, category: 'food' }));
-ok('a retailer cannot create Food & Groceries products by import', !res.ok && /wholesaler/.test(res.error));
+ok('a retailer can create Food & Groceries products by import', res.ok, res);
 res = box.actionPreviewInventoryImport(A, req(newRows, { createNew: true, category: 'home' }));
 ok('new rows grouped by name; a row with no price is not created', res.preview.counts.newProducts === 1 && res.preview.newProducts[0].varieties === 2 && res.preview.counts.unmatched === 1, JSON.stringify(res.preview));
 const before = box.__sheets.Products.objects().length;

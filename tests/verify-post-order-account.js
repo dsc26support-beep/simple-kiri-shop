@@ -176,7 +176,7 @@ async function placeOrder(page, email) {
     await page.goto(BASE + '/checkout.html', { waitUntil: 'load' });
     await page.waitForURL(/customer-login\.html/, { timeout: 6000 }).catch(() => {});
     ok('guest: checkout sends them to sign in first, then back to checkout',
-      /customer-login\.html\?next=checkout\.html&reason=order$/.test(page.url()), page.url());
+      /customer-login\.html\?next=checkout\.html%3Fstore%3Dbong&reason=order$/.test(page.url()), page.url());
     await ctx.close();
   }
 

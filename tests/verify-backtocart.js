@@ -74,7 +74,7 @@ const BASE = 'http://127.0.0.1:8099';
     g.backBg !== g.placeBg, `${g.backBg} vs ${g.placeBg}`);
   ok('still a comfortable tap target', g.height >= 44, String(g.height));
   ok('it still says Back to Cart', /Back to Cart/.test(g.text), g.text);
-  ok('and still points at the cart', g.href === 'cart.html', String(g.href));
+  ok('and still points at the cart', /^cart\.html\?store=/.test(g.href), String(g.href));
   ok('it sits inside the checkout form, with the button it belongs to',
     g.insideForm === true, String(g.insideForm));
 

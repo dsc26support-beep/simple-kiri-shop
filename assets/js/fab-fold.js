@@ -18,7 +18,14 @@
 
   var remembered = function () {
     try {
-      return localStorage.getItem(KEY) === "1";
+      var kept = localStorage.getItem(KEY);
+      if (kept !== null) return kept === "1";
+      // Never chosen: on a phone the buttons would stand on the cart's total
+      // and the checkout button, so there they start folded.
+      return (
+        window.innerWidth <= 700 &&
+        /\/(cart|checkout)(\.html)?$/.test(location.pathname)
+      );
     } catch (e) {
       return false;
     }
@@ -69,8 +76,7 @@
   function toggle() {
     var on = document.body.classList.toggle("fabs-folded");
     try {
-      if (on) localStorage.setItem(KEY, "1");
-      else localStorage.removeItem(KEY);
+      localStorage.setItem(KEY, on ? "1" : "0");
     } catch (e) {
       /* private window: for this page only */
     }

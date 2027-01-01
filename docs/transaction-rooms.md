@@ -113,6 +113,8 @@ When an admin resolves it with "no change to the order", or the reporter withdra
 - **Private files.** The file goes to a Drive folder that is never shared ("Mwakete Order Evidence (private)") under a name the server makes up: `<evidenceId>.<ext>`.
 - **One record.** A file is recorded only after it is saved, and the same file sent again on the same order returns the first record instead of a duplicate.
 
+**Label.** `txSetEvidenceCategory` changes what a file shows ("Goods condition" to "Defect"). Only the person who added it can, and only until a saved step uses the file.
+
 **Serving.** `getTxEvidence` returns the file only after the same access check as the room. The unguessable id alone is not enough.
 - Full-size opens are logged, and every admin open is logged.
 - Thumbnails are not logged.

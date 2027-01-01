@@ -495,6 +495,9 @@ header.site-header a {
   color: var(--color-success);
 }
 
+/* Green on the red bar cannot be read; its label says "Free". */
+header.site-header .delivery-icon-free { color: #fff; }
+
 #delivery-method-options {
   display: flex;
   flex-direction: column;
@@ -1034,7 +1037,7 @@ footer.site-footer p {
 
 footer.site-footer .copyright {
   margin-top: var(--space-2);
-  color: var(--color-muted-light);
+  color: var(--color-muted);
   font-size: 0.75rem;
 }
 
@@ -2939,6 +2942,17 @@ body.fabs-folded .store-msgr-fab { transform: translate(96px, -64px); }
  * deliberately the opposite of .loading-dots: no animation, one plain
  * currentColor, so a failed load reads as "stopped," not "still working."
  */
+.not-found {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-2);
+  padding: var(--space-4) var(--space-3);
+  text-align: center;
+  font-size: 1rem;
+}
+.not-found strong { font-size: 1.2rem; color: var(--color-ink); }
+
 .static-dots {
   display: inline-flex;
   align-items: center;
@@ -3643,6 +3657,7 @@ body.browse-locked .category-rail {
 
 @media (min-width: 700px) {
   .my-cart-list { grid-template-columns: repeat(2, 1fr); }
+  .my-cart-list > .empty-state { grid-column: 1 / -1; }
 }
 
 .my-cart-row {
@@ -4796,6 +4811,7 @@ legend {
 }
 
 .store-card {
+  min-width: 0;
   border: 1px solid var(--color-border);
   border-radius: var(--radius);
   padding: var(--space-4);
@@ -9646,7 +9662,7 @@ form.search-box.is-pinned::before {
     flex-wrap: nowrap; gap: 6px; margin: 0;
   }
   .sp-cover .sp-follow, .sp-cover .sp-like {
-    gap: 4px; padding: 5px 9px; font-size: 0.62rem; border: 1px solid rgba(255, 255, 255, 0.7);
+    gap: 4px; padding: 5px 9px; font-size: 0.72rem; border: 1px solid rgba(255, 255, 255, 0.7);
     background: rgba(255, 255, 255, 0.92); color: var(--color-purple);
     box-shadow: 0 2px 8px rgba(30, 10, 60, 0.28);
   }
@@ -9662,8 +9678,8 @@ form.search-box.is-pinned::before {
   .sp-act { min-width: 36px; gap: 2px; padding: 0 1px; }
   .sp-act-icon { width: 31px; height: 31px; }
   .sp-act-icon svg { width: 15px; height: 15px; }
-  .sp-act-label { font-size: 0.6rem; }
-  .sp-act-badge { top: -3px; right: -3px; min-width: 12px; height: 12px; padding: 0 3px; font-size: 0.5rem; line-height: 12px; box-shadow: 0 0 0 1.5px var(--color-bg); }
+  .sp-act-label { font-size: 0.7rem; }
+  .sp-act-badge { top: -3px; right: -3px; min-width: 15px; height: 15px; padding: 0 3px; font-size: 0.66rem; line-height: 15px; box-shadow: 0 0 0 1.5px var(--color-bg); }
   .sp-act[hidden] { display: none; }
 }
 @media (min-width: 640px) and (max-width: 1023px) {
@@ -9697,7 +9713,7 @@ form.search-box.is-pinned::before {
 .notif-text { display: flex; flex-direction: column; gap: 2px; }
 .notif-title { font-weight: 600; }
 .notif-body { color: var(--color-muted); font-size: 0.88rem; }
-.notif-time { color: var(--color-muted-light, #9aa0a6); font-size: 0.78rem; }
+.notif-time { color: var(--color-muted); font-size: 0.78rem; }
 
 @media (prefers-color-scheme: dark) {
   .sp-follow, .sp-like { background: #1f2024; }
@@ -9830,8 +9846,18 @@ form.search-box.is-pinned::before {
 
 /* Hidden unless the desktop rules below turn them on - keeps phones/tablets
    exactly as they were (no headline, no tagline). */
-.hero-headline,
 .hero-sub { display: none; }
+@media (max-width: 1024px) {
+  .hero-headline {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    margin: -1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+}
 
 @media (min-width: 1025px) {
   /* A soft brand band behind the hero so the search reads as the page's focal
@@ -9912,3 +9938,48 @@ form.search-box.is-pinned::before {
 
 /* The smallest phones: the whole question fits in the home search box. */
 @media (max-width: 350px) { #search-input::placeholder { font-size: 0.86em; } }
+
+/* ---------- Shopper-page repairs (owner, 1 Jan 2027) ---------- */
+
+/* A store that is not there has nothing to search, follow or write to. */
+.is-store-missing .sp-actions,
+.is-store-missing .sp-engage,
+.is-store-missing .sp-avatar,
+.is-store-missing .search-box,
+.is-store-missing #store-search-form,
+.is-store-missing .product-meta-row,
+.is-store-missing #chat-fab,
+.is-store-missing #fab-fold,
+.is-store-missing #store-messenger-fab { display: none !important; }
+
+/* The page's own links (Home, Stores) stand on one line with Tips and My
+   Account, which are pinned to the top of the bar (.header-bar-links): the same
+   40px tall row at the same height. The margins cancel out, so the bar itself
+   stays as high as it was. */
+@media (min-width: 701px) {
+  body.has-header-menu header.site-header > .container:first-of-type > nav.site-nav {
+    align-self: flex-start; display: flex; align-items: center; height: 40px; margin-block: -8px;
+  }
+  body.has-header-menu header.site-header > .container.header-top-row:first-of-type:has(.store-logo) > nav.site-nav { margin-block: 12px -28px; }
+}
+
+/* Folded on a phone, the tab is as narrow as the page's margin, so it covers
+   no price or button. The finger still gets a wider place to tap. */
+@media (max-width: 700px) {
+  .fabs-folded .fab-fold { width: 16px; }
+  .fabs-folded .fab-fold svg { width: 14px; height: 14px; }
+}
+
+/* ---------- Messages from below, and the phone's own bar (owner, 1 Jan 2027) ----------
+   Android draws the page behind its Back / Home bar (Chrome 135 and later),
+   and the inset it reports goes to 0 while a shopper scrolls. So on phones and tablets
+   a message keeps clear of 48px, the height of that bar, whatever is reported.
+   It also stands above the chat buttons and their arrow (1001). */
+.card-cart-toast { z-index: 1002; }
+@media (max-width: 1024px) {
+  .card-cart-toast { bottom: calc(16px + max(48px, env(safe-area-inset-bottom))); width: max-content; }
+  .sp-sheet { padding-bottom: calc(var(--space-2) + max(48px, env(safe-area-inset-bottom))); }
+}
+@media (max-width: 700px) {
+  body.has-bottom-nav .card-cart-toast { bottom: calc(var(--bottom-nav-h) + var(--bottom-nav-gap) * 2 + 12px + max(24px, env(safe-area-inset-bottom))); }
+}

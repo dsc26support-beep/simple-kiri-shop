@@ -498,6 +498,19 @@ box.__props.TX_ROOMS = 'on';
 /* ==================== Setup ==================== */
 const setup = box.actionCheckSetup();
 ok('checkSetup probes Transactions.gs', setup.missingFiles.indexOf('Transactions.gs') === -1);
+{ // the label of a photo, chosen after it went up (owner, 1 Jan 2027)
+  const order = box.__sheets.TxEvidence.objects()[0].OrderId;
+  const id = upId(seller, order, 'goods');
+  const label = (who, category, evidenceId) => who('actionTxSetEvidenceCategory', { orderId: order, evidenceId: evidenceId || id, category });
+  const cat = (x) => box.__sheets.TxEvidence.objects().find((e) => e.EvidenceId === (x || id)).Category;
+  let x = label(seller, 'defect');
+  ok('photo label: the seller changes Goods condition to Defect', x.ok && x.evidence.categoryLabel === 'Defect' && cat() === 'defect', J(x));
+  ok('photo label: a made-up label is refused', !label(seller, 'nonsense').ok && cat() === 'defect');
+  ok('photo label: the other side cannot change it', !label(buyer, 'goods').ok && cat() === 'defect');
+  box.appendRowFromObject(box.txSheet('TxRecords'), { RecordId: 'r_label', OrderId: order, Type: 'checklist', ActorType: 'seller', EvidenceIds: 'other,' + id });
+  x = label(seller, 'goods');
+  ok('photo label: fixed once a saved step uses the photo', !x.ok && /already part of a saved step/.test(x.error) && cat() === 'defect', J(x));
+}
 ok('customer order list carries the room summary', box.actionListCustomerOrders({ token: 'ctok-b' }).orders.some((x) => x.room && x.room.flow === 'v1'));
 
 let fails = 0;

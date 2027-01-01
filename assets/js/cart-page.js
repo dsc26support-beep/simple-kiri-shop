@@ -22,6 +22,8 @@ async function init() {
     // storage unavailable - the query param still carries this page
   }
 
+  // The checkout is told whose cart this is: the remembered store may be another one by then (a second tab).
+  document.getElementById('checkout-btn').href = `checkout.html?store=${encodeURIComponent(currentSlug)}`;
   document.getElementById('back-to-store-link').href = `store.html?store=${encodeURIComponent(currentSlug)}`;
   // Phones/tablets: the cover's back arrow goes one step back - to the store.
   if (typeof StoreCover !== 'undefined') StoreCover.setBack(`store.html?store=${encodeURIComponent(currentSlug)}`);
@@ -118,7 +120,7 @@ function render() {
     .join('');
 
   document.getElementById('cart-total').textContent = formatMoney(Cart.getTotal(currentSlug));
-  liveEl.textContent = `${Cart.getItemCount(currentSlug)} item(s) in your cart.`;
+  liveEl.textContent = itemCountText();
   // Items added before carts kept pictures get theirs from the store, once.
   Cart.fillPhotos(currentSlug).then((changed) => { if (changed) render(); });
 }
@@ -190,7 +192,7 @@ function onCartInput(e) {
   line.querySelector('.cart-line-problem').textContent = Cart.problemOf(updatedLine).text;
   document.getElementById('cart-stop').textContent = '';
   document.getElementById('cart-total').textContent = formatMoney(Cart.getTotal(currentSlug));
-  document.getElementById('cart-live').textContent = `${Cart.getItemCount(currentSlug)} item(s) in your cart.`;
+  document.getElementById('cart-live').textContent = itemCountText();
 }
 
 // Fires on blur/Enter - the commit point. Handles the qty-dropped-to-0 case
@@ -202,4 +204,9 @@ function onCartChange(e) {
   const qty = Math.max(0, parseInt(e.target.value, 10) || 0);
   Cart.updateQty(currentSlug, variantId, qty);
   render();
+}
+
+function itemCountText() {
+  const n = Cart.getItemCount(currentSlug);
+  return `${n} item${n === 1 ? '' : 's'} in your cart.`;
 }
