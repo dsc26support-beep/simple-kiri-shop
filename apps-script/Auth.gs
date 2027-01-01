@@ -475,7 +475,7 @@ function actionOwnerFromCustomer(body) {
 
   if (!ownerCanLogIn(owner)) {
     if (owner.Status === 'closed') return Object.assign(fail('This store has been deleted. Contact now via the Help and support link below if this is a mistake.'), { storeBlocked: true });
-    if (owner.Status === 'expired') return Object.assign(fail('Your store was removed because it was not confirmed with Mwakete within 21 days. Call Mwakete on 73052765 (or use Help and support) to restore it, or create a new store.'), { storeBlocked: true });
+    if (owner.Status === 'expired') return Object.assign(fail('Your store was removed because it was not confirmed with Mwakete within 21 days. Call Mwakete on 73008629 (or use Help and support) to restore it, or create a new store.'), { storeBlocked: true });
     var approval = ownerApprovalStatus(owner);
     if (approval === 'rejected') return Object.assign(fail('Your seller application was not approved. You can see why, and apply again, from your Mwakete account page.'), { storeBlocked: true });
     if (approval === 'suspended') return Object.assign(fail('This store is suspended. Contact Mwakete via the Help and support link below.'), { storeBlocked: true });

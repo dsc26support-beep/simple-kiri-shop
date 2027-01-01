@@ -251,7 +251,7 @@ const EMAIL = "nei.tere@example.com";
     ok(
       "told before opening: call within 21 days, with the number",
       /within 21 days/.test(form) &&
-        (await s.locator('#register-fields a[href="tel:73052765"]').count()) ===
+        (await s.locator('#register-fields a[href="tel:73008629"]').count()) ===
           1,
     );
     await s.fill("#register-store-name", "Nei Tere Shop");
@@ -278,7 +278,7 @@ const EMAIL = "nei.tere@example.com";
     );
     ok(
       "and says what to do now, with the 21 days",
-      /Finish Settings[\s\S]*first product[\s\S]*within 21 days on 73052765/.test(
+      /Finish Settings[\s\S]*first product[\s\S]*within 21 days on 73008629/.test(
         welcome,
       ),
       welcome,

@@ -134,7 +134,7 @@ const get = (q) => { try { return box.doGet({ parameter: q }).s; } catch (e) { r
   ok('an unchecked seller is asked to call Mwakete, with the 21-day warning',
     /Please call Mwakete/.test(checkText) && /21 days/.test(checkText), checkText);
   ok('the card shows four check rows', (await p.locator('#dash-check-steps .dash-check-step').count()) === 4);
-  ok('Phone call links to tel:73052765', (await p.locator('#dash-check-steps a.dash-check-link[href="tel:73052765"]').count()) === 1);
+  ok('Phone call links to tel:73008629', (await p.locator('#dash-check-steps a.dash-check-link[href="tel:73008629"]').count()) === 1);
   ok('Email links to admin@mwakete.com', (await p.locator('#dash-check-steps a[href="mailto:admin@mwakete.com"]').count()) === 1);
   ok('Messenger links to m.me/moote.nakau in a new tab', (await p.locator('#dash-check-steps a[href="https://m.me/moote.nakau"][target="_blank"]').count()) === 1);
   ok('Shop visit is a status row, not a link', (await p.locator('#dash-check-steps li:has-text("Shop visit") a').count()) === 0);

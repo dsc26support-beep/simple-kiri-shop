@@ -30,7 +30,7 @@ async function init() {
   Auth.showWholesalePendingNotice(owner);
   document.getElementById('settings-store-type').textContent = 'Store type: ' +
     ({ wholesaler: 'Wholesaler', distributor: 'Wholesaler', counter: 'Counter' }[owner.storeType] || 'Retailer') +
-    '. Only Mwakete can change it: call 73052765.';
+    '. Only Mwakete can change it: call 73008629.';
 
   document.getElementById('store-name-label').textContent = shortStoreName(owner.storeName);
 
