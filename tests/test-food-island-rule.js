@@ -37,6 +37,9 @@ ok('South Tarawa retailer: no Food', box.canListFood(owner('o_st')) === false);
 ok('no island set: treated as South Tarawa', box.canListFood(owner('o_none')) === false);
 ok('outer-island retailer: Food allowed', box.canListFood(owner('o_ab')) === true);
 ok('wholesaler on South Tarawa: Food allowed', box.canListFood(owner('o_wh')) === true);
+ok('Kiritimati retailer: no Food (owner, 1 Jan 2027)', box.canListFood({ StoreType: 'retailer', Island: 'Kiritimati' }) === false);
+ok('wholesaler on Kiritimati: Food allowed', box.canListFood({ StoreType: 'wholesaler', Island: 'Kiritimati' }) === true);
+ok('the islands next to them are open', ['North Tarawa', 'Tabuaeran', 'Teraina', 'Kanton'].every((i) => box.canListFood({ StoreType: 'retailer', Island: i }) === true));
 ok('distributor with no island: Food allowed', box.canListFood({ StoreType: 'distributor', Island: '' }) === true);
 
 /* ---------- creating listings ---------- */
@@ -81,8 +84,19 @@ box.__cache && typeof box.__cache.clear === 'function' && box.__cache.clear();
 const after = ids(box.actionListProducts({ storeSlug: 'abaiang-shop' }).products);
 ok('a retailer that moves to South Tarawa has its Food listings hidden', after.indexOf('p_ab') === -1, J(after));
 
+g[3][oHead.indexOf('Island')] = 'Kiritimati';
+Object.keys(box.__cache).forEach((k) => delete box.__cache[k]);
+const kiri = owner('o_ab');
+ok('on Kiritimati, food that is already listed stays for shoppers', ids(box.actionListProducts({ storeSlug: 'abaiang-shop' }).products).indexOf('p_ab') !== -1);
+ok('...in the search too', ids(box.actionSearchProducts({ q: 'rice' }).products || []).indexOf('p_ab') !== -1);
+ok('...and the seller is not told that it is hidden', (box.actionListOwnerProducts(kiri, {}).products || []).find((p) => p.productId === 'p_ab').foodHidden === false);
+res = create('o_ab');
+ok('a new food listing is refused there, by name', !res.ok && /South Tarawa and Kiritimati/.test(res.error), J(res));
+res = box.actionCreateOrUpdateProduct(kiri, { productId: 'p_ab', name: 'Rice bag', description: 'Rice, 10 kg', category: 'food', price: 12, stockQty: 4 });
+ok('the listed one can still be changed', !/open to retailers/.test(res.error || ''), J(res));
+
 let fails = 0;
-console.log('\n--- Food & Groceries: South Tarawa retailers only (real backend) ---');
+console.log('\n--- Food & Groceries: not for retailers on South Tarawa and Kiritimati (real backend) ---');
 for (const [s, n, x] of R) { if (s === 'FAIL') fails++; console.log(`${s}  ${n}${x !== '' ? '  [' + x + ']' : ''}`); }
 console.log(`\n${R.length - fails}/${R.length} passed`);
 process.exit(fails ? 1 : 0);

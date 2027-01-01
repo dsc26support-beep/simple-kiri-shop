@@ -1355,6 +1355,70 @@ footer.site-footer .copyright {
   outline-offset: 2px;
 }
 
+/* The arrow beside them (fab-fold.js): > slides both off the edge, < brings them
+   back. A small white circle while open, a tab on the edge while folded. */
+.fab-fold {
+  position: fixed;
+  z-index: 1001;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 32px;
+  height: 32px;
+  margin-top: -16px;
+  padding: 0;
+  border: 1px solid rgba(51, 45, 99, 0.14);
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.96);
+  color: var(--color-purple);
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.18);
+  cursor: pointer;
+  transition: right 0.22s ease, left 0.22s ease, width 0.22s ease, height 0.22s ease, margin 0.22s ease, border-radius 0.22s ease;
+}
+.fab-fold[hidden] { display: none; }
+/* A bigger place to tap than the circle that is seen. */
+.fab-fold::before { content: ""; position: absolute; inset: -8px -4px -8px -10px; }
+.fabs-folded .fab-fold::before { inset: -4px 0 -4px -22px; }
+.fabs-folded.fabs-left .fab-fold::before { inset: -4px -22px -4px 0; }
+.fab-fold svg { display: block; transition: transform 0.22s ease; }
+.fabs-left .fab-fold svg, .fabs-folded .fab-fold svg { transform: rotate(180deg); }
+.fabs-folded.fabs-left .fab-fold svg { transform: none; }
+.fabs-folded .fab-fold { width: 22px; height: 52px; margin-top: -26px; border-right: 0; border-radius: 12px 0 0 12px; }
+.fabs-folded.fabs-left .fab-fold { border-right: 1px solid rgba(51, 45, 99, 0.14); border-left: 0; border-radius: 0 12px 12px 0; }
+@media (hover: hover) { .fab-fold:hover { background: #fff; box-shadow: 0 3px 12px rgba(0, 0, 0, 0.26); } }
+.fab-fold:focus-visible { outline: 3px solid var(--color-focus-soft); outline-offset: 2px; }
+.fab-fold-count {
+  position: absolute;
+  top: -8px;
+  left: -8px;
+  min-width: 20px;
+  height: 20px;
+  padding: 0 5px;
+  border: 2px solid var(--color-bg);
+  border-radius: 999px;
+  background: var(--color-red);
+  color: #fff;
+  font-size: 0.7rem;
+  font-weight: 700;
+  line-height: 16px;
+  text-align: center;
+}
+.fab-fold-count[hidden] { display: none; }
+.fabs-left .fab-fold-count { left: auto; right: -8px; }
+body.fabs-folded .chat-fab-btn, body.fabs-folded .store-msgr-fab {
+  visibility: hidden;
+  opacity: 0;
+  pointer-events: none;
+  transition: transform 0.22s ease, opacity 0.18s ease, visibility 0s linear 0.22s;
+}
+body.fabs-folded .chat-fab-btn { transform: translateX(96px); }
+body.fabs-folded.fabs-left .chat-fab-btn { transform: translateX(-96px); }
+body.fabs-folded .store-msgr-fab { transform: translate(96px, -64px); }
+@media (prefers-reduced-motion: reduce) {
+  .fab-fold, .fab-fold svg, body.fabs-folded .chat-fab-btn, body.fabs-folded .store-msgr-fab { transition: none; }
+}
+@media print { .fab-fold { display: none; } }
+
 /* Unread badge on the chat FAB - .chat-fab-btn's own `position:fixed` already
    establishes the containing block this positions against. */
 .chat-unread-badge {

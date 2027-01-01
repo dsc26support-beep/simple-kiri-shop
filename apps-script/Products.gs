@@ -1086,9 +1086,10 @@ function actionCreateOrUpdateProduct(owner, body) {
     listingType = listingTypeOfRow({ ListingType: '', Category: body.category });
   }
 
-  // Food & Groceries (owner decisions): not for retailers on South Tarawa
-  // (canListFood). A listing already filed there can still be edited - it is
-  // just hidden from shoppers (foodListingHidden) - but nothing new is filed.
+  // Food & Groceries (owner decisions): not for retailers on South Tarawa and
+  // Kiritimati (canListFood). A listing already filed there can still be edited -
+  // on South Tarawa it is hidden from shoppers (foodListingHidden) - but nothing
+  // new is filed.
   if (category === 'food' && !canListFood(owner)) {
     var prior = body.productId ? findRowById(getSheet('Products'), 'ProductId', body.productId) : null;
     var alreadyFood = !!(prior && prior.OwnerId === owner.OwnerId && categoryIdOf(prior.Category) === 'food');

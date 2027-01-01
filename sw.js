@@ -19,7 +19,7 @@
 // PREVIOUS stylesheet and only refreshes it in the background - the change
 // appears one load late, which reads as "my fix didn't ship". Renaming the
 // cache makes activate() drop the old one, so the next load fetches fresh.
-var CACHE = 'mwakete-v283';
+var CACHE = 'mwakete-v284';
 
 // Separate cache for cross-origin product/logo photos. Cache-first is safe here
 // because every uploaded image has a unique URL (Drive file id / Cloudinary
@@ -93,6 +93,7 @@ var PRECACHE = [
   'assets/js/categories.min.js',
   'assets/js/my-carts.min.js',
   'assets/js/fab-drag.min.js',
+  'assets/js/fab-fold.min.js',
   'assets/js/search-intent.min.js',
   'assets/js/cart-page.min.js',
   'assets/js/checkout.min.js',

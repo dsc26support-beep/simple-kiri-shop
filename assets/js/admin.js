@@ -513,7 +513,7 @@ async function onStoreType(select) {
   const errorEl = document.getElementById('trust-error');
   errorEl.textContent = '';
   const label = select.options[select.selectedIndex].text;
-  if (!window.confirm(`Make "${select.dataset.name}" a ${label.toLowerCase()} store? The seller gets an email. This decides whether it may list Food & Groceries on South Tarawa.`)) {
+  if (!window.confirm(`Make "${select.dataset.name}" a ${label.toLowerCase()} store? The seller gets an email. This decides whether it may list Food & Groceries on South Tarawa and Kiritimati.`)) {
     select.value = select.dataset.was;
     return;
   }
