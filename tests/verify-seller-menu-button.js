@@ -13,7 +13,7 @@ const J = (x) => JSON.stringify(x);
   const browser = await chromium.launch({ executablePath: '/opt/pw-browsers/chromium' });
   const open = async (w, page, admin) => {
     const ctx = await browser.newContext({ viewport: { width: w, height: 844 }, serviceWorkers: 'block' });
-    const profile = { ownerId: 'o1', storeName: admin ? 'ADMIN' : 'Tiritobwa Store', storeSlug: 'tiri', storeType: 'retailer', status: 'active', isAdmin: !!admin };
+    const profile = { ownerId: 'o1', storeName: admin ? 'ADMIN' : 'Tiritobwa Store', storeSlug: 'tiri', storeType: 'retailer', status: 'active', isAdmin: !!admin, posHub: !!admin, contactsSms: !!admin };
     await ctx.addInitScript((p) => { localStorage.setItem('skiri_owner_token', 'tok'); localStorage.setItem('skiri_cookie_consent', 'true'); localStorage.setItem('skiri_owner_profile', JSON.stringify(p)); }, profile);
     await ctx.route('**/macros/s/**', (route) => route.fulfill({ status: 200, contentType: 'application/json',
       body: JSON.stringify({ ok: true, owner: profile, products: [], orders: [], total: 0, conversations: [], stores: [], jobs: [], connections: [], connectors: [] }) }));
@@ -90,6 +90,31 @@ const J = (x) => JSON.stringify(x);
     const { ctx, p } = await open(w, 'dashboard.html');
     const shown = await p.isVisible('.seller-menu-btn');
     ok(`${w}px: ☰ ${w >= 1024 ? 'hidden (menu always on screen)' : 'shown (menu is a drawer)'}`, shown === (w < 1024), String(shown));
+    await ctx.close();
+  }
+
+  // ---- computer, menu folded: icons only (owner, 1 Jan 2027: the words stood over them) ----
+  for (const page of ['products.html', 'admin.html']) {
+    const { ctx, p } = await open(1180, page, true);
+    await p.click('.seller-sidebar-collapse');
+    await p.waitForTimeout(350);
+    await p.evaluate(() => { const b = document.querySelector('[data-seller-badge="orders"]'); b.hidden = false; b.textContent = '1'; });
+    const g = await p.evaluate(() => {
+      const side = document.querySelector('.seller-sidebar').getBoundingClientRect(), links = [...document.querySelectorAll('.seller-sidebar .seller-link')];
+      const mid = (r) => r.left + r.width / 2, badge = document.querySelector('[data-seller-badge="orders"]').getBoundingClientRect();
+      return { n: links.length, width: side.width, over: document.querySelector('.seller-sidebar').scrollWidth - side.width,
+        icons: links.every((a) => { const s = a.querySelector('svg').getBoundingClientRect(); return s.width >= 18 && s.left >= side.left && s.right <= side.right && Math.abs(mid(s) - mid(side)) <= 2; }),
+        words: links.every((a) => a.querySelector('.seller-link-label').getBoundingClientRect().width <= 1), rows: links.every((a) => a.getBoundingClientRect().height === 44),
+        named: links.every((a) => a.title && a.title === a.textContent.trim().replace(/1$/, '')), badge: badge.right <= side.right && badge.left > side.left, main: document.querySelector('.owner-topbar').getBoundingClientRect().left === side.right };
+    });
+    ok(page + ': folded, every icon is whole and in the middle, and no words show', g.n >= 14 && g.width === 76 && g.over <= 0 && g.icons && g.words && g.rows, J(g));
+    ok('...each says its name on hover and to a screen reader; the red number stays inside', g.named && g.badge, J(g));
+    if (process.env.SHOTS) await p.screenshot({ path: process.env.SHOTS + '/side-' + page.slice(0, 5) + '.png' });
+    await p.reload(); await p.waitForSelector('.seller-sidebar');
+    ok('...still folded after going to another page', await p.evaluate(() => document.querySelector('.seller-link-label').getBoundingClientRect().width <= 1));
+    await p.click('.seller-sidebar-collapse'); await p.waitForTimeout(350);
+    ok('...and unfolded the words are back', await p.evaluate(() => [...document.querySelectorAll('.seller-link-label')].every((s) => s.getBoundingClientRect().width > 20) && !document.querySelector('.seller-link[title]')));
+    if (process.env.SHOTS) await p.screenshot({ path: process.env.SHOTS + '/open-' + page.slice(0, 5) + '.png' });
     await ctx.close();
   }
 

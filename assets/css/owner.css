@@ -1601,8 +1601,11 @@ body.has-seller-shell { padding-bottom: calc(56px + env(safe-area-inset-bottom, 
   body.has-seller-shell { padding-bottom: 0; padding-left: 240px; }
   body.has-seller-shell.seller-collapsed { padding-left: 76px; }
   .seller-collapsed .seller-sidebar { width: 76px; }
-   .seller-collapsed .seller-sidebar-label, .seller-collapsed .seller-sidebar-store { display: none; }
+  .seller-collapsed .seller-sidebar-label, .seller-collapsed .seller-sidebar-store { display: none; }
+  /* Icons only. The words stay for screen readers; owner-nav.js shows them on hover. */
+  .seller-collapsed .seller-link-label { position: absolute; width: 1px; height: 1px; margin: -1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
   .seller-collapsed .seller-sidebar-brand { flex-direction: column; padding: 0 0 var(--space-2); }
+  .seller-collapsed .seller-sidebar-collapse { margin: 0; }
   .seller-collapsed .seller-sidebar-collapse svg { transform: rotate(180deg); }
   .seller-collapsed .seller-link { justify-content: center; padding: 0; }
   .seller-collapsed .seller-nav-badge { position: absolute; top: 4px; right: 6px; }

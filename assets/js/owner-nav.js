@@ -173,6 +173,10 @@ const SellerShell = (() => {
 
   function setCollapsed(on) {
     document.body.classList.toggle('seller-collapsed', on);
+    // Folded there are only icons: the page's name shows on hover.
+    document.querySelectorAll('.seller-sidebar .seller-link').forEach((a) => {
+      if (on) a.title = a.querySelector('.seller-link-label').textContent; else a.removeAttribute('title');
+    });
     const btn = document.querySelector('.seller-sidebar-collapse');
     if (btn) { btn.setAttribute('aria-expanded', on ? 'false' : 'true'); btn.setAttribute('aria-label', on ? 'Expand menu' : 'Collapse menu'); }
   }
