@@ -268,7 +268,7 @@ const HELP_FAQS = [
     id: 'selling-good-listing', category: 'selling',
     title: 'How do I create a good listing?',
     subtitle: 'Real photos, clear prices, honest details',
-    description: 'Use your own clear photos, a plain name customers would search for, the real price, and an honest description of size, condition and what is included. Choose the right category, and set your delivery options and costs so customers know what to expect.',
+    description: 'Use your own clear photos, a plain English name customers would search for (a Kiribati word may stand beside it, as in Babwai (swamp taro)), the real price, and an honest description of size, condition and what is included. Choose the right category, and set your delivery options and costs so customers know what to expect.',
     keywords: ['listing', 'photo', 'photos', 'description', 'title', 'price', 'tips', 'good', 'better'],
     related: ['guide-first-listing', 'selling-edit']
   },

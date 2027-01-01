@@ -211,7 +211,7 @@ var LISTING_ASIDE_CUES = [
 var LISTING_OPEN_CATEGORIES = ['services', 'education', 'hire', 'rental', 'property', 'events'];
 
 // Integrity problems no admin "approve anyway" can override.
-var LISTING_NON_OVERRIDABLE = ['CATEGORY_INVALID', 'SUBCATEGORY_INVALID', 'TYPE_NOT_PERMITTED', 'ATTRIBUTE_REQUIRED'];
+var LISTING_NON_OVERRIDABLE = ['NAME_NOT_ENGLISH', 'CATEGORY_INVALID', 'SUBCATEGORY_INVALID', 'TYPE_NOT_PERMITTED', 'ATTRIBUTE_REQUIRED'];
 
 /* ---------- Text helpers ---------- */
 
@@ -434,6 +434,77 @@ function listingKindsMax(kinds) {
   return best;
 }
 
+/* ---------- English names (owner, 1 Jan 2027) ---------- */
+
+/**
+ * A product needs an English name, so that every shopper can find it. Refused
+ * is a name that is clearly te taetae ni Kiribati; a brand, a new word or any
+ * other unknown word is let through. Kiribati beside English is fine:
+ * "Babwai (swamp taro)", "Tibuta blouse".
+ *
+ * How it tells: Kiribati has thirteen letters, and its syllables end in a
+ * vowel or in m, n, ng. A word with any other shape is not Kiribati, so the
+ * name has English (or a brand) in it. English words that happen to have the
+ * shape are in the list below (from a word-frequency list); add to it when a
+ * good English name is refused.
+ */
+var LISTING_KIRIBATI_SHAPE = /^(?:(?:ng|bw|mw|nn|mm|[bkmnrtw])?[aeiou]+(?:(?:ng|n|m)(?![aeiou]))?)+$/;
+// The small words of a Kiribati phrase: with one of these, and nothing that is surely English, "te bun" is Kiribati.
+var LISTING_KIRIBATI_PARTICLES = ['te', 'ni', 'ae', 'ao', 'aika', 'taian', 'tei', 'nte'];
+// Sizes and counts name nothing.
+var LISTING_SIZE_WORDS = ['kg', 'gm', 'mg', 'lb', 'lbs', 'oz', 'ml', 'ltr', 'cm', 'mm', 'ft', 'xs', 'xl', 'xxl', 'xxxl', 'pc', 'pcs', 'pk', 'pkt', 'ctn', 'no', 'nr'];
+var LISTING_ENGLISH_LOOKALIKES = (
+  'aaron abomination abu aim aiming ama amana ambition amen ammo ammonia ammunition among anemone angina ' +
+  'animation anna anne annie ante antenna antonio arabia arabian are area arena aroma ate atom atone auntie ' +
+  'aura aurora auto awaiting awake awaken awakening aware awe awoke babe baboon bake baking bam bamboo ban ' +
+  'banana bane bang banging banking banning bare baron bata bateman baton beam beaming bean beanie bearing ' +
+  'beaten beating beau bee been being ben bene beta beware bike bikini bimbo bin bing binge bingo bio bite ' +
+  'biting boating bobo bom bombing bon bona bonbon bone bongo bonito bonnie boo booing bookie booking boom ' +
+  'boomerang booming boon bora bore boring bowie bowing bum bun bungee bunting bureau eaten eating eerie emma ' +
+  'emotion enema engine engineering entering entire era erika erin eureka imitate imitating imitation immature ' +
+  'immune initiate initiating initiation inmate inning intake intention intimate into intubate intubation ' +
+  'intuition iowa ira irene iron ironing item kam kane kang kangaroo karaoke karate karen keen ken kia kiki kim ' +
+  'kimono kin king kite kiwi koa kombu kona kong korea korean kubota kung mae main maine maintain maintaining ' +
+  'make making makita mama mambo man mango mania manning manta manure maria marian marianne marie marimba ' +
+  'marina marinara marine maroon maru mate matinee mating mature mean meaning meantime meeting memento memo men ' +
+  'mention mentioning menu mere meteorite miami mike mime min mina mine mini miniature minimum mining minion ' +
+  'minnie minute miriam mirin mite moan moaning moe moira mom momentum momma mona monitoring monroe montana ' +
+  'monte moo moon moore more moringa moron motion mountain mountie mounting mowing mum mumbo mutation mute name ' +
+  'naming naomi nation nature nearing nemo neo neon nike nikon nine nineteen nite no nokia nome nominate ' +
+  'nomination nominee non none noon nori note notion nuke nun okinawa omen omo on one ongoing onion ontario ' +
+  'onto orange ore orientation orion outing owe owing rain raining rake ram ramen ramon ran range ranking ' +
+  'ranting rare rate rating ratio ration ream rem remain remaining remake remembering remote reno renting ' +
+  'reroute rerun retain retire retiring reuben reunion rim rin ring ringing rio rita rite roam roaming roaring ' +
+  'robe robin roe rom roman romanian romano rome romeo romero roo rookie room roomie roommate rooting rotate ' +
+  'rotating rotation route routine rowan rowing ruana rube rue ruin ruining rum rumba run rune running taboo ' +
+  'tae taiwan take taken takin taking tam tamara tamari tamarin tambourine tame tan tango tanning tanto tara ' +
+  'taro tate taunting tea team teammate tearing tee teen ten tena tenure tiara tibetan tie tiki tim time timing ' +
+  'timon timtam tin ting tire tiring titan titanium toe token tom tomato ton tone tongue tonka too tore toronto ' +
+  'totem toto touring towing tuba tube tuition tum tuna tune tuning tutoring umami unaware union unite untie ' +
+  'unto uranium urinate urine ute waiting wake waking wan wannabe wanting wanton ware watering we weaken ' +
+  'wearing wee weenie were wiki win wine wing wingman winning wino wire wiring woe woke woken woman women won ' +
+  'woo wore'
+).split(' ');
+
+/** What the seller reads when the name is refused (form, save, import, till). */
+function listingEnglishNameMessage(name) {
+  return 'Please use an English name. ‘' + listingQuote(name) + '’ looks like te taetae ni Kiribati. Write it in English, or put the English beside it, for example ‘Babwai (swamp taro)’.';
+}
+
+/** True when the name is clearly Kiribati and has no English in it. */
+function listingNameIsKiribati(name) {
+  var words = String(name || '').normalize('NFD').replace(/[\u0300-\u036f'\u2018\u2019`]/g, '').toLowerCase()
+    .split(/[^a-z]+/).filter(function (w) { return w.length > 1 && LISTING_SIZE_WORDS.indexOf(w) === -1; });
+  var kiribati = false, particle = false, lookalike = false;
+  for (var i = 0; i < words.length; i++) {
+    if (!LISTING_KIRIBATI_SHAPE.test(words[i])) return false;
+    if (LISTING_KIRIBATI_PARTICLES.indexOf(words[i]) !== -1) particle = true;
+    else if (LISTING_ENGLISH_LOOKALIKES.indexOf(words[i]) !== -1) lookalike = true;
+    else kiribati = true;
+  }
+  return particle ? words.length > 1 : kiribati && !lookalike;
+}
+
 /* ---------- The engine ---------- */
 
 /**
@@ -442,7 +513,9 @@ function listingKindsMax(kinds) {
  *          allowInactive: [ids already on this product],
  *          keepType: true when the product already had this category AND
  *                    listing type - the type list was only guidance before
- *                    these checks, so an older listing is not refused for it }
+ *                    these checks, so an older listing is not refused for it,
+ *          saving: true when a seller saves or imports it - only then is the
+ *                    name asked to be English, so a listing from before stays }
  * Returns:
  *   { mismatch, severity: 'none'|'low'|'medium'|'high', blocked,
  *     reviewRequired, canSubmitForReview, overridable,
@@ -462,6 +535,11 @@ function validateListing(input, register) {
 
   function add(code, rule, severity, message) {
     issues.push({ code: code, rule: rule, severity: severity, message: message, blocking: severity === 'high' });
+  }
+
+  // ---- English name ----
+  if (input.saving && listingNameIsKiribati(name)) {
+    add('NAME_NOT_ENGLISH', 'name', 'high', listingEnglishNameMessage(name));
   }
 
   // ---- integrity ----

@@ -238,6 +238,7 @@ function listingSaveGate(owner, body, prior, input) {
   var register = getListingRegister();
   var allowInactive = prior ? [String(prior.Category || ''), String(prior.SubcategoryId || '')].filter(function (x) { return !!x; }) : [];
   input.allowInactive = allowInactive;
+  input.saving = true;
   input.keepType = !!(prior && categoryIdOf(prior.Category) === input.categoryId && listingTypeOfRow(prior) === input.listingType);
   var validation = validateListing(input, register);
   var fingerprint = listingFingerprint(input);

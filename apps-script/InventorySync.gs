@@ -309,6 +309,7 @@ function buildImportPlan(records, variants, products, opts) {
           plan.unmatched.push({ line: rec.line, name: rec.fields.productName, key: '', reason: 'needs a category - add a Category column or choose one for the whole file' });
           return;
         }
+        if (listingNameIsKiribati(rec.fields.productName)) { plan.errors.push({ line: rec.line, message: listingEnglishNameMessage(rec.fields.productName) }); return; }
         if (place.category === 'food' && opts.canListFood === false) { plan.errors.push({ line: rec.line, message: FOOD_CLOSED_MESSAGE }); return; }
         // Already listed under this name: adding it again would make a
         // duplicate (and importing the same file twice would double up).

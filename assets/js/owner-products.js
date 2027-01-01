@@ -133,7 +133,8 @@ function listingInputFromForm() {
     subcategoryId: document.getElementById('product-subcategory').value,
     listingType: document.getElementById('product-listing-type').value || 'product',
     optionLabels: Array.from(document.querySelectorAll('#variant-rows .variant-label')).map((i) => i.value).concat(ProductOptionsEditor.labels()),
-    allowInactive: listingAllowInactive
+    allowInactive: listingAllowInactive,
+    saving: true
   };
 }
 // The category the product already had, so an edit isn't flagged for a
