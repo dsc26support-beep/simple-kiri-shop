@@ -1451,7 +1451,7 @@ label.is-required::after {
 .variant-grid { overflow-x: auto; margin-top: var(--space-2); }
 .vg-table { width: 100%; border-collapse: collapse; font-size: 0.9rem; }
 .vg-table th, .vg-table td { padding: 4px; border-bottom: 1px solid var(--color-border); text-align: left; vertical-align: middle; }
-.vg-table input[type="number"] { width: 5.5rem; }
+.vg-table input[type="number"] { width: 4.7rem; }
 .vg-table .vg-sku { width: 6.5rem; }
 .vg-on { display: inline-flex; gap: 6px; align-items: center; min-height: 44px; cursor: pointer; }
 .vg-on input, .vg-pick, #vg-all { width: 20px; height: 20px; }
@@ -2178,3 +2178,17 @@ body.has-seller-shell { padding-bottom: calc(56px + env(safe-area-inset-bottom, 
 .cesn-cats #cesn-categories { display: flex; flex-wrap: wrap; gap: 10px 16px; }
 .cesn-cat { display: inline-flex; align-items: center; gap: 6px; font-size: 0.9rem; }
 .cesn-cat input { width: 16px; height: 16px; accent-color: var(--color-purple); }
+
+/* ---------- Barcode of a product (owner-product-codes.js) ---------- */
+.code-field { margin-top: var(--space-2); max-width: 32rem; }
+.code-field > label:first-child { display: block; }
+.code-row { display: flex; gap: var(--space-1); align-items: center; }
+.code-row input { flex: 1 1 auto; min-width: 0; }
+.code-row .btn { flex: 0 0 auto; }
+.code-row input[readonly] { background: var(--color-bg-alt); font-weight: 700; letter-spacing: 0.04em; }
+#single-sku-note:empty { display: none; }
+#single-sku-note.is-wrong { color: var(--color-danger); }
+.vg-table .vg-sku { width: 7.9rem; padding-left: 8px; padding-right: 4px; }
+.vg-table .vg-scan { min-width: 40px; padding: 0 8px; }
+.vg-scan svg { display: block; width: 22px; height: 22px; }
+.code-dialog video { display: block; width: 100%; max-height: 55vh; background: #000; border-radius: var(--radius); object-fit: cover; }

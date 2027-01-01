@@ -135,7 +135,7 @@ function publicVariantExtras(out, v) {
   if (Object.keys(vals).length) out.values = vals;
   var imgs = variantImagesOf(v);
   if (imgs.length) out.images = imgs.map(function (i) { return i.url; });
-  if (v.SKU) out.sku = String(v.SKU);
+  if (v.SKU && !isOwnSku(v.SKU)) out.sku = String(v.SKU); // the shop's internal code says nothing to a shopper
   return out;
 }
 
@@ -1161,6 +1161,13 @@ function saveProductLocked(owner, body, name, category, subcategoryId, listingTy
     // Stock can't be set below what open orders already hold (Inventory.gs).
     // Checked before anything is written, so a refused save changes nothing.
     var allVariantRows = sheetToObjects(variantsSheet);
+    var codeTaken = prepareCodes(owner, body, allVariantRows);
+    if (codeTaken) {
+      var other = findRowById(productsSheet, 'ProductId', codeTaken.productId);
+      var gone = fail((other ? '"' + other.Name + '"' + (String(other.Status) === 'archived' ? ' (archived)' : '') : 'Another product') + ' already has the barcode ' + codeTaken.code + '.');
+      gone.codeTaken = { productId: codeTaken.productId, name: other ? other.Name : '', code: codeTaken.code };
+      return gone;
+    }
     var stockNotes = rebaseFormStock(owner, body.variants, allVariantRows);
     var reservedErr = stockBelowReservedError(owner, body.variants, allVariantRows);
     if (reservedErr) return fail(reservedErr);

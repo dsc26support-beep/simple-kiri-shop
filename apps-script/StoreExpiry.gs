@@ -23,7 +23,7 @@
 var STORE_EXPIRY_DAYS = 21;
 var STORE_EXPIRY_LAUNCH_PROP = 'STORE_EXPIRY_LAUNCH';
 // Owner-supplied contact shown in the warning emails.
-var STORE_EXPIRY_PHONE = '73052765';
+var STORE_EXPIRY_PHONE = '73008629';
 var STORE_EXPIRY_MESSENGER = 'm.me/moote.nakau';
 var STORE_EXPIRY_EMAIL = 'admin@mwakete.com';
 

@@ -54,8 +54,11 @@ function parse(policy) {
   /* ======================= 1. structure, all 45 pages ===================== */
   const policies = SERVED.map((p) => [p, cspOf(fs.readFileSync(path.join(ROOT, p), 'utf8'))]);
   ok('every served page has a CSP <meta> (' + SERVED.length + ' pages)', policies.every(([, c]) => c), J(policies.filter(([, c]) => !c).map(([p]) => p)));
-  const uniq = [...new Set(policies.map(([, c]) => c))];
-  ok('the policy string is identical on every page', uniq.length === 1, 'distinct=' + uniq.length);
+  // One page may run WebAssembly: the barcode reader for iPhones on the seller's product form (1 Jan 2027).
+  const WASM = " 'wasm-unsafe-eval'", may = policies.filter(([, c]) => c.includes(WASM)).map(([p]) => p);
+  ok('WebAssembly is allowed on the product form alone', J(may) === J(['owner/products.html']), J(may));
+  const uniq = [...new Set(policies.map(([, c]) => c.replace(WASM, '')))];
+  ok('the policy string is otherwise identical on every page', uniq.length === 1, 'distinct=' + uniq.length);
   ok('the Sheets add-on sidebar is NOT given a CSP (runs in Google\'s sandbox)',
     !/Content-Security-Policy/.test(fs.readFileSync(path.join(ROOT, 'sheets-addon/Sidebar.html'), 'utf8')));
 

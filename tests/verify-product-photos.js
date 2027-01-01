@@ -167,6 +167,7 @@ const photoCalls = (posted) => posted.filter((b) => /ProductPhoto/.test(b.action
     await page.selectOption('#product-category', 'home');
     await page.check('input[name="productType"][value="single"]').catch(() => {});
     await page.fill('#single-price', '25').catch(() => {});
+    await page.check('#single-nocode', { timeout: 1000 }).catch(() => {});
     const files = Array.from({ length: 7 }, (_, i) => path.join(IMG, i % 2 ? 'apple-touch-icon-180.png' : 'app-icon-192.png'));
     await page.setInputFiles('#photo-input', files);
     ok('7 photos chosen: only 6 are added, and the seller is told', (await tiles(page)).length === 6 && /Only 6 more photos fit/.test(await page.textContent('#photo-msg')), await page.textContent('#photo-msg'));

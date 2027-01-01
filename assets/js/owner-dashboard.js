@@ -158,7 +158,7 @@ function renderAlerts(res) {
   const check = res.storeCheck || {};
   if (check.status === 'unchecked' && check.daysLeft != null) items.push(['warning', check.daysLeft > 0
     ? `Call Mwakete within ${check.daysLeft} day${check.daysLeft === 1 ? '' : 's'}, or your store is removed`
-    : 'Call Mwakete now, or your store is removed', 'tel:73052765']);
+    : 'Call Mwakete now, or your store is removed', 'tel:73008629']);
   (res.problems || []).forEach((p) => items.push(['danger', `Problem reported on order ${p.orderId}: ${p.category}`, `../order-room.html?order=${encodeURIComponent(p.orderId)}&as=seller`]));
   (res.lowStock || []).forEach((s) => items.push([s.health === 'out' ? 'danger' : 'warning',
     `${s.health === 'out' ? 'Out of stock' : 'Low stock'}: ${s.name}${s.label ? ' - ' + s.label : ''} (${s.available} left)`, 'inventory.html']));
@@ -206,7 +206,7 @@ function renderStoreCheck(c) {
   // marks that check done, then green). Shop visit is status only - a visit can
   // be a Messenger video call, so only an admin turns it green.
   const rows = [
-    { k: 'call', label: 'Phone call', icon: PHONE_ICON_SVG, href: 'tel:73052765' },
+    { k: 'call', label: 'Phone call', icon: PHONE_ICON_SVG, href: 'tel:73008629' },
     { k: 'email', label: 'Email', icon: MAIL_ICON_SVG, href: 'mailto:admin@mwakete.com' },
     { k: 'messenger', label: 'Messenger', icon: MESSENGER_ICON_SVG, href: 'https://m.me/moote.nakau', ext: true },
     { k: 'visit', label: 'Shop visit', icon: STOREFRONT_ICON_SVG }

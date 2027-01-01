@@ -239,6 +239,68 @@ function rebaseFormStock(owner, incomingVariants, allVariants) {
   return notes;
 }
 
+/* ---- a code for every new product (owner, 1 January 2027) ---- */
+
+/** The shop's own code for goods without a barcode: MW- and five characters, no 0/O, 1/I/L and no vowels. */
+var OWN_SKU_CHARS = '23456789BCDFGHJKMNPQRSTVWXYZ';
+function isOwnSku(code) { return /^MW-[2-9B-DF-HJKMNP-TV-Z]{5}$/.test(String(code || '')); }
+/** One barcode in two writings: some scanners read a 12-digit one with a 0 in front. */
+function codeKey(code) {
+  var c = String(code == null ? '' : code).trim().toLowerCase();
+  return /^0\d{12}$/.test(c) ? c.slice(1) : c;
+}
+/** A new internal SKU that is not in `taken` ({ key: true }); it is added there. */
+function newOwnSku(taken) {
+  for (;;) {
+    var sku = 'MW-';
+    for (var i = 0; i < 5; i++) sku += OWN_SKU_CHARS.charAt(Math.floor(Math.random() * OWN_SKU_CHARS.length));
+    if (!taken[codeKey(sku)]) { taken[codeKey(sku)] = true; return sku; }
+  }
+}
+/** Every code of this store's varieties: { key: row }. */
+function codesOf(ownerId, allVariants) {
+  var out = {};
+  allVariants.forEach(function (v) {
+    if (v.OwnerId !== ownerId || String(v.Status) === 'deleted') return;
+    [v.SKU, v.Barcode].forEach(function (c) { var k = codeKey(c); if (k && !out[k]) out[k] = v; });
+  });
+  return out;
+}
+
+/**
+ * Before a product is saved. Changes body.variants[].sku:
+ *  - a new variety without a code gets an internal SKU, whoever sends it (the page, a till, rentals and services);
+ *  - an internal SKU is never emptied by a page or till that does not know it; a real barcode may take its place.
+ * With body.checkCodes (the seller's form) a barcode that another product has is refused: returns { productId, code }.
+ * Products from before keep what they have.
+ */
+function prepareCodes(owner, body, allVariants) {
+  var list = Array.isArray(body.variants) ? body.variants : [];
+  var codes = codesOf(owner.OwnerId, allVariants);
+  var taken = {};
+  Object.keys(codes).forEach(function (k) { taken[k] = true; });
+  var mine = body.productId ? allVariants.filter(function (v) { return v.ProductId === body.productId && v.OwnerId === owner.OwnerId && String(v.Status) !== 'deleted'; }) : [];
+  for (var i = 0; i < list.length; i++) {
+    var v = list[i];
+    if (!v || v.active === false && !v.variantId) continue;
+    var row = v.variantId ? mine.filter(function (r) { return r.VariantId === v.variantId; })[0]
+      // A single product may come without its variety's id: it is the one on sale (ProductVariants.gs).
+      : body.productType === 'single' ? mine.filter(function (r) { return String(r.Status) === 'active'; })[0] : null;
+    var sku = String(v.sku == null ? '' : v.sku).trim();
+    if (!sku) {
+      if (row) { if (isOwnSku(row.SKU)) v.sku = row.SKU; } else v.sku = newOwnSku(taken);
+      continue;
+    }
+    if (row && codeKey(row.SKU) === codeKey(sku)) continue;
+    var holder = codes[codeKey(sku)];
+    if (holder && holder.ProductId !== body.productId) {
+      if (isOwnSku(sku)) v.sku = newOwnSku(taken); // made by chance on a page: another one
+      else if (body.checkCodes === true) return { productId: holder.ProductId, code: sku };
+    }
+  }
+  return null;
+}
+
 /** Pure: an error message when the form sets a variety's stock below its reserved units, else ''. */
 function stockBelowReservedError(owner, incomingVariants, allVariants) {
   var list = Array.isArray(incomingVariants) ? incomingVariants : [];

@@ -69,7 +69,9 @@ const SKIP_DIRS = new Set(['.git', 'node_modules', 'sheets-addon', 'android', 't
 //   frame   accounts.google.com (GSI iframe), *.facebook.com (FB login iframe + XD arbiter)
 // media-src/font-src/etc. fall back to default-src 'self'. getUserMedia (camera,
 // face check / POS scanner) is governed by Permissions-Policy, not CSP.
-function directives(hashList) {
+// The barcode reader for browsers without one of their own (iPhone, Firefox) is WebAssembly: allowed on that page alone.
+const WASM_PAGES = ['owner/products.html'];
+function directives(hashList, wasm) {
   return [
     "default-src 'self'",
     "base-uri 'self'",
@@ -77,7 +79,7 @@ function directives(hashList) {
     // www.gstatic.com: the Firebase Cloud Messaging SDK, loaded only when the
     // owner has configured Web Push (APP_CONFIG.PUSH_CONFIG) and a shopper opts
     // in (push-register.js / firebase-messaging-sw.js). Inert otherwise.
-    "script-src 'self' https://accounts.google.com https://connect.facebook.net https://cdn.jsdelivr.net https://www.gstatic.com " + hashList.join(' '),
+    "script-src 'self' https://accounts.google.com https://connect.facebook.net https://cdn.jsdelivr.net https://www.gstatic.com " + (wasm ? "'wasm-unsafe-eval' " : '') + hashList.join(' '),
     "style-src 'self' 'unsafe-inline' https://accounts.google.com/gsi/style",
     "img-src 'self' data: blob: https://res.cloudinary.com https://*.googleusercontent.com https://drive.google.com",
     "font-src 'self' data:",
@@ -153,15 +155,16 @@ const union = new Set();
 for (const rel of pages) {
   for (const h of inlineHashes(fs.readFileSync(path.join(ROOT, rel), 'utf8'))) union.add(h);
 }
-const policy = directives([...union].sort());
-const block = metaBlock(policy);
+const hashes = [...union].sort();
+const block = metaBlock(directives(hashes));
+const wasmBlock = metaBlock(directives(hashes, true));
 
 // Pass 2: write (or check) the <meta> on every page.
 let changed = 0, stale = [];
 for (const rel of pages) {
   const file = path.join(ROOT, rel);
   const html = fs.readFileSync(file, 'utf8');
-  const built = withMeta(html, block);
+  const built = withMeta(html, WASM_PAGES.includes(rel.split(path.sep).join('/')) ? wasmBlock : block);
   if (built === html) continue;
   if (CHECK) stale.push(rel);
   else { fs.writeFileSync(file, built); changed++; console.log('  csp -> ' + rel); }

@@ -99,13 +99,13 @@ const ProductOptionsEditor = (() => {
         const key = optionComboKey(values, options);
         if (!key) return;
         rows.set(key, Object.assign(blankRow(values), { variantId: opts && opts.duplicate ? '' : v.variantId, active: v.status === 'active',
-          price: v.price, stockQty: v.stockQty === '' || v.stockQty == null ? '' : v.stockQty, stockWas: opts && opts.duplicate ? undefined : shownStock(v), sku: v.sku || '', images: opts && opts.duplicate ? [] : (v.images || []) }, wholesaleOf(v)));
+          price: v.price, stockQty: v.stockQty === '' || v.stockQty == null ? '' : v.stockQty, stockWas: opts && opts.duplicate ? undefined : shownStock(v), sku: opts && opts.duplicate ? '' : v.sku || '', images: opts && opts.duplicate ? [] : (v.images || []) }, wholesaleOf(v)));
       });
       mode = 'options';
     } else if (product && product.productType === 'single') {
       const v = (product.variants || []).filter((x) => x.status === 'active')[0] || product.variants[0] || {};
       single = Object.assign(blankRow({}), { variantId: opts && opts.duplicate ? '' : v.variantId, price: v.price, stockQty: v.stockQty === '' || v.stockQty == null ? '' : v.stockQty,
-        stockWas: opts && opts.duplicate ? undefined : shownStock(v), sku: v.sku || '', images: opts && opts.duplicate ? [] : (v.images || []) }, wholesaleOf(v));
+        stockWas: opts && opts.duplicate ? undefined : shownStock(v), sku: opts && opts.duplicate ? '' : v.sku || '', images: opts && opts.duplicate ? [] : (v.images || []) }, wholesaleOf(v));
       mode = 'single';
     } else if (product) {
       mode = 'list';           // an older listing stays a list until the seller converts it
@@ -132,8 +132,68 @@ const ProductOptionsEditor = (() => {
     const s = single || blankRow({});
     $('single-price').value = s.price === '' || s.price == null ? '' : s.price;
     $('single-stock').value = s.stockQty === '' || s.stockQty == null ? '' : s.stockQty;
-    $('single-sku').value = s.sku || '';
+    setSingleCode(s.sku || '');
     drawWholesale();
+  }
+
+  /* ---------- barcodes (owner-product-codes.js) ---------- */
+
+  const isNew = () => !$('product-id').value;
+
+  function sayCode(text, other) {
+    const note = $('single-sku-note');
+    note.textContent = text || '';
+    note.classList.toggle('is-wrong', !!text);
+    if (other) note.append(' ', openOtherButton(other));
+  }
+  function setSingleCode(code) {
+    const own = ProductCodes.isOwn(code);
+    $('single-sku').value = code;
+    $('single-sku').readOnly = own;
+    $('single-nocode').checked = own;
+    sayCode('');
+  }
+  /** Scanned or typed: does another product have it? Only among the products on this page; the server looks at all. */
+  function checkSingleCode() {
+    const other = productWithCode($('single-sku').value, $('product-id').value);
+    sayCode(other ? `${other.name} already has this barcode.` : '', other);
+  }
+  async function scanSingle() {
+    const code = await ProductCodes.scan();
+    if (!code) return;
+    setSingleCode(code);
+    markDirty();
+    checkSingleCode();
+  }
+  function onNoBarcode(e) {
+    setSingleCode(e.target.checked ? ProductCodes.make() : '');
+    if (!e.target.checked) $('single-sku').focus();
+  }
+  const rowsWithoutCode = () => Array.from(rows.values()).filter((r) => r.active && !String(r.sku || '').trim());
+  function drawRest() { $('vg-rest-row').hidden = !rowsWithoutCode().length; }
+  function fillRest() {
+    const list = rowsWithoutCode();
+    list.forEach((r) => { r.sku = ProductCodes.make(); });
+    renderGrid();
+    markDirty();
+    setStatus(`${list.length === 1 ? '1 combination' : list.length + ' combinations'} got an internal SKU. Not saved yet.`);
+  }
+  async function scanRow(tr) {
+    const r = rows.get(tr.dataset.key);
+    const code = await ProductCodes.scan('Scan: ' + optionComboLabel(r.values, options));
+    if (!code) return;
+    r.sku = code;
+    renderGrid();
+    markDirty();
+    const other = productWithCode(code, $('product-id').value);
+    setStatus(other ? `${other.name} already has the barcode ${code}.` : `${optionComboLabel(r.values, options)}: ${code}`);
+  }
+  /** A scanner types the code and ends with Enter: on to the next box without one, and no half-filled form is saved. */
+  function onCodeEnter(e) {
+    if (e.key !== 'Enter' || !(e.target.id === 'single-sku' || e.target.classList.contains('vg-sku'))) return;
+    e.preventDefault();
+    const next = e.target.id === 'single-sku' ? null : Array.from(document.querySelectorAll('#variant-grid .vg-sku')).find((i) => i !== e.target && !i.value);
+    if (next) next.focus(); else e.target.blur();
   }
 
   /* ---------- wholesale prices (bulk tiers + minimum order) ---------- */
@@ -340,7 +400,7 @@ const ProductOptionsEditor = (() => {
     const filter = ($('vg-filter').value || '').toLowerCase();
     const list = Array.from(rows.entries());
     $('variant-grid').innerHTML = list.length ? `<table class="vg-table">
-      <thead><tr><th scope="col"><span class="sr-only">On sale</span><input type="checkbox" id="vg-all" aria-label="Select all for bulk changes"></th><th scope="col">Combination</th><th scope="col">Price</th><th scope="col">Stock</th><th scope="col">SKU</th><th scope="col">Photos</th>${wholesaleOn ? '<th scope="col">Wholesale</th>' : ''}</tr></thead>
+      <thead><tr><th scope="col"><span class="sr-only">On sale</span><input type="checkbox" id="vg-all" aria-label="Select all for bulk changes"></th><th scope="col">Combination</th><th scope="col">Price</th><th scope="col">Stock</th><th scope="col">Barcode</th><th scope="col">Photos</th>${wholesaleOn ? '<th scope="col">Wholesale</th>' : ''}</tr></thead>
       <tbody>${list.map(([key, r], i) => {
         const label = optionComboLabel(r.values, options);
         const hide = filter && label.toLowerCase().indexOf(filter) === -1;
@@ -349,11 +409,12 @@ const ProductOptionsEditor = (() => {
           <td><label class="vg-on"><input type="checkbox" class="vg-active"${r.active ? ' checked' : ''}> <span class="vg-label">${escapeHtml(label)}</span></label>${r.active ? '' : ' <span class="helper-text">not sold</span>'}</td>
           <td><input class="vg-price" type="number" min="0" step="0.01" inputmode="decimal" value="${escapeHtml(String(r.price ?? ''))}" aria-label="Price of ${escapeHtml(label)}"></td>
           <td><input class="vg-stock" type="number" min="0" step="1" inputmode="numeric" placeholder="∞" value="${escapeHtml(String(r.stockQty ?? ''))}" aria-label="Stock of ${escapeHtml(label)} (blank = unlimited)"></td>
-          <td><input class="vg-sku" maxlength="60" value="${escapeHtml(r.sku || '')}" aria-label="SKU of ${escapeHtml(label)}"></td>
+          <td><span class="code-row"><input class="vg-sku" maxlength="60" autocomplete="off" value="${escapeHtml(r.sku || '')}" aria-label="Barcode of ${escapeHtml(label)}">${ProductCodes.canScan() ? `<button type="button" class="btn btn-small vg-scan" aria-label="Scan the barcode of ${escapeHtml(label)}" title="Scan"><svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 6v12M7 6v12M11 6v12M13.5 6v12M17 6v12M20 6v12"/></svg></button>` : ''}</span></td>
           <td><button type="button" class="btn btn-small vg-photos" aria-expanded="false">${r.images.length + r.pending.length || 'Add'}</button></td>
           ${wholesaleOn ? `<td><button type="button" class="btn btn-small vg-wholesale" aria-expanded="false" aria-label="Wholesale prices of ${escapeHtml(label)}">${escapeHtml(wholesaleCount(r))}</button></td>` : ''}
         </tr>`;
       }).join('')}</tbody></table>` : '<p class="helper-text">Add options and values above, then press <strong>Make the combinations</strong>.</p>';
+    drawRest();
   }
 
   function onGridInput(e) {
@@ -362,10 +423,11 @@ const ProductOptionsEditor = (() => {
     const r = rows.get(tr.dataset.key);
     if (e.target.classList.contains('vg-price')) r.price = e.target.value;
     if (e.target.classList.contains('vg-stock')) r.stockQty = e.target.value;
-    if (e.target.classList.contains('vg-sku')) r.sku = e.target.value;
+    if (e.target.classList.contains('vg-sku')) { r.sku = e.target.value; drawRest(); }
     if (e.target.classList.contains('vg-active')) {
       r.active = e.target.checked;
       tr.classList.toggle('is-off', !r.active);
+      drawRest();
     }
   }
 
@@ -380,6 +442,7 @@ const ProductOptionsEditor = (() => {
       toggleWholesale(tr, rows.get(tr.dataset.key), wbtn);
       return;
     }
+    if (e.target.closest('.vg-scan')) { scanRow(e.target.closest('.vg-row')); return; }
     const btn = e.target.closest('.vg-photos');
     if (btn) {
       const tr = btn.closest('.vg-row');
@@ -518,6 +581,7 @@ const ProductOptionsEditor = (() => {
       const price = Number(single.price);
       if (single.price === '' || !(price > 0)) return { error: 'Enter a price greater than zero.', focus: 'single-price' };
       if (single.stockQty !== '' && !/^\d+$/.test(String(single.stockQty))) return { error: 'Stock is a whole number, 0 or more (blank = unlimited).', focus: 'single-stock' };
+      if (isNew() && !single.sku) return { error: 'Scan or type the barcode. Nothing on it? Tick "No barcode".', focus: 'single-sku' };
       const ws = wholesalePayload(single, 'this product');
       if (ws.error) return { error: ws.error };
       return { productType: 'single', variants: [Object.assign({ variantId: single.variantId || undefined, price, stockQty: single.stockQty === '' ? '' : Number(single.stockQty), stockWas: single.stockWas, sku: single.sku }, ws)] };
@@ -538,6 +602,8 @@ const ProductOptionsEditor = (() => {
         stockQty: String(r.stockQty) === '' ? '' : Number(r.stockQty), stockWas: r.stockWas, sku: String(r.sku || '').trim() }, ws));
     }
     if (!list.some((r) => r.active)) return { error: 'Switch on at least one combination you sell.' };
+    const bare = isNew() ? rowsWithoutCode() : [];
+    if (bare.length) return { error: `No barcode yet: ${bare.slice(0, 5).map((r) => optionComboLabel(r.values, options)).join(', ')}${bare.length > 5 ? '…' : ''}. Scan them, or tap "The rest has no barcode".`, focus: 'vg-rest-btn' };
     return { productType: 'options', options: checked.options, variants: list };
   }
 
@@ -636,6 +702,13 @@ const ProductOptionsEditor = (() => {
     $('variant-grid').addEventListener('change', onGridInput);
     $('variant-grid').addEventListener('click', onGridClick);
     $('bulk-apply-btn').addEventListener('click', applyBulk);
+    $('vg-rest-btn').addEventListener('click', fillRest);
+    $('single-nocode').addEventListener('change', onNoBarcode);
+    $('single-sku').addEventListener('input', () => sayCode(''));
+    $('single-sku').addEventListener('change', checkSingleCode);
+    $('single-fields').addEventListener('keydown', onCodeEnter);
+    $('variant-grid').addEventListener('keydown', onCodeEnter);
+    if (ProductCodes.canScan()) $('single-scan').addEventListener('click', scanSingle); else $('single-scan').remove();
     // Filtering only hides rows - ticks and typed values stay as they are.
     $('vg-filter').addEventListener('input', () => {
       const f = $('vg-filter').value.toLowerCase();

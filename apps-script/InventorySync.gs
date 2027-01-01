@@ -751,6 +751,9 @@ function applyImportPlan(owner, plan, ctx, meta) {
     ensureColumn(productsSheet, 'ListingType');
     ['RequestedStatus', 'ReviewId', 'SubcategoryId'].forEach(function (h) { ensureColumn(productsSheet, h); });
     var register = getListingRegister();
+    var taken = {};
+    Object.keys(codesOf(owner.OwnerId, sheetToObjects(ctx.variantsSheet))).forEach(function (k) { taken[k] = true; });
+    plan.newProducts.forEach(function (np) { np.items.forEach(function (it) { if (it.fields.sku) taken[codeKey(it.fields.sku)] = true; }); });
     plan.newProducts.forEach(function (np) {
       var productId = newId('prod');
       // Listing checks (ListingRules.gs): an imported name that clearly does
@@ -774,7 +777,7 @@ function applyImportPlan(owner, plan, ctx, meta) {
         var variantId = newId('var');
         var stock = f.physicalStock === undefined ? '' : f.physicalStock;
         appendRowFromObject(ctx.variantsSheet, { VariantId: variantId, ProductId: productId, OwnerId: owner.OwnerId,
-          Label: f.variantLabel || 'Standard', Price: f.price, SKU: f.sku || '', StockQty: stock, Status: 'active',
+          Label: f.variantLabel || 'Standard', Price: f.price, SKU: f.sku || (f.barcode ? '' : newOwnSku(taken)), StockQty: stock, Status: 'active',
           Barcode: f.barcode || '', ExternalId: f.externalId || '', CostPrice: f.costPrice === undefined ? '' : f.costPrice,
           ReorderLevel: f.reorderLevel === undefined ? '' : f.reorderLevel, ReorderQty: f.reorderQty === undefined ? '' : f.reorderQty,
           ReservedQty: '', LastSyncedAt: now });

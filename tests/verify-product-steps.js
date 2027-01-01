@@ -78,7 +78,7 @@ const fillBasics = async (page, name, cat) => {
     await page.check('input[name="productType"][value="single"]');
     await cont(page);
     ok('Continue with no price: stays, error on the price', J(await visibleSteps(page)) === '[3]' && /price greater than zero/i.test(await page.textContent('#pf-step-3 .field-error')));
-    await page.fill('#single-price', '2.5');
+    await page.fill('#single-price', '2.5'); await page.check('#single-nocode');
     await page.fill('#single-stock', '24');
     await cont(page);
     ok('on to Details', J(await visibleSteps(page)) === '[4]');
@@ -136,7 +136,7 @@ const fillBasics = async (page, name, cat) => {
     await page.selectOption('#product-category', 'home');
     await page.fill('#product-name', 'Woven mat');
     await page.check('input[name="productType"][value="single"]');
-    await page.fill('#single-price', '40');
+    await page.fill('#single-price', '40'); await page.check('#single-nocode');
     await page.click('#pf-save-hidden');
     await page.waitForFunction(() => document.getElementById('product-form-section').classList.contains('hidden'), null, { timeout: 8000 });
     const created = posted.filter((b) => b.action === 'createProduct').pop();
