@@ -122,7 +122,7 @@ const backToList = async (pg) => { if (await pg.locator('#cancel-product-btn').i
     const guard = src.match(/  if \(category === 'food' && !canListFood\(owner\)\) \{[\s\S]*?\n  \}\n/)[0];
     const admin = fs.readFileSync(REPO + 'apps-script/Admin.gs', 'utf8');
     // storeTypeOf + isBulkSeller + canListFood: the one shared Food rule.
-    const storeTypeOf = ['FOOD_RETAIL_CLOSED_ISLAND', 'FOOD_CLOSED_MESSAGE'].map((n) => admin.match(new RegExp('var ' + n + ' = .*'))[0])
+    const storeTypeOf = ['FOOD_RETAIL_CLOSED_ISLANDS', 'FOOD_CLOSED_MESSAGE'].map((n) => admin.match(new RegExp('var ' + n + ' = .*'))[0])
       .concat(['storeTypeOf', 'isBulkSeller', 'canListFood'].map((n) => admin.match(new RegExp('function ' + n + '[\\s\\S]*?\\n}'))[0])).join('\n');
     const run = (owner, body, priorRow) => {
       const box = { owner, body, category: 'food', fail: (m) => ({ ok: false, error: m }),

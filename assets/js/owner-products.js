@@ -88,10 +88,10 @@ async function init() {
   const owner = await Auth.guardOwnerAuth();
   if (!owner) return;
   // Same rule as Admin.gs canListFood (owner decision, Oct 2026): wholesalers
-  // and distributors everywhere, retailers on any island except South Tarawa
-  // (no island set counts as South Tarawa). The name is historical.
+  // and distributors everywhere, retailers on any island except South Tarawa and
+  // Kiritimati (no island set counts as South Tarawa). The name is historical.
   ownerIsWholesaler = owner.storeType === 'wholesaler' || owner.storeType === 'distributor'
-    || (!!String(owner.island || '').trim() && String(owner.island).trim() !== 'South Tarawa');
+    || (!!String(owner.island || '').trim() && ['South Tarawa', 'Kiritimati'].indexOf(String(owner.island).trim()) === -1);
   document.getElementById('food-wholesale-hint').hidden = ownerIsWholesaler;
   document.getElementById('store-name-label').textContent = shortStoreName(owner.storeName);
 
@@ -173,7 +173,7 @@ function onListingCheckClick(e) {
     fillCategoryOptions(document.getElementById('product-listing-type').value, cat);
     if (!Array.from(select.options).some((o) => o.value === cat)) {
       ListingCheck.render({ issues: [{ severity: 'medium', message: cat === 'food' && !ownerIsWholesaler
-        ? 'Food & Groceries isn\'t open to retailers on South Tarawa.'
+        ? 'Food & Groceries isn\'t open to retailers on South Tarawa and Kiritimati.'
         : 'That category does not take this kind of listing - change "What are you offering?" first.' }], suggestions: [] });
       return;
     }

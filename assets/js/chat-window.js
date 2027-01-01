@@ -766,7 +766,8 @@ function initChatWindow() {
     win.style.bottom = '';
     win.style.maxHeight = '';
     stopPolling();
-    fab.focus();
+    // Folded away (fab-fold.js): the arrow is what can be seen.
+    (document.body.classList.contains('fabs-folded') && document.getElementById('fab-fold') || fab).focus();
   }
 
   document.addEventListener('visibilitychange', () => {

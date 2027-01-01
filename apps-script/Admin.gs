@@ -46,24 +46,30 @@ function isBulkSeller(owner) {
 /**
  * Food & Groceries listing permission - one place, so business types can grow.
  * Owner decision, Oct 2026: wholesalers and distributors everywhere, and
- * retailers on every island EXCEPT South Tarawa. A store with no island set
- * counts as South Tarawa until it sets one.
+ * retailers on every island EXCEPT South Tarawa and, since 1 Jan 2027,
+ * Kiritimati. A store with no island set counts as South Tarawa until it sets
+ * one.
  */
-var FOOD_RETAIL_CLOSED_ISLAND = 'South Tarawa';
-var FOOD_CLOSED_MESSAGE = 'Food & Groceries isn\'t open to retailers on South Tarawa (wholesalers and distributors can list it).';
+var FOOD_RETAIL_CLOSED_ISLANDS = ['South Tarawa', 'Kiritimati'];
+// On these, food that is already listed is hidden from shoppers too. On
+// Kiritimati it stays (owner, 1 Jan 2027): only new food is refused there.
+var FOOD_RETAIL_HIDDEN_ISLANDS = ['South Tarawa'];
+var FOOD_CLOSED_MESSAGE = 'Food & Groceries isn\'t open to retailers on South Tarawa and Kiritimati (wholesalers and distributors can list it).';
 function canListFood(owner) {
   if (isBulkSeller(owner)) return true;
   var island = String((owner && owner.Island) || '').trim();
-  return !!island && island !== FOOD_RETAIL_CLOSED_ISLAND;
+  return !!island && FOOD_RETAIL_CLOSED_ISLANDS.indexOf(island) === -1;
 }
 
 /**
- * A Food & Groceries listing from a store that may not list food (a South
- * Tarawa retailer, or one that moved there) is hidden from shoppers - kept,
- * never deleted, back as soon as the store may list food again.
+ * A Food & Groceries listing of a South Tarawa retailer (or one that moved
+ * there) is hidden from shoppers - kept, never deleted, back as soon as the
+ * store may list food again. On Kiritimati it stays visible.
  */
 function foodListingHidden(owner, p) {
-  return categoryIdOf(p && p.Category) === 'food' && !canListFood(owner);
+  if (categoryIdOf(p && p.Category) !== 'food' || canListFood(owner)) return false;
+  var island = String((owner && owner.Island) || '').trim();
+  return !island || FOOD_RETAIL_HIDDEN_ISLANDS.indexOf(island) !== -1;
 }
 
 /**
