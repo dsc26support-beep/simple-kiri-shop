@@ -107,7 +107,8 @@ function startVoiceSearch() {
 }
 
 /**
- * Three prompts in the home search box, one at a time.
+ * Two prompts in the home search box, one at a time: the same question in
+ * English and in Kiribati, 5 seconds each (owner, Jan 2027).
  *
  * Home only. The other three search boxes say what they actually search
  * ("Search this category…"), which tells a shopper more than a general
@@ -131,12 +132,11 @@ function startVoiceSearch() {
  * not from its text, so the box is the same size whichever prompt is showing.
  */
 const SEARCH_PROMPTS = [
-  'What is on your mind?',
-  'Ask Mwakete…',
-  'Try using Kiribati language.'
+  'What are you looking for?',
+  'Tera ae ko a bon kakaea?'
 ];
 
-const SEARCH_PROMPT_MS = 3500;
+const SEARCH_PROMPT_MS = 5000;
 
 function startSearchPrompts() {
   const input = document.getElementById('search-input');

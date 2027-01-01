@@ -28,7 +28,7 @@ const ok = (name, cond, detail) => {
   else { fail++; console.log('FAIL  ' + name + (detail ? '  [' + detail + ']' : '')); }
 };
 
-const PROMPTS = ['What is on your mind?', 'Ask Mwakete…', 'Try using Kiribati language.'];
+const PROMPTS = ['What are you looking for?', 'Tera ae ko a bon kakaea?'];
 
 async function open(browser, path, opts) {
   opts = opts || {};
@@ -51,7 +51,7 @@ const ph = (page) => page.$eval('#search-input', (el) => el.placeholder);
 (async () => {
   const browser = await chromium.launch({ executablePath: '/opt/pw-browsers/chromium' });
 
-  /* ---- the three prompts, in order, on a 3.5s beat ---------------------- */
+  /* ---- the two prompts, in order, on a 5s beat -------------------------- */
   {
     const { ctx, page } = await open(browser, '/index.html');
     ok('starts on the first prompt', (await ph(page)) === PROMPTS[0], await ph(page));
@@ -60,27 +60,37 @@ const ph = (page) => page.$eval('#search-input', (el) => el.placeholder);
     // wording waiting for a deferred script to run.
     const html = fs.readFileSync(REPO + 'index.html', 'utf8');
     ok('and the markup seeds it, so no frame shows the old placeholder',
-      html.indexOf('placeholder="What is on your mind?"') !== -1
-      && html.indexOf('Search products, services, rentals') === -1);
+      html.indexOf('placeholder="What are you looking for?"') !== -1
+      && html.indexOf('What is on your mind') === -1);
 
-    // Sampled rather than waited on: read every 250ms for ~8s and check the
-    // sequence that comes back, which does not depend on landing exactly on a
-    // tick boundary.
-    // ~14s, which is the shortest window that can contain three changes at a
-    // 3.5s beat and therefore the shortest that can show the wrap back to the
-    // first prompt. 8.5s only ever reached the third one, which proves the
-    // sequence but not the modulo.
-    const seen = [];
-    for (let i = 0; i < 58; i++) {
+    // Sampled rather than waited on: read for ~16.5s, which holds three changes
+    // at a 5s beat, so it also shows the wrap back to the first prompt.
+    const seen = [], at = [];
+    const t0 = Date.now();
+    while (Date.now() - t0 < 16500) {
       const p = await ph(page);
-      if (seen[seen.length - 1] !== p) seen.push(p);
-      await page.waitForTimeout(250);
+      if (seen[seen.length - 1] !== p) { seen.push(p); at.push(Date.now()); }
+      await page.waitForTimeout(100);
     }
-    ok('cycles through all three', PROMPTS.every((p) => seen.indexOf(p) !== -1), seen.join(' | '));
+    ok('shows the English and the Kiribati text', PROMPTS.every((p) => seen.indexOf(p) !== -1), seen.join(' | '));
+    ok('and nothing else', seen.every((p) => PROMPTS.indexOf(p) !== -1), seen.join(' | '));
     ok('in the order given, and wraps back round',
-      seen.slice(0, 4).join('|') === PROMPTS.concat([PROMPTS[0]]).join('|'), seen.join(' | '));
-    ok('and changes about every 3.5s, not faster',
-      seen.length >= 3 && seen.length <= 6, (seen.length - 1) + ' changes in ~14.5s');
+      seen.slice(0, 3).join('|') === PROMPTS.concat([PROMPTS[0]]).join('|'), seen.join(' | '));
+    const stay = at.slice(2).map((t, i) => t - at[i + 1]);
+    ok('each text stays 5 seconds', stay.length >= 2 && stay.every((ms) => ms > 4600 && ms < 5400), stay.join(' ms, ') + ' ms');
+    await ctx.close();
+  }
+
+  /* ---- both texts fit, also on the smallest phone ------------------------ */
+  for (const width of [320, 360]) {
+    const { ctx, page } = await open(browser, '/index.html', { width });
+    const r = await page.evaluate((prompts) => {
+      const e = document.getElementById('search-input'), s = getComputedStyle(e), h = getComputedStyle(e, '::placeholder');
+      const x = document.createElement('canvas').getContext('2d');
+      x.font = h.fontWeight + ' ' + h.fontSize + ' ' + h.fontFamily;
+      return { room: e.clientWidth - parseFloat(s.paddingLeft) - parseFloat(s.paddingRight), text: Math.max(...prompts.map((p) => x.measureText(p).width)) };
+    }, PROMPTS);
+    ok(width + ' px: neither text is cut off', r.text <= r.room, Math.round(r.text) + ' of ' + Math.round(r.room) + ' px');
     await ctx.close();
   }
 
@@ -95,7 +105,7 @@ const ph = (page) => page.$eval('#search-input', (el) => el.placeholder);
       return box && box.name ? box.name.value : null;
     };
     const first = await nameOf();
-    await page.waitForTimeout(4200);
+    await page.waitForTimeout(5700);
     const second = await nameOf();
     const changed = await ph(page);
     ok('the visible prompt has moved on by now', changed !== PROMPTS[0], changed);
@@ -111,14 +121,14 @@ const ph = (page) => page.$eval('#search-input', (el) => el.placeholder);
     const { ctx, page } = await open(browser, '/index.html');
     await page.click('#search-input');
     const atFocus = await ph(page);
-    await page.waitForTimeout(4200);
+    await page.waitForTimeout(5700);
     ok('focusing the box freezes the prompt', (await ph(page)) === atFocus, atFocus + ' -> ' + await ph(page));
     await ctx.close();
   }
   {
     const { ctx, page } = await open(browser, '/index.html');
     await page.fill('#search-input', 'rice');
-    await page.waitForTimeout(4200);
+    await page.waitForTimeout(5700);
     ok('and typing never has the prompt change underneath',
       (await page.$eval('#search-input', (el) => el.value)) === 'rice');
     await ctx.close();
@@ -128,7 +138,7 @@ const ph = (page) => page.$eval('#search-input', (el) => el.placeholder);
   {
     const { ctx, page } = await open(browser, '/index.html', { reducedMotion: 'reduce' });
     const before = await ph(page);
-    await page.waitForTimeout(4200);
+    await page.waitForTimeout(5700);
     ok('prefers-reduced-motion gets one prompt and no rotation',
       before === PROMPTS[0] && (await ph(page)) === PROMPTS[0], before + ' -> ' + await ph(page));
     await ctx.close();
@@ -148,7 +158,7 @@ const ph = (page) => page.$eval('#search-input', (el) => el.placeholder);
     // the rotation for 23px that belong to the button.
     await page.waitForTimeout(700);
     const first = await box();
-    await page.waitForTimeout(4200);
+    await page.waitForTimeout(5700);
     ok('the box is the same size and place whichever prompt is showing',
       (await box()) === first, first + ' -> ' + await box());
     await ctx.close();

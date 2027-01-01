@@ -9845,3 +9845,6 @@ form.search-box.is-pinned::before {
 .own-booking [hidden] { display: none; }
 .own-booking summary::before { content: "+"; width: 1.2em; font-size: 1.3em; line-height: 1; color: var(--color-purple); }
 .own-booking[open] summary::before { content: "\2212"; }
+
+/* The smallest phones: the whole question fits in the home search box. */
+@media (max-width: 350px) { #search-input::placeholder { font-size: 0.86em; } }
