@@ -278,8 +278,10 @@ function startLoadingMessage(el) {
   // caller - inline status lines, the chat loading text - keeps the words.
   const pageLoaderKind = el.dataset && el.dataset.pageLoader;
   if (pageLoaderKind) {
-    el.innerHTML = pageLoaderHtml(pageLoaderKind === 'full');
+    el.innerHTML = pageLoaderHtml(/^full/.test(pageLoaderKind));
     return function stopLoadingMessage() {
+      // "... first": seller pages, where the big dots belong to opening the page. Later loads say it in one line.
+      if (/first$/.test(pageLoaderKind)) delete el.dataset.pageLoader;
       el.classList.remove('is-reserving-space');
     };
   }
