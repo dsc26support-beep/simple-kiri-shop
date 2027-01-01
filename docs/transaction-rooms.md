@@ -118,6 +118,7 @@ When an admin resolves it with "no change to the order", or the reporter withdra
 - Thumbnails are not logged.
 
 **Phone side.**
+- On a phone or tablet there are two buttons, in the chat and in every form that takes files: **Take photo** (opens the camera) and **Add photo or PDF** / **Add files**. A computer shows only the second. A photo taken in the chat gets the label "Goods condition"; in a form it gets the form's own label. A file uploads as soon as it is added, and its label cannot be changed after that.
 - Photos are re-saved as JPEG at up to 2560 px. This keeps detail clear while cutting size, and removes the location data that camera photos carry.
 - Screenshots under 1.5 MB are kept as they are, so receipt text stays sharp.
 - A 320 px thumbnail is sent with each photo, and previews load thumbnails only.
