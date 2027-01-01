@@ -33,7 +33,7 @@ const WANT = {
     'Nets',
     'Boats & Canoes',
     'Engines & Parts',
-    'Safety'
+    'Safety Gear'
   ],
   'agriculture': [
     'Fruit & Vegetables',
@@ -54,9 +54,9 @@ const WANT = {
     'Shops & Offices'
   ],
   'solar': [
-    'Panels',
-    'Batteries',
-    'Lights',
+    'Solar Panels',
+    'Solar Batteries',
+    'Solar Lights',
     'Inverters & Kits'
   ]
 };
@@ -73,11 +73,11 @@ const subs = (box, id) => box.actionListCategories().categories.filter((c) => c.
 const fresh = make();
 const before = fresh.LISTING_CATEGORY_SEED.filter((s) => !s.parentId || OLD[s.parentId]);
 const line = (s, over) => head.map((h) => Object.assign({ CategoryId: s.id, CategoryName: s.name, ParentCategoryId: s.parentId || '', Keywords: s.keywords || '', PermittedProductTypes: (s.types || ['product', 'rental', 'service']).join(', '), RecommendedAttributes: s.recommended || '', Kind: s.kind || '', AlsoListedIn: s.alsoIn || '', Status: 'active' }, over || {})[h] || '');
-const live = make([head].concat(before.map((s) => line(s)), [line({ id: 'building-paint', name: 'Paint & Brushes', parentId: 'building', kind: 'building' }), line({ id: 'solar-lights', name: 'Lights', parentId: 'solar', kind: 'solar' }, { Status: 'inactive' })]));
+const live = make([head].concat(before.map((s) => line(s)), [line({ id: 'building-paint', name: 'Paint & Brushes', parentId: 'building', kind: 'building' }), line({ id: 'solar-lights', name: 'Solar Lights', parentId: 'solar', kind: 'solar' }, { Status: 'inactive' })]));
 for (const [id, names] of Object.entries(WANT)) ok('a new setup has them: ' + id, JSON.stringify(subs(fresh, id)) === JSON.stringify(names), subs(fresh, id));
 ok('the live sheet without them: offered at once, before any admin visit', ['electronics', 'vehicles', 'fishing', 'agriculture', 'handicrafts', 'property'].every((id) => JSON.stringify(subs(live, id)) === JSON.stringify(WANT[id])), subs(live, 'electronics'));
 ok('a name the admin changed stays changed, once', subs(live, 'building').includes('Paint & Brushes') && !subs(live, 'building').includes('Paint') && subs(live, 'building').length === 5, subs(live, 'building'));
-ok('one the admin switched off stays off', !subs(live, 'solar').includes('Lights') && subs(live, 'solar').length === 3, subs(live, 'solar'));
+ok('one the admin switched off stays off', !subs(live, 'solar').includes('Solar Lights') && subs(live, 'solar').length === 3, subs(live, 'solar'));
 ok('the three older categories keep theirs', Object.entries(OLD).every(([id, k]) => subs(live, id).length === k));
 ok('the other six have none', NONE.every((id) => subs(live, id).length === 0));
 live.__props.ADMIN_EMAILS = 'admin@x.test';

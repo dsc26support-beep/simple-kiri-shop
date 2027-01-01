@@ -179,7 +179,7 @@ var LISTING_CATEGORY_SEED = [
   { id: 'fishing-nets', name: 'Nets', parentId: 'fishing', kind: 'fishing-gear' },
   { id: 'fishing-boats', name: 'Boats & Canoes', parentId: 'fishing', kind: 'fishing-gear' },
   { id: 'fishing-engines', name: 'Engines & Parts', parentId: 'fishing', kind: 'fishing-gear' },
-  { id: 'fishing-safety', name: 'Safety', parentId: 'fishing', kind: 'fishing-gear' },
+  { id: 'fishing-safety', name: 'Safety Gear', parentId: 'fishing', kind: 'fishing-gear' },
 
   // ---- Agriculture & Local Products ----
   { id: 'agriculture-fruit-veg', name: 'Fruit & Vegetables', parentId: 'agriculture', kind: 'produce' },
@@ -200,9 +200,9 @@ var LISTING_CATEGORY_SEED = [
   { id: 'property-shops', name: 'Shops & Offices', parentId: 'property', kind: 'property' },
 
   // ---- Everything Solar ----
-  { id: 'solar-panels', name: 'Panels', parentId: 'solar', kind: 'solar' },
-  { id: 'solar-batteries', name: 'Batteries', parentId: 'solar', kind: 'solar' },
-  { id: 'solar-lights', name: 'Lights', parentId: 'solar', kind: 'solar' },
+  { id: 'solar-panels', name: 'Solar Panels', parentId: 'solar', kind: 'solar' },
+  { id: 'solar-batteries', name: 'Solar Batteries', parentId: 'solar', kind: 'solar' },
+  { id: 'solar-lights', name: 'Solar Lights', parentId: 'solar', kind: 'solar' },
   { id: 'solar-kits', name: 'Inverters & Kits', parentId: 'solar', kind: 'solar' }
 ];
 
