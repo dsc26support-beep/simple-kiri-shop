@@ -133,6 +133,7 @@ const file = (name) => ({ name: name || 'photo.png', mimeType: 'image/png', buff
   await action(sp, 'verifyPayment');
   ok('A: "How it arrived" has the same four, on what the buyer chose', (await methods(sp)) === 'IB, Teremo, MPaisa, Cash | Teremo', await methods(sp));
   if (process.env.SHOTS) await (await sp.$('#tx-form')).screenshot({ path: process.env.SHOTS + '/arrived.png' });
+  ok('A: the box for the reference is called "Reference"', (await sp.textContent('label[for="f-reference"]')).trim() === 'Reference');
   await sp.check('#f-res-v');
   await sp.fill('#f-reference', 'TRF-555');
   await sp.fill('#f-amount', '155');

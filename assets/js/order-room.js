@@ -825,7 +825,7 @@ const OrderRoom = (function () {
         <div class="tx-check"><input type="radio" name="f-result" id="f-res-m" value="more_info"><label for="f-res-m">I need more information</label></div>
       </fieldset>
       ${field('f-method', 'How it arrived', arrivedList())}
-      ${field('f-reference', 'Reference shown in your account', text('f-reference', 'maxlength="60" autocomplete="off"'), 'Not needed for cash.')}
+      ${field('f-reference', 'Reference', text('f-reference', 'maxlength="60" autocomplete="off"'), 'Not needed for cash.')}
       ${field('f-amount', 'Amount that arrived (AUD)', '<input id="f-amount" type="number" min="0" step="0.01" inputmode="decimal">', 'Order total: ' + formatMoney(room.total))}
       ${check('f-checked', 'I checked my own account (or counted the cash) and the money has arrived')}
       ${check('f-accept', 'Accept a different amount (explain below)')}
