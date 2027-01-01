@@ -441,6 +441,21 @@ function openForm(product, opts) {
   section.scrollIntoView({ behavior: 'smooth' });
 }
 
+/** The loaded product that has this barcode, other than the one in the form. */
+function productWithCode(code, exceptId) {
+  const k = ProductCodes.key(code);
+  if (!k) return null;
+  return ownerProducts.find((p) => p.productId !== exceptId && (p.variants || []).some((v) => v.status !== 'deleted' && ProductCodes.key(v.sku) === k)) || null;
+}
+function openOtherButton(other) {
+  const b = document.createElement('button');
+  b.type = 'button';
+  b.className = 'btn btn-small';
+  b.textContent = 'Open ' + (other.name || 'it');
+  b.addEventListener('click', () => openProductById(other.productId));
+  return b;
+}
+
 /** "Open it" from the likely-duplicate note: edit that listing instead. */
 function openProductById(productId) {
   const p = ownerProducts.find((x) => x.productId === productId);
@@ -752,6 +767,7 @@ async function onSaveProduct(e, flags) {
     variants,
     // Category details (owner-product-steps.js / ProductDetails.gs).
     details: ProductSteps.details(),
+    checkCodes: true, // a barcode that another product has is refused (Inventory.gs prepareCodes)
     requestId: saveRequestId
   };
   if (flags.saveHidden) document.getElementById('product-status').value = 'hidden';
@@ -796,6 +812,7 @@ async function onSaveProduct(e, flags) {
       document.getElementById('listing-check').scrollIntoView({ block: 'center', behavior: 'smooth' });
     } else {
       errorEl.textContent = res.error || 'Could not save this product.';
+      if (res.codeTaken) errorEl.append(' ', openOtherButton(res.codeTaken));
     }
     setSaveProductIdle(saveBtn);
     return;

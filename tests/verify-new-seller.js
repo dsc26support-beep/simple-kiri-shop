@@ -381,6 +381,7 @@ const EMAIL = "nei.tere@example.com";
     await go();
     await go();
     await s.fill("#single-price", "24.50");
+    await s.check("#single-nocode");
     await s.fill("#single-stock", "12");
     await go();
     await go();

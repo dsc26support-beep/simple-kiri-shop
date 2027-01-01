@@ -90,7 +90,7 @@ const box = (page, sel) => page.$eval(sel, (el) => { const r = el.getBoundingCli
     ok('Price: "$" sits inside the box, before the number', sign.l > input.l && sign.r < input.l + 40 && sign.t > input.t && sign.b < input.b, J({ sign, input }));
     await page.click('label[for="single-price"]');
     ok('...and the label still focuses the box', await page.evaluate(() => document.activeElement.id === 'single-price'));
-    await page.fill('#single-price', '24.50');
+    await page.fill('#single-price', '24.50'); await page.check('#single-nocode');
     await page.click('#pf-next'); await page.click('#pf-next'); await page.waitForTimeout(300);
     const save = await page.$eval('#save-product-btn', (b) => getComputedStyle(b).color);
     ok('On Review, Save Product is the solid (green) button', save === 'rgb(255, 255, 255)', save);

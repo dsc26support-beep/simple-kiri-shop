@@ -74,3 +74,7 @@ A till knows no subcategories. `CategoryAsk.gs` adds one when the name is clear,
 ## The seller's own pages (1 January 2027)
 
 A page holds a copy of the stock too, so the same rule holds: it sends a change, never its old number. The product form sends the stock it was opened with (`stockWas`) beside the one in the box: equal means not touched, and the stock of that moment stays; another number means the same step up or down from the stock of that moment (`rebaseFormStock` in `Inventory.gs`). "I counted it" on the Stock page sends the number it showed (`countWas`); when that is no longer the stock, nothing is saved and the seller checks the count. Test: `tests/verify-seller-faults.js`.
+
+## A code for every new product (1 January 2027)
+
+Every new product and variety has a code in `SKU`: its barcode, or an internal SKU (`MW-` and five characters). The seller's form asks: scan, type, or "No barcode". Whoever else sends a new one without a code (an older till, an import, a rental) gets one from the server (`prepareCodes` in `Inventory.gs`). Products from before keep what they have. An internal SKU is never emptied by a page or till that does not know it; a real barcode may take its place. The seller's form refuses a barcode that another product of the store has; tills are not refused, they check it themselves. Only the server makes a code for an online product, so that two tills never make two. Shoppers do not see internal SKUs. Test: `tests/verify-product-codes.js`.

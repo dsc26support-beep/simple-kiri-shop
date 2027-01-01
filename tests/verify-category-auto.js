@@ -41,7 +41,7 @@ const ok = (n, c, e) => { if (c) pass++; else fail++; console.log((c ? 'PASS  ' 
 
   await add(); await p.selectOption('#product-listing-type', 'product'); await type('Hammer');
   await p.evaluate(() => document.querySelectorAll('.pf-step').forEach((s) => { s.hidden = false; }));
-  const price = p.locator('#single-price'); if (await price.count()) await price.fill('12'); else await p.locator('.variant-price').first().fill('12');
+  const price = p.locator('#single-price'); if (await price.count()) { await price.fill('12'); if (await p.isVisible('#single-nocode')) await p.check('#single-nocode'); } else await p.locator('.variant-price').first().fill('12');
   await p.evaluate(() => onSaveProduct(null)); await p.waitForTimeout(1500);
   const saved = be.box.__sheets.Products.objects().find((x) => x.Name === 'Hammer');
   ok('saved like that', saved && saved.Category === 'building' && saved.SubcategoryId === 'building-tools', saved || (await p.textContent('#product-form-section')).slice(0, 400));
