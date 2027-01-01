@@ -19,7 +19,7 @@
 // PREVIOUS stylesheet and only refreshes it in the background - the change
 // appears one load late, which reads as "my fix didn't ship". Renaming the
 // cache makes activate() drop the old one, so the next load fetches fresh.
-var CACHE = 'mwakete-v290';
+var CACHE = 'mwakete-v291';
 
 // Separate cache for cross-origin product/logo photos. Cache-first is safe here
 // because every uploaded image has a unique URL (Drive file id / Cloudinary
@@ -167,6 +167,7 @@ function trimImageCache() {
  * asking the worker reports what the phone in their hand is actually running.
  */
 self.addEventListener('message', function (event) {
+  if (event.origin !== self.location.origin) return;
   if (!event.data || event.data.type !== 'MWAKETE_GET_VERSION') return;
   var reply = { type: 'MWAKETE_VERSION', version: CACHE };
   if (event.ports && event.ports[0]) event.ports[0].postMessage(reply);

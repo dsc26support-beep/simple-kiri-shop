@@ -106,11 +106,7 @@ const Cart = (function () {
   // the same product count once). Separate from getItemCount (total quantity) -
   // the store-front cart button escalates its look by distinct-product count.
   function getDistinctProductCount(storeSlug) {
-    const ids = {};
-    getCart(storeSlug).forEach((line) => {
-      ids[line.productId] = true;
-    });
-    return Object.keys(ids).length;
+    return new Set(getCart(storeSlug).map((line) => String(line.productId))).size;
   }
 
   // Product pictures in the cart (owner request, 28 Oct 2026). A line keeps

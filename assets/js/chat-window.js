@@ -83,7 +83,9 @@ function initChatWindow() {
     const key = 'skiri_chat_token_' + slug;
     let token = localStorage.getItem(key);
     if (!token) {
-      token = (crypto.randomUUID ? crypto.randomUUID() : String(Date.now()) + Math.random().toString(16).slice(2));
+      // The key to this chat: whoever has it reads the chat. Never from Math.random, which can be guessed.
+      token = crypto.randomUUID ? crypto.randomUUID()
+        : Array.from(crypto.getRandomValues(new Uint8Array(16)), (b) => b.toString(16).padStart(2, '0')).join('');
       localStorage.setItem(key, token);
     }
     return token;
