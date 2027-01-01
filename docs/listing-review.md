@@ -17,6 +17,7 @@ assumed. Everything here fits the existing architecture:
 | Category register, review queue, audit log, admin actions | `apps-script/ListingReview.gs` |
 | Product save runs the checks | `actionCreateOrUpdateProduct` in `apps-script/Products.gs` |
 | Inventory import runs the checks on new products | `applyImportPlan` in `apps-script/InventorySync.gs` |
+| Category and subcategory filled in from the name of a new product | `assets/js/owner-category-suggest.js` |
 | Seller form: live check, subcategory, suggestions, request a category | `owner/products.html`, `assets/js/owner-listing-check.js`, `assets/js/owner-products.js` |
 | Admin queue, decisions, category register | `owner/admin.html` (Listing review section), `assets/js/admin-listing-review.js` |
 | Routes | `apps-script/Code.gs` |
