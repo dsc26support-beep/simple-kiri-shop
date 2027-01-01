@@ -3,6 +3,7 @@
   "_baselineCommit": "546b3cd (post #168 speed fixes, #171 CSP)",
   "_baselineDate": "2026-11-16",
   "_headroom": "~12% on per-page total & initial-JS gzip; ~15% on individual shared assets (they grow as features land); +3 on static request counts; web fonts hard-zero.",
+  "_raised": "2027-01-01 product.html 90000 -> 93000 total, 56000 -> 57500 JS: it was at the limit, and the arrow that folds the Messenger and chat buttons (fab-fold.js, owner request) adds about 1.6K.",
   "fontsMustBeZero": true,
   "assets": {
     "assets/css/styles.min.css": 29000,
@@ -12,7 +13,7 @@
   "pages": {
     "index.html":              { "maxTotalGzip": 74000, "maxInitialJsGzip": 40000, "maxRequests": 21 },
     "store.html":              { "maxTotalGzip": 88000, "maxInitialJsGzip": 52000, "maxRequests": 24 },
-    "product.html":            { "maxTotalGzip": 90000, "maxInitialJsGzip": 56000, "maxRequests": 24 },
+    "product.html":            { "maxTotalGzip": 93000, "maxInitialJsGzip": 57500, "maxRequests": 24 },
     "categories.html":         { "maxTotalGzip": 71000, "maxInitialJsGzip": 39000, "maxRequests": 17 },
     "stores.html":             { "maxTotalGzip": 66000, "maxInitialJsGzip": 34000, "maxRequests": 17 },
     "cart.html":               { "maxTotalGzip": 71000, "maxInitialJsGzip": 38000, "maxRequests": 18 },
