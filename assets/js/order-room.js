@@ -79,6 +79,8 @@ const OrderRoom = (function () {
     $('tx-message').value = readDraft();
     $('tx-message').addEventListener('input', (e) => writeDraft(e.target.value));
     $('tx-composer-files').addEventListener('change', (e) => { addFiles(composerQueue, e.target.files, $('tx-composer-uploads'), 'other'); e.target.value = ''; });
+    // Most photos taken here show the goods (owner, Jan 2027).
+    $('tx-composer-camera').addEventListener('change', (e) => { addFiles(composerQueue, e.target.files, $('tx-composer-uploads'), 'goods'); e.target.value = ''; });
     $('tx-older').addEventListener('click', loadOlder);
     $('tx-timeline').addEventListener('click', onTimelineClick);
     // A saved file is already on the timeline server-side - show it now.
@@ -660,7 +662,8 @@ const OrderRoom = (function () {
   const select = (id, options, value) => `<select id="${id}">${options.map(([v, l]) => `<option value="${esc(v)}" ${v === value ? 'selected' : ''}>${esc(l)}</option>`).join('')}</select>`;
   function filesBlock(id, category, note) {
     return `<div class="form-field"><span class="tx-files-label">Photos or PDF${note ? ` - ${note}` : ''}</span>
-      <label class="btn btn-small tx-attach"><span>Add files</span><input id="${id}-input" type="file" accept="image/jpeg,image/png,image/webp${room.policy.pdf ? ',application/pdf' : ''}" multiple class="sr-only" data-category="${category}"></label>
+      <span class="tx-attach-row"><label class="btn btn-small tx-attach tx-camera"><span>Take photo</span><input id="${id}-camera" type="file" accept="image/*" capture="environment" class="sr-only" data-category="${category}"></label>
+      <label class="btn btn-small tx-attach"><span>Add files</span><input id="${id}-input" type="file" accept="image/jpeg,image/png,image/webp${room.policy.pdf ? ',application/pdf' : ''}" multiple class="sr-only" data-category="${category}"></label></span>
       <ul id="${id}" class="tx-uploads" aria-live="polite"></ul></div>`;
   }
   function reqList(reqs) {
@@ -792,8 +795,10 @@ const OrderRoom = (function () {
     const form = $('tx-form');
     form.addEventListener('submit', (e) => { e.preventDefault(); submitForm(action, form); });
     $('tx-form-close').addEventListener('click', () => openForm(action));
-    const fileInput = $('f-files-input');
-    if (fileInput) fileInput.addEventListener('change', (e) => { addFiles(formQueue, e.target.files, $('f-files'), e.target.dataset.category); e.target.value = ''; });
+    ['f-files-camera', 'f-files-input'].forEach((fid) => {
+      const input = $(fid);
+      if (input) input.addEventListener('change', (e) => { addFiles(formQueue, e.target.files, $('f-files'), e.target.dataset.category); e.target.value = ''; });
+    });
     form.querySelectorAll('input[name="f-choice"]').forEach((r) => r.addEventListener('change', () => { $('f-problem-fields').hidden = r.value !== 'problem' || !r.checked; }));
     const first = form.querySelector('input, select, textarea');
     if (first) first.focus();
