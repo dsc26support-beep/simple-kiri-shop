@@ -17,6 +17,7 @@
   <title>Order room — Mwakete</title>
   <link rel="icon" type="image/svg+xml" href="assets/img/favicon.svg">
   <link rel="stylesheet" href="assets/css/styles.min.css">
+  <link rel="stylesheet" href="assets/css/order-room.min.css">
   <link rel="preconnect" href="https://script.google.com" crossorigin>
   <link rel="preconnect" href="https://script.googleusercontent.com" crossorigin>
   <link rel="manifest" href="manifest.json">
@@ -66,25 +67,26 @@
         </section>
 
         <section class="dash-section tx-chat" aria-labelledby="tx-chat-heading">
-          <h2 id="tx-chat-heading">Messages and records</h2>
-          <p class="helper-text tx-offplatform">Keep messages, receipts and photos about this order here. Messages sent outside Mwakete may not be
-            available to Mwakete if there is a problem. Payment for your order is between you and the seller; Mwakete does not hold it. (Only a delivery fee paid through Mwakete for a Mwakete driver is held by Mwakete - see the <a href="terms.html#drivers">Terms</a>.)</p>
+          <h2 id="tx-chat-heading">Chat</h2>
+          <details class="tx-offplatform"><summary>Keep messages, receipts and photos about this order here.</summary>
+            <p>Messages sent outside Mwakete may not be
+            available to Mwakete if there is a problem. Payment for your order is between you and the seller; Mwakete does not hold it. (Only a delivery fee paid through Mwakete for a Mwakete driver is held by Mwakete - see the <a href="terms.html#drivers">Terms</a>.)</p></details>
           <p class="load-more-row"><button type="button" id="tx-older" class="btn btn-small" hidden>Show earlier messages</button></p>
-          <ol id="tx-timeline" class="tx-timeline" tabindex="0" aria-label="Messages and records, oldest first"></ol>
+          <ol id="tx-timeline" class="tx-timeline" tabindex="0" aria-label="Messages and steps, oldest first"></ol>
           <form id="tx-composer" class="tx-composer" novalidate>
-            <label for="tx-message" class="sr-only">Message</label>
-            <textarea id="tx-message" rows="2" maxlength="2000" placeholder="Write a message about this order"></textarea>
+            <label for="tx-message" class="sr-only" id="tx-message-label">Message seller about this order</label>
+            <textarea id="tx-message" rows="1" maxlength="2000" placeholder="Message seller about this order"></textarea>
             <div class="tx-composer-row">
               <!-- Opens the camera at once; shown on phones and tablets only (styles.css). -->
               <label class="btn btn-small tx-attach tx-camera">
-                <span>Take photo</span>
+                <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/></svg><span class="sr-only">Take photo</span>
                 <input id="tx-composer-camera" type="file" accept="image/*" capture="environment" class="sr-only">
               </label>
               <label class="btn btn-small tx-attach">
-                <span>Add photo or PDF</span>
+                <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21.4 11.1 12.2 20.2a6 6 0 0 1-8.5-8.5l9.2-9.1a4 4 0 0 1 5.7 5.6l-9.2 9.2a2 2 0 0 1-2.8-2.9l8.4-8.4"/></svg><span class="sr-only">Add photo or PDF</span>
                 <input id="tx-composer-files" type="file" accept="image/jpeg,image/png,image/webp,application/pdf" multiple class="sr-only">
               </label>
-              <button type="submit" class="btn btn-primary btn-small">Send</button>
+              <button type="submit" class="tx-send"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 2 11 13"/><path d="M22 2 15 22l-4-9-9-4z"/></svg><span class="sr-only">Send</span></button>
             </div>
             <ul id="tx-composer-uploads" class="tx-uploads" aria-live="polite"></ul>
             <p id="tx-composer-error" class="form-error" role="alert"></p>

@@ -101,6 +101,10 @@ There is one server function per step, and each checks its role, the starting st
 
 When an admin resolves it with "no change to the order", or the reporter withdraws it, a "problem / not received" receipt answer is set aside (it stays in the records), so the buyer can confirm receipt once things are sorted.
 
+### What the page shows (owner, 1 January 2027)
+
+A tracking line (Placed, Paid, Packed, Sent, Received; Ready and Collected for a pick-up), worked out from the order's state, with the day of each step (`stepTimes`). Below it the next step, then a chat: your own messages right, the other side's left. A recorded step or an automatic message is one short line in the middle; a tap opens the whole record. Anything the reader must act on (payment not found, order cancelled) is open at once. Goods, prices, contact details and invoice are under "Order details". Styles: `assets/css/order-room.css`.
+
 ### Evidence: how files are stored and served
 
 **Upload checks.** `uploadTxEvidence` checks the file on the server:

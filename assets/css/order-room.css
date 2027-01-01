@@ -1,0 +1,90 @@
+/* The order page (order-room.html): a tracking line, then a chat (owner, 1 Jan 2027).
+   Loaded after styles.css, whose .tx-* rules it builds on. */
+.tx-container { max-width: 760px; }
+#tx-title { font-size: 1.1rem; margin: var(--space-3) 0 var(--space-1); overflow-wrap: anywhere; }
+#tx-status { min-height: 0; margin: 0; }
+#tx-body > .dash-section, .tx-next, .tx-chat { background: var(--color-bg); }
+.tx-summary-head { flex-wrap: nowrap; }
+.tx-summary-head > div { min-width: 0; overflow-wrap: anywhere; }
+.tx-sum { white-space: nowrap; }
+
+/* ---- tracking ---- */
+.tx-steps { list-style: none; display: flex; margin: var(--space-3) 0 var(--space-2); padding: 0; }
+.tx-step { position: relative; flex: 1 1 0; min-width: 0; display: grid; justify-items: center; gap: 2px; text-align: center; font-size: 0.8rem; color: var(--color-muted); }
+.tx-step::before { content: ""; position: absolute; top: 14px; right: 50%; width: 100%; height: 4px; background: var(--color-border); }
+.tx-step:first-child::before { display: none; }
+.tx-step.is-done::before { background: var(--color-success); }
+.tx-step-dot { position: relative; z-index: 1; display: grid; place-items: center; width: 32px; height: 32px; border-radius: 50%; border: 3px solid var(--color-border); background: var(--color-bg); color: #fff; }
+.tx-step.is-done .tx-step-dot { background: var(--color-success); border-color: var(--color-success); }
+.tx-step.is-next .tx-step-dot { border-color: var(--color-purple); }
+.tx-step.is-busy .tx-step-dot::after { content: ""; width: 12px; height: 12px; border-radius: 50%; background: var(--color-purple); }
+.tx-step.is-problem .tx-step-dot { background: var(--color-danger); border-color: var(--color-danger); }
+.tx-step.is-done .tx-step-name, .tx-step.is-next .tx-step-name { color: var(--color-ink); font-weight: 700; }
+.tx-step.is-problem .tx-step-name { color: var(--color-danger); font-weight: 700; }
+.tx-step-day { min-height: 1.2em; font-size: 0.75rem; }
+.tx-now { margin: 0 0 var(--space-2); text-align: center; }
+.tx-details { margin-top: var(--space-2); border-top: 1px solid var(--color-border); }
+.tx-details > summary { min-height: 44px; display: flex; align-items: center; gap: var(--space-1); cursor: pointer; font-weight: 600; color: var(--color-purple); }
+.tx-details > summary::after { content: "⌄"; line-height: 1; transform: translateY(-3px); }
+.tx-details[open] > summary::after { transform: rotate(180deg) translateY(-3px); }
+
+/* ---- chat ---- */
+.tx-offplatform { margin: 0 0 var(--space-2); color: var(--color-muted); font-size: 0.85rem; }
+.tx-offplatform summary { cursor: pointer; }
+.tx-timeline { display: flex; flex-direction: column; gap: 3px; min-height: 8rem; max-height: 60vh; margin: 0 0 var(--space-2); padding: var(--space-2); border-radius: 14px; background: var(--color-bg-alt); overscroll-behavior: contain; }
+.tx-timeline > li { flex: none; }
+.tx-day { align-self: center; margin: var(--space-2) 0 var(--space-1); font-size: 0.75rem; font-weight: 700; color: var(--color-muted); }
+.tx-bubble, .tx-bubble.is-mine { margin: 0; max-width: 82%; width: fit-content; padding: 7px 12px 5px; border: 0; border-radius: 16px; }
+.tx-bubble { align-self: flex-start; background: #fff; border: 1px solid var(--color-border); border-bottom-left-radius: 5px; }
+.tx-bubble.is-mine { align-self: flex-end; background: var(--color-purple); color: #fff; border-radius: 16px 16px 5px 16px; }
+.tx-bubble .tx-event-body { margin: 0; }
+.tx-who { display: block; font-size: 0.8rem; color: var(--color-purple); }
+.tx-bubble time { display: block; text-align: right; font-size: 0.7rem; color: var(--color-muted); }
+.tx-bubble.is-mine time, .tx-bubble.is-mine .helper-text, .tx-bubble.is-mine .tx-unsent, .tx-bubble.is-mine .tx-file { color: #fff; }
+.tx-bubble.tx-event--dispute { border: 2px solid var(--color-danger); }
+.tx-bubble.is-pending { opacity: 0.85; outline: 1px dashed var(--color-muted); }
+.tx-unsent { font-size: 0.75rem; }
+
+/* A recorded step: one quiet line in the middle, the whole record one tap away. */
+.tx-line, .tx-line.is-system { align-self: center; max-width: 94%; margin: 4px 0; padding: 0; border: 0; background: none; text-align: center; font-size: 0.82rem; color: var(--color-muted); }
+.tx-line summary { display: inline-block; min-height: 32px; padding: 6px 12px; border-radius: 999px; background: #e9e8ef; color: #45424f; cursor: pointer; list-style: none; }
+.tx-line summary::-webkit-details-marker { display: none; }
+.tx-line summary time { margin-left: 4px; white-space: nowrap; font-size: 0.72rem; }
+.tx-line details[open] { padding-bottom: var(--space-2); }
+.tx-line .tx-event-body { margin: var(--space-1) auto 0; padding: var(--space-2) var(--space-3); border-radius: 12px; background: #fff; border: 1px solid var(--color-border); color: var(--color-ink); text-align: left; }
+.tx-line-by { margin: 4px 0 0; font-size: 0.72rem; }
+.tx-line.is-alert summary { background: var(--color-gold-soft); color: var(--color-ink); font-weight: 700; }
+.tx-line .tx-files { justify-content: center; }
+
+.tx-chat .load-more-row:has(> [hidden]) { display: none; }
+
+/* ---- writing ---- */
+.tx-composer { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: end; gap: var(--space-2); }
+.tx-composer textarea { min-height: 46px; max-height: 140px; margin: 0; padding: 11px 16px; border-radius: 23px; resize: none; line-height: 1.4; }
+.tx-composer-row { margin: 0; flex-wrap: nowrap; gap: 4px; align-items: center; }
+.tx-composer-row .tx-attach { width: 44px; min-height: 44px; padding: 0; justify-content: center; border: 0; border-radius: 50%; color: var(--color-purple); background: none; }
+.tx-composer-row .tx-attach:hover { background: var(--color-purple-soft); }
+.tx-send { display: grid; place-items: center; width: 46px; height: 46px; padding: 0; border: 0; border-radius: 50%; background: var(--color-purple); color: #fff; cursor: pointer; }
+.tx-send:focus-visible { outline: 3px solid var(--color-focus); outline-offset: 2px; }
+.tx-composer > .tx-uploads, .tx-composer > .form-error { grid-column: 1 / -1; min-height: 0; margin: 0; }
+.tx-composer > .form-error:empty { display: none; }
+
+/* Phones: the box has the whole width, so its words are not cut; the buttons stand under it. */
+@media (max-width: 560px) {
+  .tx-composer { grid-template-columns: minmax(0, 1fr); gap: var(--space-1); }
+  .tx-composer textarea { padding: 11px 14px; }
+  .tx-send { margin-left: auto; }
+}
+@media (max-width: 420px) {
+  .tx-main .tx-container { padding-left: var(--space-2); padding-right: var(--space-2); }
+  #tx-body > .dash-section { padding: var(--space-3); }
+  .tx-step { font-size: 0.74rem; }
+}
+
+/* Computer: tracking on the left, the chat beside it. */
+@media (min-width: 1000px) {
+  .tx-container { max-width: 1120px; }
+  #tx-body:not([hidden]) { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); grid-template-rows: auto auto 1fr; gap: 0 var(--space-4); align-items: start; }
+  .tx-summary, .tx-dispute, .tx-next { grid-column: 1; }
+  .tx-chat { grid-column: 2; grid-row: 1 / span 4; }
+}
