@@ -96,7 +96,7 @@ function directives(hashList, wasm) {
 
 // Inline <script> blocks (no src attribute), captured exactly as the browser
 // hashes them: the raw text between the tags, tags excluded.
-const SCRIPT_RE = /<script\b([^>]*)>([\s\S]*?)<\/script>/gi;
+const SCRIPT_RE = /<script\b([^>]*)>([\s\S]*?)<\/script[^>]*>/gi;
 
 function listPages() {
   const out = [];

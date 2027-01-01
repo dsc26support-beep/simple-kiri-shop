@@ -623,7 +623,7 @@ function srcsetAttr(url, sizes) {
 
 function optimizedImageUrl(url, width) {
   if (!url || typeof url !== 'string') return url;
-  if (url.indexOf('res.cloudinary.com') !== -1) {
+  if (url.startsWith('https://res.cloudinary.com/')) {
     const marker = '/image/upload/';
     const at = url.indexOf(marker);
     if (at === -1) return url;
@@ -632,7 +632,7 @@ function optimizedImageUrl(url, width) {
     if (/^(f_auto|q_auto|w_\d|c_)/.test(rest)) return url; // already transformed
     return url.slice(0, after) + 'f_auto,q_auto,c_limit,w_' + width + '/' + rest;
   }
-  if (url.indexOf('lh3.googleusercontent.com/') !== -1) {
+  if (url.startsWith('https://lh3.googleusercontent.com/')) {
     return url.replace(/=[-\w]+$/, '') + '=w' + width; // strip any existing =w../=s.. then set ours
   }
   return url;
