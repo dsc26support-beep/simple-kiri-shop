@@ -1977,7 +1977,9 @@ body.has-seller-shell { padding-bottom: calc(56px + env(safe-area-inset-bottom, 
 .pf-step { background: #fff; border: 1px solid var(--color-border); border-radius: var(--radius); padding: var(--space-3); }
 /* Floated, the legend sits inside the card rather than on its border. */
 .pf-step-title { float: left; width: 100%; }
-.pf-step-title + * { clear: both; }
+/* Everything after it, not only the next one: that one is hidden for rentals and services, and their prices then stood
+   beside the title, where no room is left (since Oct 2026). */
+.pf-step-title ~ * { clear: both; }
 .pf--page .pf-step + .pf-step { border-top: 1px solid var(--color-border); }
 .pf-step .photo-gallery { border: 0; padding: 0; }
 .pf-step .photo-gallery.is-dropping { outline: 2px dashed var(--color-purple); outline-offset: 6px; }

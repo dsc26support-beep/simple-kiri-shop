@@ -202,7 +202,7 @@ function openPanel(kind, item) {
         <option value="damaged">Damaged - remove units</option>
         <option value="expired">Expired - remove units</option>
         <option value="returned">Customer return - add units back</option></select>`)}
-      ${field('inv-count', 'Number you counted', `<input id="inv-count" type="number" inputmode="numeric" min="0" step="1" value="${item.tracked ? item.physical : ''}">`, 'inv-count-field')}
+      ${field('inv-count', 'Number you counted', `<input id="inv-count" type="number" inputmode="numeric" min="0" step="1" value="">`, 'inv-count-field')}
       ${field('inv-qty', 'How many units', `<input id="inv-qty" type="number" inputmode="numeric" min="1" step="1">`, 'inv-qty-field hidden')}
       ${field('inv-notes', 'Note (optional)', `<input id="inv-notes" type="text" maxlength="200">`)}
       ${buttons('Save change')}`;
@@ -211,6 +211,11 @@ function openPanel(kind, item) {
       form.querySelector('.inv-count-field').classList.toggle('hidden', !count);
       form.querySelector('.inv-qty-field').classList.toggle('hidden', count);
     });
+    delete form.dataset.counted;
+    fillCount();
+    form.querySelector('#inv-count').addEventListener('input', () => { form.dataset.counted = '1'; });
+    const place = form.querySelector('#inv-loc');
+    if (place) place.addEventListener('change', fillCount);
   } else if (kind === 'transfer') {
     const opts = (item.locations || []).map((l) => `<option value="${escapeAttr(l.locationId)}">${escapeHtml(l.name)} (${l.qty})</option>`).join('');
     form.innerHTML = `
@@ -265,6 +270,20 @@ function shownCount(variantId, locationId) {
   return spot ? spot.qty : item.physical;
 }
 
+/**
+ * The count box starts with the stock of the chosen place, never of all places together: saved as it stood, that made
+ * 42 out of 30. A number that the seller typed stays.
+ */
+function fillCount() {
+  const form = document.getElementById('inv-form');
+  const box = form.querySelector('#inv-count');
+  const place = form.querySelector('#inv-loc');
+  if (place) {
+    Array.from(place.options).forEach((o) => { o.textContent = o.textContent.replace(/\(now \d+\)$/, `(now ${shownCount(form.dataset.variantId, o.value)})`); });
+  }
+  if (box && !form.dataset.counted) box.value = shownCount(form.dataset.variantId, place ? place.value : '');
+}
+
 async function submitPanel() {
   if (saving) return; // no duplicate submissions
   const form = document.getElementById('inv-form');
@@ -316,6 +335,7 @@ async function submitPanel() {
     form.querySelector('#inv-count').value = typed;
     form.querySelector('#inv-notes').value = note;
     if (loc) form.querySelector('#inv-loc').value = loc;
+    form.dataset.counted = '1';
     errEl.textContent = res.error;
     return;
   }
@@ -341,6 +361,7 @@ async function submitPanel() {
     : 'Saved. ' + (res.item && res.item.tracked ? `${res.item.physical} in stock, ${res.item.available} available.` : '');
   savedEl.classList.remove('hidden');
   form.dataset.requestId = newRequestId();
+  if (kind === 'adjust') { delete form.dataset.counted; fillCount(); }
   if (kind !== 'settings') loadHistory(true);
   refreshSummary();
 }
