@@ -237,9 +237,9 @@ ok(
 );
 
 /* ---- import ---- */
-const headers = ['Product name', 'Price', 'Stock', 'Category'];
-const mapping = { 'Product name': 'productName', Price: 'price', Stock: 'physicalStock', Category: 'category' };
-r = box.actionPreviewInventoryImport(S, { type: 'csv', headers, mapping, createNew: true, rows: [['Babwai', 4, 3, 'food'], ['Swamp taro', 4, 3, 'food']] });
+const headers = ['Product name', 'Price', 'Stock', 'Category', 'SKU'];
+const mapping = { 'Product name': 'productName', Price: 'price', Stock: 'physicalStock', Category: 'category', SKU: 'sku' };
+r = box.actionPreviewInventoryImport(S, { type: 'csv', headers, mapping, createNew: true, rows: [['Babwai', 4, 3, 'food', 'B1'], ['Swamp taro', 4, 3, 'food', 'B2']] });
 const text = JSON.stringify(r);
 ok('the import names the line with a Kiribati name', r.ok && /Please use an English name\. ‘Babwai’/.test(text), r);
 ok('and takes the other', /Swamp taro/.test(text) && !/‘Swamp taro’/.test(text), r);

@@ -70,7 +70,7 @@ var PUBLIC_POST_ACTIONS = [
   // the seller (owner session) or an admin from one action, so like chat they
   // do their own auth: resolveTxActor checks the session named by body.side,
   // then every action re-checks access to the order itself.
-  'getTxRoom', 'sendTxMessage', 'uploadTxEvidence', 'getTxEvidence',
+  'getTxRoom', 'sendTxMessage', 'uploadTxEvidence', 'getTxEvidence', 'txSetEvidenceCategory',
   'txSubmitPayment', 'txVerifyPayment', 'txChecklist', 'txMarkReady', 'txDispatch', 'txMarkDelivered', 'txHandover',
   'txConfirmReceipt', 'txOpenDispute', 'txRespondDispute', 'txCancel', 'txRecordRefund', 'txConfirmRefund',
   'adminTxDispute', 'adminTxException', 'adminTxCorrectReceipt', 'adminTxComplete', 'adminTxHold', 'adminTxNote', 'adminTxRedactEvidence',
@@ -189,7 +189,7 @@ var CHAT_SUSTAINED_WINDOW_SECONDS = 60;
 // /exec?action=getVersion answers that in one click. Bump this whenever the
 // apps-script/ files change, then confirm the live URL echoes the new value
 // after redeploying (see README.md).
-var APP_VERSION = 'foodrule1-2027-01-01';
+var APP_VERSION = 'english1-2027-01-01';
 
 /**
  * Identity for chat rate limiting: a vendor calling with a session token is
@@ -630,6 +630,7 @@ function doPost(e) {
         case 'sendTxMessage': return jsonOut(actionSendTxMessage(body));
         case 'uploadTxEvidence': return jsonOut(actionUploadTxEvidence(body));
         case 'getTxEvidence': return jsonOut(actionGetTxEvidence(body));
+        case 'txSetEvidenceCategory': return jsonOut(actionTxSetEvidenceCategory(body));
         case 'txSubmitPayment': return jsonOut(actionTxSubmitPayment(body));
         case 'txVerifyPayment': return jsonOut(actionTxVerifyPayment(body));
         case 'txChecklist': return jsonOut(actionTxChecklist(body));

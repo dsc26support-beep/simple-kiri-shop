@@ -46,6 +46,8 @@ const R = []; const ok = (n, c, e) => R.push([c ? 'PASS' : 'FAIL', n, e === unde
       heroBg: heroCs.backgroundColor,
       heroImg: heroCs.backgroundImage,
       headlineDisplay: getComputedStyle(headline).display,
+      // Not to be seen on phones and tablets, but there for screen readers (1 Jan 2027).
+      headlineWidth: headline.getBoundingClientRect().width,
       subDisplay: getComputedStyle(sub).display,
       // the form is the SAME reused search form + handler
       sameForm: !!(form && form.id === 'search-form' && document.getElementById('search-input')),
@@ -71,7 +73,7 @@ const R = []; const ok = (n, c, e) => R.push([c ? 'PASS' : 'FAIL', n, e === unde
   for (const w of [1280, 1440]) {
     const { ctx, page, errs } = await open(w);
     const m = await snap(page);
-    ok(w + 'px: the hero headline is shown', m.headlineDisplay !== 'none', m.headlineDisplay);
+    ok(w + 'px: the hero headline is shown', m.headlineDisplay !== 'none' && m.headlineWidth > 200, m.headlineWidth);
     ok(w + 'px: the hero carries a brand band of its own', m.heroImg !== 'none', m.heroImg.slice(0, 40));
     ok(w + 'px: the search is prominent - wider than a phone bar', m.boxW >= 700, m.boxW + 'px');
     ok(w + 'px: the search is centred', m.centreOff < 3, m.centreOff);
@@ -89,7 +91,7 @@ const R = []; const ok = (n, c, e) => R.push([c ? 'PASS' : 'FAIL', n, e === unde
   {
     const { ctx, page } = await open(1024);
     const m = await snap(page);
-    ok('1024px: the hero headline stays hidden (desktop only)', m.headlineDisplay === 'none', m.headlineDisplay);
+    ok('1024px: the hero headline stays out of sight (desktop only)', m.headlineWidth <= 1, m.headlineWidth);
     ok('1024px: no brand band yet (desktop only)', m.heroImg === 'none', m.heroImg.slice(0, 40));
     await ctx.close();
   }
@@ -98,7 +100,7 @@ const R = []; const ok = (n, c, e) => R.push([c ? 'PASS' : 'FAIL', n, e === unde
   {
     const { ctx, page, errs } = await open(390);
     const m = await snap(page);
-    ok('390px: the hero headline is hidden', m.headlineDisplay === 'none', m.headlineDisplay);
+    ok('390px: the hero headline is out of sight', m.headlineWidth <= 1, m.headlineWidth);
     ok('390px: the hero tagline is hidden', m.subDisplay === 'none', m.subDisplay);
     ok('390px: the hero has NO background of its own (unchanged)',
       m.heroBg === 'rgba(0, 0, 0, 0)' && m.heroImg === 'none', JSON.stringify({ bg: m.heroBg, img: m.heroImg }));

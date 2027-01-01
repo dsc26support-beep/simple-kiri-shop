@@ -3,10 +3,10 @@
   "_baselineCommit": "546b3cd (post #168 speed fixes, #171 CSP)",
   "_baselineDate": "2026-11-16",
   "_headroom": "~12% on per-page total & initial-JS gzip; ~15% on individual shared assets (they grow as features land); +3 on static request counts; web fonts hard-zero.",
-  "_raised": "2027-01-01 product.html 90000 -> 93000 total, 56000 -> 57500 JS: it was at the limit, and the arrow that folds the Messenger and chat buttons (fab-fold.js, owner request) adds about 1.6K.",
+  "_raised": "2027-01-01 product.html 90000 -> 93000 total, 56000 -> 57500 JS: it was at the limit, and the arrow that folds the Messenger and chat buttons (fab-fold.js, owner request) adds about 1.6K. Same day: styles.min.css 29000 -> 30000 and customer-dashboard.html 75000 -> 77000, both at the limit, for the repairs of the shopper pages (about 0.3K).",
   "fontsMustBeZero": true,
   "assets": {
-    "assets/css/styles.min.css": 29000,
+    "assets/css/styles.min.css": 30000,
     "assets/css/owner.min.css": 15000,
     "assets/js/helpers.min.js": 16000
   },
@@ -18,7 +18,7 @@
     "stores.html":             { "maxTotalGzip": 66000, "maxInitialJsGzip": 34000, "maxRequests": 17 },
     "cart.html":               { "maxTotalGzip": 71000, "maxInitialJsGzip": 38000, "maxRequests": 18 },
     "checkout.html":           { "maxTotalGzip": 82000, "maxInitialJsGzip": 47000, "maxRequests": 21 },
-    "customer-dashboard.html": { "maxTotalGzip": 75000, "maxInitialJsGzip": 41000, "maxRequests": 20 }
+    "customer-dashboard.html": { "maxTotalGzip": 77000, "maxInitialJsGzip": 41000, "maxRequests": 20 }
   },
   "cwv": {
     "_about": "Secondary gate thresholds (performance-audit/scripts/ci-cwv.js), median of repeats on headless Chromium vs a local gzip server. Ceilings sit WELL above measured lab values so normal lab noise never flaps them — they catch gross regressions only. Lab, not field.",

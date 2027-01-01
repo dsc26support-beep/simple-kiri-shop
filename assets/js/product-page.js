@@ -76,7 +76,9 @@ async function init() {
   const res = await request;
   stop();
   if (!res.ok) {
-    showLoadFailedMessage(statusEl);
+    if (isStoreMissing(res)) {
+      showStoreNotFound(statusEl);
+    } else showLoadFailedMessage(statusEl);
     return;
   }
   if (paintProduct(res, productId, statusEl, true)) Api.remember(keptKey, slimProductAnswer(res, productId));
@@ -100,7 +102,8 @@ function slimProductAnswer(res, productId) {
 function paintProduct(res, productId, statusEl, first) {
   product = (res.products || []).find((p) => p.productId === productId);
   if (!product) {
-    statusEl.textContent = 'Sorry, this product is no longer available.';
+    showNotFound(statusEl, 'Product not found', 'Sorry, this product is no longer available.', 'See what this store has',
+      `store.html?store=${encodeURIComponent(getQueryParam('store'))}`);
     // The store link is the one useful thing left on the page, so show the row
     // even though there is nothing to review.
     showMetaRow();
@@ -161,6 +164,8 @@ function paintProduct(res, productId, statusEl, first) {
   showMetaRow();
   renderStoreBadges(res.sellerBadges);
   document.title = `${product.name} — Mwakete`;
+  const heading = document.getElementById('product-heading');
+  if (heading) heading.textContent = product.name;
   if (first) {
     // Recent Views (recent.html). Guarded: a page without recent-views.js loaded
     // simply keeps no history.

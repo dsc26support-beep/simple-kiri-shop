@@ -208,7 +208,7 @@ const OrderRoom = (function () {
         ${r.refund ? statusRow('Refund', { due: 'Refund due from the seller', sent: 'Seller reports refund sent', received: 'Buyer confirmed the refund' }[r.refund] || r.refund, r.refund === 'received' ? 'done' : 'active') : ''}
       </dl>
       ${r.readyInfo && r.readyInfo.instructions ? `<p class="helper-text">Collection: ${esc(r.readyInfo.instructions)}${r.readyInfo.when ? ' · ' + esc(r.readyInfo.when) : ''}</p>` : ''}
-      ${r.dispatchInfo ? `<p class="helper-text">Sent ${esc(r.dispatchInfo.date)} by ${esc(r.dispatchInfo.method)}${r.dispatchInfo.tracking ? ' · tracking ' + esc(r.dispatchInfo.tracking) : ''}</p>` : ''}
+      ${r.dispatchInfo ? `<p class="helper-text">Sent ${esc(dayText(r.dispatchInfo.date) || r.dispatchInfo.date)} by ${esc(r.dispatchInfo.method)}${r.dispatchInfo.tracking ? ' · tracking ' + esc(r.dispatchInfo.tracking) : ''}</p>` : ''}
       ${sub}${flags}${buyerBlock}${legacy}
       ${r.hold && r.hold.on ? `<p class="tx-flag">On hold: ${esc(r.hold.reason)}</p>` : ''}
       ${deliveryHtml(r.delivery)}
@@ -555,14 +555,38 @@ const OrderRoom = (function () {
     listEl.innerHTML = queue.map((u, i) => `<li class="tx-upload is-${u.state}">
       <span class="tx-upload-name">${esc(u.name)}</span>
       <label class="sr-only" for="${listEl.id}-cat-${i}">What this shows</label>
-      <select id="${listEl.id}-cat-${i}" data-cat="${i}" ${u.state === 'saved' || u.state === 'uploading' ? 'disabled' : ''}>
+      <select id="${listEl.id}-cat-${i}" data-cat="${i}" ${u.state === 'uploading' || u.relabel ? 'disabled' : ''}>
         ${FILE_CATEGORIES.map(([v, l]) => `<option value="${v}" ${v === u.category ? 'selected' : ''}>${l}</option>`).join('')}</select>
       <span class="tx-upload-state">${label[u.state]}${u.state === 'saved' ? ' ✓' : ''}</span>
+      ${u.state === 'saved' && u.error ? `<span class="form-error">${esc(u.error)}</span>` : ''}
       ${u.state === 'failed' ? `<span class="form-error">${esc(u.error)}</span> <button type="button" class="btn btn-small" data-retry="${i}">Retry</button> <button type="button" class="btn btn-small" data-remove="${i}">Remove</button>` : ''}
     </li>`).join('');
     listEl.querySelectorAll('[data-retry]').forEach((b) => b.addEventListener('click', () => upload(queue[Number(b.dataset.retry)], queue, listEl)));
     listEl.querySelectorAll('[data-remove]').forEach((b) => b.addEventListener('click', () => { queue.splice(Number(b.dataset.remove), 1); drawQueue(queue, listEl); }));
-    listEl.querySelectorAll('[data-cat]').forEach((s) => s.addEventListener('change', () => { queue[Number(s.dataset.cat)].category = s.value; }));
+    listEl.querySelectorAll('[data-cat]').forEach((s) => s.addEventListener('change', () => relabel(queue[Number(s.dataset.cat)], s.value, queue, listEl)));
+  }
+
+  /** "What this shows", chosen after the photo went up (it uploads at once): the saved file gets the new label. */
+  async function relabel(item, category, queue, listEl) {
+    const before = item.category;
+    item.category = category;
+    if (item.state !== 'saved') return;
+    item.relabel = true; item.error = '';
+    drawQueue(queue, listEl);
+    const res = await call('txSetEvidenceCategory', { evidenceId: item.evidenceId, category, requestId: rid() });
+    item.relabel = false;
+    if (!res.ok) {
+      if (res.authRequired) { showSignIn(res.error); return; }
+      item.category = before;
+      item.error = res.error || 'The label was not changed - check your connection.';
+    } else {
+      let shown = false;
+      events.forEach((e) => (e.evidence || []).forEach((f) => { if (f.id === item.evidenceId) { Object.assign(f, res.evidence); shown = true; } }));
+      if (shown) renderTimeline({ stickToBottom: true });
+    }
+    drawQueue(queue, listEl);
+    const again = $(`${listEl.id}-cat-${queue.indexOf(item)}`);
+    if (again) again.focus();
   }
 
   function clearQueue(queue, listEl) { queue.splice(0, queue.length); drawQueue(queue, listEl); }

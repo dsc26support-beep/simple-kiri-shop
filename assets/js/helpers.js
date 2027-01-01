@@ -421,6 +421,28 @@ function showLoadFailedMessage(el) {
   el.innerHTML = loadFailedMessageHtml();
 }
 
+/**
+ * A link to a store or product that is not there (old, mistyped, closed): say
+ * so, with a way on. "Refresh page" is only right when loading failed.
+ */
+function showNotFound(el, title, text, linkText, href) {
+  if (!el) return;
+  el.innerHTML = `<span class="not-found"><strong>${escapeHtml(title)}</strong><span>${escapeHtml(text)}</span>` +
+    `<a class="btn btn-primary" href="${escapeHtml(href)}">${escapeHtml(linkText)}</a></span>`;
+}
+
+/** The backend's answer for a store that does not exist, or is closed for good. */
+function isStoreMissing(res) { return !!res && !res.ok && /^Store not found/.test(res.error || ''); }
+
+function showStoreNotFound(el) {
+  document.title = 'Store not found — Mwakete';
+  document.body.classList.add('is-store-missing');
+  const bar = document.getElementById('store-name-tagline');
+  if (bar) bar.textContent = 'Mwakete';
+  try { localStorage.removeItem('skiri_active_store'); } catch (e) { /* nothing kept */ }
+  showNotFound(el, 'Store not found', 'The link may be old or mistyped, or the store has closed.', 'See all stores', 'stores.html');
+}
+
 function escapeHtml(str) {
   const div = document.createElement('div');
   div.textContent = String(str == null ? '' : str);

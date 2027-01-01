@@ -110,6 +110,11 @@ const file = (name) => ({ name: name || 'photo.png', mimeType: 'image/png', buff
   await bp.click('#f-files [data-retry]');
   await bp.waitForSelector('.tx-upload.is-saved', { timeout: 8000 });
   ok('upload: Retry succeeds and shows Saved only after the server confirmed', /Saved/.test(await bp.textContent('#f-files')));
+  await bp.selectOption('#f-files select', 'other');
+  await bp.waitForFunction(() => !document.querySelector('#f-files select').disabled, null, { timeout: 8000 });
+  ok('upload: what a saved photo shows can still be changed', box.__sheets.TxEvidence.objects().find((e) => e.OrderId === a).Category === 'other' && (await bp.$eval('#f-files select', (s) => s.value)) === 'other');
+  await bp.selectOption('#f-files select', 'payment');
+  await bp.waitForFunction(() => !document.querySelector('#f-files select').disabled, null, { timeout: 8000 });
   ok('upload: the retry made one record, not two', box.__sheets.TxEvidence.objects().filter((e) => e.OrderId === a).length === 1);
   const stored = box.__sheets.TxEvidence.objects().find((e) => e.OrderId === a);
   ok('upload: the phone sent a thumbnail and the server kept the file privately', !!stored.ThumbFileId && Object.values(box.__drive.files).every((f) => f.sharing === null));

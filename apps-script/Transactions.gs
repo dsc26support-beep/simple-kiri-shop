@@ -1129,6 +1129,34 @@ function actionUploadTxEvidence(body) {
   });
 }
 
+/**
+ * body: evidenceId, category, requestId. The person who added a file says what
+ * it shows, also after it went up (the page uploads a photo at once, before
+ * there was a chance to choose). Not once a saved step uses it: the label is
+ * then part of that record.
+ */
+function actionTxSetEvidenceCategory(body) {
+  return runTxWrite(body, 'evidenceCategory', function (ctx) {
+    var category = String((body && body.category) || '');
+    if (!TX_EVIDENCE_CATEGORIES[category]) return txFail('Choose what the file shows.');
+    var id = String((body && body.evidenceId) || '');
+    var own = txOwnEvidence(ctx, [id]);
+    if (own.error || !own.rows.length) return txFail('This file could not be found. Reload the page and try again.');
+    var e = own.rows[0];
+    if (e.Category === category) return ok({ evidence: publicTxEvidence(e) });
+    var uses = function (r) { return r.OrderId === ctx.order.OrderId && String(r.EvidenceIds || '').split(',').indexOf(id) !== -1; };
+    if (e.ReviewedAt || txRows('TxRecords').some(uses) ||
+        txRows('TxEvents').some(function (v) { return v.Kind !== 'evidence' && uses(v); })) {
+      return txFail('This file is already part of a saved step, so its label stays as it is.');
+    }
+    var before = e.Category;
+    var set = { Category: category, ReviewStatus: category === 'payment' ? 'submitted' : '' };
+    updateRowFromObject(txSheet('TxEvidence'), e.__row, set);
+    txAudit(ctx.actor, 'TX_EVIDENCE_LABELLED', ctx.order.OrderId, { evidenceId: id, category: before }, { evidenceId: id, category: category }, '', ctx.requestId);
+    return ok({ evidence: publicTxEvidence(Object.assign({}, e, set)) });
+  });
+}
+
 /** body: evidenceId, variant 'thumb'|'full'. Returns the file only after the order access check. */
 function actionGetTxEvidence(body) {
   var who = resolveTxActor(body);
