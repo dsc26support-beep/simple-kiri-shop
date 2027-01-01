@@ -267,6 +267,10 @@ box.ContentService = {
   MimeType: { JSON: "json" },
 };
 box.setupSheets();
+// A product with options, made by the backend itself.
+const sizes = [{ id: 'o_size', name: 'Size', type: 'size', values: [{ id: 'v_small1', label: 'Small', name: 'Small', value: 'Small' }, { id: 'v_large1', label: 'Large', name: 'Large', value: 'Large' }] }];
+const made = JSON.parse(box.doPost({ postData: { contents: JSON.stringify({ action: 'createProduct', token: 'tok', name: 'Lavalava', description: 'Cotton', category: 'fashion', listingType: 'product', productType: 'options', acknowledgeWarnings: true,
+  options: sizes, variants: box.generateOptionCombinations(sizes).map((values, i) => ({ values, active: true, price: 15, stockQty: 6 + i })) }) } }).s);
 const rows = (n) => (box.__sheets[n] ? box.__sheets[n].objects() : []);
 const post = (action, body) =>
   JSON.parse(
@@ -547,10 +551,19 @@ ok(
     p.said,
   );
   ok(
-    '12. "3 products", no "(s)"',
-    /3 of 3 products shown/.test(await words(p, "#products-status")),
+    '12. "4 products", no "(s)"',
+    /4 of 4 products shown/.test(await words(p, "#products-status")),
     await words(p, "#products-status"),
   );
+  {
+    const ids = made.variants.map((v) => v.variantId);
+    await p.locator('.owner-product-row[data-product-id="' + made.productId + '"] [data-action="edit"]').click(); await p.waitForTimeout(600);
+    setStock(ids[1], 5);
+    await p.fill('#product-description', 'Soft cotton'); await p.locator('.vg-stock').first().fill('10');
+    await p.click('#save-product-btn'); await p.waitForTimeout(1500);
+    ok('1. a product with options: the changed one is changed, the one sold meanwhile keeps its sale', stock(ids[0]) === 10 && stock(ids[1]) === 5
+      && rows('Products').find((x) => x.ProductId === made.productId).Description === 'Soft cotton', [made, stock(ids[0]), stock(ids[1]), p.said]);
+  }
   ok("no script errors on Products", !p.errs.length, p.errs);
 
   p = await open("inventory");
