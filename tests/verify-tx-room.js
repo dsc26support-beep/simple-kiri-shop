@@ -87,6 +87,7 @@ const file = (name) => ({ name: name || 'photo.png', mimeType: 'image/png', buff
   const action = (p, name) => p.click(`#tx-action-buttons [data-action="${name}"]`);
   const save = async (p) => { await p.click('#tx-form button[type="submit"]'); await p.waitForFunction(() => !document.querySelector('#tx-form') || document.querySelector('#tx-form-error').textContent, null, { timeout: 8000 }); };
   const uploadIn = async (p, sel, files) => { await p.setInputFiles(sel, files); await p.waitForFunction((n) => document.querySelectorAll('.tx-upload.is-saved').length >= n, files.length, { timeout: 10000 }); };
+  const methods = (p) => p.$eval('#f-method', (s) => [...s.options].map((o) => o.textContent).join(', ') + ' | ' + s.options[s.selectedIndex].textContent);
   const stage = (p) => p.$eval('.tx-stage', (e) => e.textContent.trim());
   const reopen = async (p) => { await p.reload({ waitUntil: 'load' }); await p.waitForSelector('#tx-body:not([hidden])', { timeout: 8000 }); };
 
@@ -99,6 +100,8 @@ const file = (name) => ({ name: name || 'photo.png', mimeType: 'image/png', buff
   ok('A: the payment prompt is shown as an automatic message', await bp.$$eval('.tx-event.is-system', (els) => els.some((e) => /hide sensitive banking information/.test(e.textContent) && /Automatic message/.test(e.textContent))));
   ok('A: status is written out, not colour only', /Payment not yet confirmed/.test(await bp.textContent('.tx-states')) && /Receipt not confirmed/.test(await bp.textContent('.tx-states')));
   await action(bp, 'submitPayment');
+  ok('A: the buyer chooses from IB, Teremo, MPaisa, Cash (owner, 1 Jan 2027)', (await methods(bp)) === 'IB, Teremo, MPaisa, Cash | IB', await methods(bp));
+  await bp.selectOption('#f-method', 'teremo');
   await bp.fill('#f-reference', 'TRF-555');
   await bp.fill('#f-amount', '155');
   failNext.uploadTxEvidence = 1;
@@ -128,6 +131,8 @@ const file = (name) => ({ name: name || 'photo.png', mimeType: 'image/png', buff
   await sp.waitForSelector('#tx-body:not([hidden])', { timeout: 8000 });
   ok('A: seller sees the payment details and is told to check their own account', /TRF-555/.test(await sp.textContent('#tx-summary')) && /Check your own bank/.test(await sp.textContent('#tx-next-hint')));
   await action(sp, 'verifyPayment');
+  ok('A: "How it arrived" has the same four, on what the buyer chose', (await methods(sp)) === 'IB, Teremo, MPaisa, Cash | Teremo', await methods(sp));
+  if (process.env.SHOTS) await (await sp.$('#tx-form')).screenshot({ path: process.env.SHOTS + '/arrived.png' });
   await sp.check('#f-res-v');
   await sp.fill('#f-reference', 'TRF-555');
   await sp.fill('#f-amount', '155');
@@ -137,6 +142,22 @@ const file = (name) => ({ name: name || 'photo.png', mimeType: 'image/png', buff
   await save(sp);
   await sp.waitForFunction(() => /Payment confirmed/.test(document.querySelector('.tx-states').textContent), null, { timeout: 8000 });
   ok('A: seller verifies -> Paid', status(a) === 'Paid');
+  ok('A: the chat and the record say Teremo', /by Teremo/.test(await sp.textContent('#tx-timeline')) && box.__sheets.TxRecords.objects().some((x) => x.OrderId === a && x.Type === 'payment_verification' && /"methodLabel":"Teremo"/.test(x.DataJson)));
+  // Orders from before the new list.
+  for (const [was, label, list] of [['mobile_money', 'Mobile money', 'Choose, IB, Teremo, MPaisa, Cash | Choose'], ['bank_transfer', 'Bank transfer', 'IB, Teremo, MPaisa, Cash | IB']]) {
+    const old = order();
+    box.actionTxSubmitPayment({ side: 'buyer', token: 'ctok-b', orderId: old, method: was, reference: 'OLD-' + was });
+    const op = await page(sellerCtx, `order-room.html?order=${old}&as=seller`);
+    await op.waitForSelector('#tx-body:not([hidden])', { timeout: 8000 });
+    await action(op, 'verifyPayment');
+    ok('older order paid by "' + label + '": still named so, and the list is right', (await op.textContent('#tx-summary')).includes(label) && (await methods(op)) === list, await methods(op));
+    if (was === 'mobile_money') {
+      await op.check('#f-res-v'); await op.fill('#f-reference', 'OLD-1'); await op.fill('#f-amount', '25'); await op.check('#f-checked');
+      await save(op);
+      ok('...without a choice it is not saved, and it says so', /Choose how the money arrived/.test(await op.textContent('#tx-form-error')) && status(old) === 'Pending Payment', await op.textContent('#tx-form-error'));
+    }
+    await op.close();
+  }
   await action(sp, 'checklist');
   await sp.check('#f-line-0');
   await save(sp);
