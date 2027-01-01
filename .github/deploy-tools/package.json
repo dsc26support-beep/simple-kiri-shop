@@ -3,6 +3,6 @@
   "private": true,
   "description": "The tool that deploys the Apps Script backend (deploy-appscript.yml). Installed with npm ci from the lock file.",
   "dependencies": {
-    "@google/clasp": "2.5.0"
+    "@google/clasp": "3.4.1"
   }
 }
