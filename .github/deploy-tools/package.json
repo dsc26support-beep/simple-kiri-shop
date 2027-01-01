@@ -4,5 +4,8 @@
   "description": "The tool that deploys the Apps Script backend (deploy-appscript.yml). Installed with npm ci from the lock file.",
   "dependencies": {
     "@google/clasp": "3.4.1"
+  },
+  "overrides": {
+    "gaxios": "7.3.1"
   }
 }
