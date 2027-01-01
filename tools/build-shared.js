@@ -3,6 +3,7 @@
  * Copies backend rule files that the browser must run identically:
  *   apps-script/ListingRules.gs   -> assets/js/listing-rules.js    (listing checks)
  *   apps-script/ProductOptions.gs -> assets/js/product-options.js  (options / variants)
+ *   apps-script/CategorySuggest.gs -> assets/js/category-suggest.js (category from a name)
  *   apps-script/SmsCore.gs        -> assets/js/sms-core.js         (SMS segments, numbers)
  * One source each: edit the .gs, then `npm run build`.
  *
@@ -16,6 +17,7 @@ const ROOT = path.resolve(__dirname, '..');
 const PAIRS = [
   ['apps-script/ListingRules.gs', 'assets/js/listing-rules.js'],
   ['apps-script/ProductOptions.gs', 'assets/js/product-options.js'],
+  ['apps-script/CategorySuggest.gs', 'assets/js/category-suggest.js'],
   ['apps-script/SmsCore.gs', 'assets/js/sms-core.js']
 ];
 const CHECK = process.argv.includes('--check');

@@ -42,7 +42,7 @@ function posStockInput(p) {
     if (!isFinite(delta) || !delta || Math.floor(delta) !== delta || Math.abs(delta) > 1000000) return { error: 'Change ' + (i + 1) + ' needs a whole number that is not 0.' };
     out.push({ id: id, variantId: hubStr(c.variantId, 80), delta: delta });
   }
-  return { changes: out, rev: hubStr(p && p.rev, 80) };
+  return { changes: out, rev: hubStr(p && p.rev, 80), answers: categoryAnswersOf(p && p.answers) };
 }
 
 /** The till change ids already in the ledger, as { 'till_x': true }. Reads one column. */
@@ -103,18 +103,19 @@ function posStockItems(owner) {
     var p = products[v.ProductId];
     return { variantId: v.VariantId, productId: v.ProductId, name: String(p.Name || ''), label: String(v.Label || ''), price: Number(v.Price) || 0,
       sku: String(v.SKU || ''), barcode: String(v.Barcode || ''), category: categoryIdOf(p.Category), imageUrl: String(p.ImageUrl || ''),
-      stock: isStockTracked(v) ? physicalOf(v) : null, held: reservedOf(v) };
+      stock: isStockTracked(v) ? physicalOf(v) : null, held: reservedOf(v), categoryAsk: categoryAskForTill(p) };
   });
 }
 
 /** One round: apply, then answer with the counts. */
 function posStockRound(owner, input, locationId, source) {
   var results = {};
-  if (input.changes.length) {
+  if (input.changes.length || input.answers.length) {
     var lock = LockService.getScriptLock();
     lock.waitLock(30000);
     try {
       results = posStockApply(owner, input.changes, locationId, source);
+      applyCategoryAnswers(owner, input.answers);
       // Written before another till may take the lock.
       if (typeof SpreadsheetApp.flush === 'function') SpreadsheetApp.flush();
     } finally {
@@ -124,6 +125,7 @@ function posStockRound(owner, input, locationId, source) {
   var items = posStockItems(owner);
   var rev = hubPayloadHash(JSON.stringify(items));
   var out = { rev: rev, results: results };
+  if (input.answers.length) out.answered = true;
   if (input.rev && input.rev === rev) out.unchanged = true; else out.items = items;
   return ok(out);
 }

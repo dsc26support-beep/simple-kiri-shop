@@ -51,7 +51,7 @@ res = box.actionPreviewInventoryImport(A, req(rows));
 ok('preview works with a Category column and no file-wide category', res.ok, J(res));
 const p = res.preview;
 const names = p.newProducts.map((n) => n.name + '>' + n.category + (n.subcategoryId ? '/' + n.subcategoryId : '') + ':' + n.varieties);
-ok('rows go in their own categories; same name = one product with varieties', J(names) === J(['Woven fan>handicrafts:1', 'Coconut soap>home:2', 'Shell earrings>fashion/fashion-jewellery:1', 'Canned tuna 185g>food/food-canned-fish:1', 'Old broom>home:1']), J(names));
+ok('rows go in their own categories; same name = one product with varieties', J(names) === J(['Woven fan>handicrafts/handicrafts-mats:1', 'Coconut soap>home:2', 'Shell earrings>fashion/fashion-jewellery:1', 'Canned tuna 185g>food/food-canned-fish:1', 'Old broom>home/home-cleaning:1']), J(names));
 ok('a subcategory name files it in the parent with that subcategory (Jewellery -> Fashion)', p.newProducts[2].subcategoryId === 'fashion-jewellery');
 ok('an unknown category is an error for that line only', p.errors.some((e) => e.line === 7 && /Category "Spaceships" is not one Mwakete has/.test(e.message)), J(p.errors));
 ok('Food for a South Tarawa retailer is taken', !p.errors.some((e) => e.line === 6), J(p.errors));

@@ -1,6 +1,6 @@
 /** The category and subcategory from a product's name (owner, 1 Jan 2027). Pure part; the form is in verify-category-auto.js. */
 const fs = require('fs');
-const A = require('../assets/js/owner-category-suggest.js');
+const A = require('../assets/js/category-suggest.js');
 const m = { exports: {} }; new Function('module', fs.readFileSync(__dirname + '/../apps-script/ListingRules.gs', 'utf8') + ';')(m);
 const seed = m.exports.LISTING_CATEGORY_SEED, reg = m.exports.buildListingRegister(seed);
 let n = 0, bad = 0; const ok = (t, c, e) => { n++; if (!c) bad++; console.log((c ? 'PASS  ' : 'FAIL  ') + t + (c ? '' : '  [' + JSON.stringify(e) + ']')); };
