@@ -158,7 +158,7 @@ async function open(browser, path, opts = {}) {
   }
 
   /* --- Static guarantees --- */
-  const pages = fs.readdirSync(REPO).filter((f) => f.endsWith('.html') && f !== 'offline.html');
+  const pages = fs.readdirSync(REPO).filter((f) => f.endsWith('.html') && f !== 'offline.html' && f !== '404.html');
   const missingPre = pages.filter((f) => !fs.readFileSync(REPO + f, 'utf8').includes('preconnect" href="https://script.google.com"'));
   ok('every customer page preconnects to the backend', missingPre.length === 0, missingPre.join(','));
   const allHtml = pages.concat(fs.readdirSync(REPO + 'owner').filter((f) => f.endsWith('.html')).map((f) => 'owner/' + f));

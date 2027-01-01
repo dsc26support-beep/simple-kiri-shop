@@ -310,7 +310,6 @@ function buildImportPlan(records, variants, products, opts) {
           return;
         }
         if (listingNameIsKiribati(rec.fields.productName)) { plan.errors.push({ line: rec.line, message: listingEnglishNameMessage(rec.fields.productName) }); return; }
-        if (place.category === 'food' && opts.canListFood === false) { plan.errors.push({ line: rec.line, message: FOOD_CLOSED_MESSAGE }); return; }
         // Already listed under this name: adding it again would make a
         // duplicate (and importing the same file twice would double up).
         var existingName = (opts.existingNames || {})[importNameKey(rec.fields.productName)];
@@ -519,7 +518,6 @@ function planFromRequest(owner, body) {
   if (body.createNew) {
     if (body.category && CATEGORY_IDS.indexOf(String(body.category)) === -1) return { error: 'Choose a category for the new products.' };
     if (!body.category && !hasCategoryColumn) return { error: 'Choose a category for the new products, or match a Category column.' };
-    if (category === 'food' && !canListFood(owner)) return { error: FOOD_CLOSED_MESSAGE + ' Choose another category for the new products.' };
   }
   var ctx = sellerImportContext(owner);
   var records = normalizeImportRows(data.headers, data.rows, mapping, data.firstLine);
@@ -533,7 +531,7 @@ function planFromRequest(owner, body) {
   }
   var plan = buildImportPlan(records, ctx.variants, ctx.products,
     { createNew: !!body.createNew && mode !== 'export', category: category, mode: mode, snapshot: conn ? conn.snapshot : {},
-      register: body.createNew ? getListingRegister() : null, existingNames: existingNames, canListFood: canListFood(owner) });
+      register: body.createNew ? getListingRegister() : null, existingNames: existingNames });
   var stockHeader = Object.keys(mapping).filter(function (h) { return mapping[h] === 'physicalStock'; })[0] || '';
   return { plan: plan, ctx: ctx, type: type, mapping: mapping, mode: mode, conn: conn, connector: connector, stockHeader: stockHeader,
     settings: conn ? conn.settings : (body.settings || {}) };

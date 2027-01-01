@@ -253,7 +253,7 @@ async function makeContext(browser, opts) {
     await page.goto(BASE + '/checkout.html', { waitUntil: 'load' });
     await page.waitForURL(/customer-login\.html/, { timeout: 5000 }).catch(() => {});
     ok('a guest at checkout is sent to sign in, then back to checkout',
-      /customer-login\.html\?next=checkout\.html&reason=order$/.test(page.url()), page.url());
+      /customer-login\.html\?next=checkout\.html%3Fstore%3Dbong&reason=order$/.test(page.url()), page.url());
     ok('...and their cart is kept meanwhile', await page.evaluate(() => JSON.parse(localStorage.getItem('skiri_cart_bong')).length === 1));
     await ctx.close();
 

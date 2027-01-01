@@ -245,9 +245,8 @@ const EMAIL = "nei.tere@example.com";
     // ---- 4, 5. told before the store is opened
     const form = await read(s, "#register-fields");
     ok(
-      "told before opening: only Mwakete changes the type, and what a retailer on South Tarawa cannot list",
-      /only Mwakete can change it later/.test(form) &&
-        /Food & Groceries/.test(form),
+      "told before opening: only Mwakete changes the type",
+      /only Mwakete can change it later/.test(form),
     );
     ok(
       "told before opening: call within 21 days, with the number",
@@ -360,13 +359,12 @@ const EMAIL = "nei.tere@example.com";
     await s.waitForURL("**/owner/products.html");
     await settle(s);
 
-    // ---- first product; food is closed, with a way out
+    // ---- first product
     await s.tap("#add-product-btn");
     await settle(s);
     ok(
-      "food is closed to this retailer, and it says whom to ask",
-      (await s.isVisible('#food-wholesale-hint a[href^="tel:"]')) &&
-        !(await s.locator("#product-category option[value=food]").count()),
+      "food is open to this retailer",
+      (await s.locator("#product-category option[value=food]").count()) === 1,
     );
     const go = async () => {
       await s
@@ -483,7 +481,7 @@ const EMAIL = "nei.tere@example.com";
     );
     ok(
       "the seller is told by email",
-      /is now a wholesaler store[\s\S]*can list Food & Groceries/.test(
+      /is now a wholesaler store/.test(
         mailText(mail()),
       ),
       mailText(mail()),
@@ -493,9 +491,8 @@ const EMAIL = "nei.tere@example.com";
     await s.tap("#add-product-btn");
     await settle(s);
     ok(
-      "and can list food now",
-      (await s.locator("#product-category option[value=food]").count()) === 1 &&
-        !(await s.isVisible("#food-wholesale-hint")),
+      "and can still list food",
+      (await s.locator("#product-category option[value=food]").count()) === 1,
     );
     ok("no page errors", !errors.length, errors);
   } catch (e) {

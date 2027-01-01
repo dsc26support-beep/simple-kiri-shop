@@ -231,8 +231,8 @@ const line = (slug, id) => ({
     "8: opened by the shopper: stays open",
     !(await g.evaluate(() => document.body.classList.contains("fabs-folded"))),
   );
-  await g.click("#checkout-btn");
-  await g.waitForTimeout(900);
+  await g.click('#checkout-btn');
+  await g.waitForURL(/customer-login/, { timeout: 8000 }).catch(() => {});
   ok(
     "1: a guest comes back to this checkout after signing in",
     decodeURIComponent(g.url()).includes("next=checkout.html?store=aaa"),
@@ -420,6 +420,23 @@ const line = (slug, id) => ({
       fs.readFileSync(__dirname + "/../order-room.html", "utf8"),
     ),
   );
+
+  /* Messages from below (owner, 1 Jan 2027): clear of the site's bar, the chat buttons and the phone's own bar */
+  for (const w of [320, 390, 820, 1000]) {
+    c = await open(w);
+    p = await go(c, 'store.html?store=aaa');
+    const m = await p.evaluate(async () => {
+      announceCardCart('A rather long product name, extra large - added to your cart');
+      await new Promise((r) => setTimeout(r, 400));
+      const e = document.getElementById('card-cart-toast'), q = e.getBoundingClientRect(), nav = document.querySelector('.bottom-nav');
+      const z = (s) => { const x = document.querySelector(s); return x ? +getComputedStyle(x).zIndex || 0 : 0; };
+      return { free: innerHeight - q.bottom, nav: !nav || !nav.checkVisibility() || q.bottom <= nav.getBoundingClientRect().top, front: z('#card-cart-toast') > Math.max(z('#chat-fab'), z('#fab-fold')), inside: q.left >= 0 && q.right <= innerWidth };
+    });
+    ok(w + ' px: "added to cart" is above every bar and in front of the chat buttons', m.free >= 64 && m.nav && m.front && m.inside, m);
+    await p.evaluate(() => document.getElementById('sp-sheet').showModal()); await p.waitForTimeout(350);
+    const pad = await p.evaluate(() => parseFloat(getComputedStyle(document.getElementById('sp-sheet')).paddingBottom));
+    ok(w + ' px: the end of "About this store" stays above the phone\'s bar', pad >= 48, pad);
+  }
 
   /* 6 */
   const help = fs.readFileSync(

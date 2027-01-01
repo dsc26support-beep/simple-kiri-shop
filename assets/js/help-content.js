@@ -407,7 +407,7 @@ const HELP_FAQS = [
     id: 'business-wholesale', category: 'business',
     title: 'Can wholesalers use Mwakete?',
     subtitle: 'Yes - choose Wholesaler when you sign up',
-    description: 'Yes. Choose Wholesaler / Distributor as your business type. Mwakete contacts new wholesalers to verify them. Wholesalers and distributors can list Food & Groceries, add several locations and move stock between them.',
+    description: 'Yes. Choose Wholesaler / Distributor as your business type. Mwakete contacts new wholesalers to verify them. Wholesalers and distributors can add several locations and move stock between them.',
     keywords: ['wholesale', 'wholesaler', 'distributor', 'bulk', 'supplier', 'verification'],
     related: ['general-businesses', 'business-inventory']
   },

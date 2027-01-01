@@ -38,7 +38,8 @@ const ListingCheck = (() => {
   function fillSubcategories(categoryId, keepId) {
     const field = document.getElementById('subcategory-field');
     const select = document.getElementById('product-subcategory');
-    const kids = register.list.filter((r) => r.parentId === categoryId && (r.active || r.id === keepId));
+    // No category chosen yet: nothing to offer (a main category has no parent either, so all 17 were listed here).
+    const kids = register.list.filter((r) => categoryId && r.parentId === categoryId && (r.active || r.id === keepId));
     field.hidden = kids.length === 0;
     select.innerHTML = '<option value="">Choose one (optional)…</option>' + kids.map((r) =>
       `<option value="${escapeHtml(r.id)}">${escapeHtml(r.name)}${r.active ? '' : ' (no longer offered)'}</option>`).join('');

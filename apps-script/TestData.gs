@@ -73,7 +73,7 @@ function testDataType_(categoryId) {
 
 /** The 150 listings to make, spread evenly over the categories this store may use. */
 function testDataPlan_(owner) {
-  var cats = Object.keys(TEST_DATA_ITEMS).filter(function (c) { return c !== 'food' || canListFood(owner); });
+  var cats = Object.keys(TEST_DATA_ITEMS);
   var plan = [];
   for (var i = 0; i < TEST_DATA_TOTAL; i++) {
     var cat = cats[i % cats.length];

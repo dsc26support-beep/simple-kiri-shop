@@ -29,7 +29,7 @@ ok('the cards show the description: each says what the item is, and that it is a
 const cats = {}; added.forEach((p) => { cats[p.Category] = (cats[p.Category] || 0) + 1; });
 const counts = Object.values(cats);
 ok('spread evenly over the categories (no Other)', !cats.other && Math.max(...counts) - Math.min(...counts) <= 1, JSON.stringify(cats));
-ok('a South Tarawa retailer gets no Food (the store rule)', !cats.food, JSON.stringify(cats));
+ok('a South Tarawa retailer gets Food too', cats.food > 0, JSON.stringify(cats));
 ok('rentals/services where a category takes no products', added.filter((p) => p.Category === 'property').every((p) => p.ListingType === 'rental')
   && added.filter((p) => p.Category === 'services').every((p) => p.ListingType === 'service'), JSON.stringify(added.filter((p) => ['property', 'services', 'education'].includes(p.Category)).map((p) => p.ListingType)));
 ok('all live for shoppers (none held for review or hidden)', added.every((p) => p.Status === 'active'), JSON.stringify(added.filter((p) => p.Status !== 'active').map((p) => p.Name + ':' + p.Status)));

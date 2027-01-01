@@ -51,15 +51,15 @@ res = box.actionPreviewInventoryImport(A, req(rows));
 ok('preview works with a Category column and no file-wide category', res.ok, J(res));
 const p = res.preview;
 const names = p.newProducts.map((n) => n.name + '>' + n.category + (n.subcategoryId ? '/' + n.subcategoryId : '') + ':' + n.varieties);
-ok('rows go in their own categories; same name = one product with varieties', J(names) === J(['Woven fan>handicrafts:1', 'Coconut soap>home:2', 'Shell earrings>fashion/fashion-jewellery:1', 'Old broom>home:1']), J(names));
+ok('rows go in their own categories; same name = one product with varieties', J(names) === J(['Woven fan>handicrafts:1', 'Coconut soap>home:2', 'Shell earrings>fashion/fashion-jewellery:1', 'Canned tuna 185g>food/food-canned-fish:1', 'Old broom>home:1']), J(names));
 ok('a subcategory name files it in the parent with that subcategory (Jewellery -> Fashion)', p.newProducts[2].subcategoryId === 'fashion-jewellery');
 ok('an unknown category is an error for that line only', p.errors.some((e) => e.line === 7 && /Category "Spaceships" is not one Mwakete has/.test(e.message)), J(p.errors));
-ok('Food for a South Tarawa retailer is refused on that line (the Food rule, per row)', p.errors.some((e) => e.line === 6 && /South Tarawa/.test(e.message)), J(p.errors));
+ok('Food for a South Tarawa retailer is taken', !p.errors.some((e) => e.line === 6), J(p.errors));
 ok('a name already listed is skipped as a duplicate, not added twice (any case)', p.duplicates.some((d) => d.line === 8 && /already on Mwakete as "Pandanus mat"/.test(d.reason)) && p.counts.duplicates === 1, J(p.duplicates));
 ok('...an ARCHIVED listing with the same name does not block a new one', p.newProducts.some((n) => n.name === 'Old broom') && !p.duplicates.some((d) => d.name === 'Old broom'));
 ok('a row with no category and none for the file is set aside with the reason', p.unmatched.some((u) => u.line === 10 && /needs a category/.test(u.reason)), J(p.unmatched));
 ok('preview writes nothing', products().length === 3 && !ledger().length);
-ok('the counts add up: 4 new products, 1 duplicate, 2 errors, 1 set aside', p.counts.newProducts === 4 && p.counts.duplicates === 1 && p.counts.errors === 2 && p.counts.unmatched === 1, J(p.counts));
+ok('the counts add up: 5 new products, 1 duplicate, 1 error, 1 set aside', p.counts.newProducts === 5 && p.counts.duplicates === 1 && p.counts.errors === 1 && p.counts.unmatched === 1, J(p.counts));
 
 /* ---------- apply ---------- */
 res = box.actionApplyInventoryImport(A, req(rows, { planToken: p.planToken }));
@@ -69,14 +69,14 @@ ok('the product gets the description from its rows', soap && soap.Description ==
 const ear = products().find((x) => x.Name === 'Shell earrings');
 ok('...and the category and subcategory', ear && ear.Category === 'fashion' && ear.SubcategoryId === 'fashion-jewellery', J(ear));
 ok('varieties, prices and SKUs as in the file', J(variantsOf(soap.ProductId).map((v) => [v.Label, v.Price, v.SKU, v.StockQty])) === J([['Small', 2, 'SOAP-S', 50], ['Large', 3.5, 'SOAP-L', 30]]));
-ok('stock is recorded in the ledger as INITIAL_STOCK, one row per variety', ledger().filter((m) => m.MovementType === 'INITIAL_STOCK').length === 5, J(ledger().map((m) => m.Notes)));
+ok('stock is recorded in the ledger as INITIAL_STOCK, one row per variety', ledger().filter((m) => m.MovementType === 'INITIAL_STOCK').length === 6, J(ledger().map((m) => m.Notes)));
 ok('the existing product with the duplicate name was not touched', J(variantsOf('prod_mat').map((v) => v.SKU)) === J(['MAT-L']));
 const job = box.__sheets.SyncJobs.objects().pop();
 ok('the history says some rows were skipped, and counts the duplicate', job.Status === 'PARTIAL_SUCCESS' && /duplicates/.test(job.SummaryJson) && Number(job.RecordsSkipped) >= 2, J(job));
 
 /* ---------- importing the same file again ---------- */
 res = box.actionPreviewInventoryImport(A, req(rows));
-ok('the same file again: its rows now match the products by SKU - nothing new, nothing changed', res.ok && res.preview.counts.newProducts === 0 && res.preview.counts.existing === 5 && res.preview.counts.unchanged === 5, J(res.preview.counts));
+ok('the same file again: its rows now match the products by SKU - nothing new, nothing changed', res.ok && res.preview.counts.newProducts === 0 && res.preview.counts.existing === 6 && res.preview.counts.unchanged === 6, J(res.preview.counts));
 const count = products().length;
 res = box.actionApplyInventoryImport(A, req(rows, { planToken: res.preview.planToken }));
 ok('...and applying it creates nothing', res.ok && products().length === count && res.created === 0, J(res));

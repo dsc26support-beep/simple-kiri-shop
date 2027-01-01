@@ -9953,12 +9953,14 @@ form.search-box.is-pinned::before {
 .is-store-missing #store-messenger-fab { display: none !important; }
 
 /* The page's own links (Home, Stores) stand on one line with Tips and My
-   Account, which are pinned to the top of the bar (.header-bar-links). Moved
-   with "top" so that nothing else shifts. */
+   Account, which are pinned to the top of the bar (.header-bar-links): the same
+   40px tall row at the same height. The margins cancel out, so the bar itself
+   stays as high as it was. */
 @media (min-width: 701px) {
-  body.has-header-menu header.site-header > .container:first-of-type > nav.site-nav { position: relative; top: -2px; }
-  body.has-header-menu header.site-header > .container.header-top-row:first-of-type > nav.site-nav { top: -7px; }
-  body.has-header-menu header.site-header > .container.header-top-row:first-of-type:has(.store-logo) > nav.site-nav { top: 13px; }
+  body.has-header-menu header.site-header > .container:first-of-type > nav.site-nav {
+    align-self: flex-start; display: flex; align-items: center; height: 40px; margin-block: -8px;
+  }
+  body.has-header-menu header.site-header > .container.header-top-row:first-of-type:has(.store-logo) > nav.site-nav { margin-block: 12px -28px; }
 }
 
 /* Folded on a phone, the tab is as narrow as the page's margin, so it covers
@@ -9966,4 +9968,18 @@ form.search-box.is-pinned::before {
 @media (max-width: 700px) {
   .fabs-folded .fab-fold { width: 16px; }
   .fabs-folded .fab-fold svg { width: 14px; height: 14px; }
+}
+
+/* ---------- Messages from below, and the phone's own bar (owner, 1 Jan 2027) ----------
+   Android draws the page behind its Back / Home bar (Chrome 135 and later),
+   and the inset it reports goes to 0 while a shopper scrolls. So on phones and tablets
+   a message keeps clear of 48px, the height of that bar, whatever is reported.
+   It also stands above the chat buttons and their arrow (1001). */
+.card-cart-toast { z-index: 1002; }
+@media (max-width: 1024px) {
+  .card-cart-toast { bottom: calc(16px + max(48px, env(safe-area-inset-bottom))); width: max-content; }
+  .sp-sheet { padding-bottom: calc(var(--space-2) + max(48px, env(safe-area-inset-bottom))); }
+}
+@media (max-width: 700px) {
+  body.has-bottom-nav .card-cart-toast { bottom: calc(var(--bottom-nav-h) + var(--bottom-nav-gap) * 2 + 12px + max(24px, env(safe-area-inset-bottom))); }
 }

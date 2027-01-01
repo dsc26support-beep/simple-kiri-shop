@@ -56,16 +56,11 @@ function onListingTypeChange() {
   ProductOptionsEditor.setListingType(type);
 }
 
-// Food & Groceries is wholesale-only for new listings (Products.gs enforces the
-// same rule); a listing already filed there keeps it when edited.
-let ownerIsWholesaler = false;
-
 function fillCategoryOptions(listingType, keepId) {
   const select = document.getElementById('product-category');
   const previous = select.value;
   const list = activeCategories().filter((c) => {
     if (c.id === 'other') return keepId === 'other';
-    if (c.id === 'food' && !ownerIsWholesaler && keepId !== 'food') return false;
     // Switched off in the category register (admin) - kept only for a listing already in it.
     if (!ListingCheck.isActive(c.id) && c.id !== keepId) return false;
     return !listingType || c.types.indexOf(listingType) !== -1;
@@ -87,12 +82,6 @@ let variantRowSeq = 0;
 async function init() {
   const owner = await Auth.guardOwnerAuth();
   if (!owner) return;
-  // Same rule as Admin.gs canListFood (owner decision, Oct 2026): wholesalers
-  // and distributors everywhere, retailers on any island except South Tarawa and
-  // Kiritimati (no island set counts as South Tarawa). The name is historical.
-  ownerIsWholesaler = owner.storeType === 'wholesaler' || owner.storeType === 'distributor'
-    || (!!String(owner.island || '').trim() && ['South Tarawa', 'Kiritimati'].indexOf(String(owner.island).trim()) === -1);
-  document.getElementById('food-wholesale-hint').hidden = ownerIsWholesaler;
   document.getElementById('store-name-label').textContent = shortStoreName(owner.storeName);
 
   document.getElementById('add-product-btn').addEventListener('click', () => openForm(null));
@@ -173,9 +162,7 @@ function onListingCheckClick(e) {
     const select = document.getElementById('product-category');
     fillCategoryOptions(document.getElementById('product-listing-type').value, cat);
     if (!Array.from(select.options).some((o) => o.value === cat)) {
-      ListingCheck.render({ issues: [{ severity: 'medium', message: cat === 'food' && !ownerIsWholesaler
-        ? 'Food & Groceries isn\'t open to retailers on South Tarawa and Kiritimati.'
-        : 'That category does not take this kind of listing - change "What are you offering?" first.' }], suggestions: [] });
+      ListingCheck.render({ issues: [{ severity: 'medium', message: 'That category does not take this kind of listing - change "What are you offering?" first.' }], suggestions: [] });
       return;
     }
     select.value = cat;
@@ -296,7 +283,6 @@ function renderList() {
             <span class="status-badge status-${escapeHtml(p.status)}">${escapeHtml(p.status === 'review' ? 'in review' : p.status)}</span>
             <div class="helper-text">${priceRange}</div>
             ${reviewLineHtml(p)}
-            ${p.foodHidden ? '<div class="helper-text form-error">Hidden from shoppers: Food &amp; Groceries isn\'t open to retailers on South Tarawa. Change its category to show it.</div>' : ''}
           </div>
           <div class="row-actions">
             <button type="button" class="btn btn-small" data-action="edit">Edit</button>
