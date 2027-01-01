@@ -366,7 +366,7 @@ function actionCheckSetup() {
   if (typeof actionPosStockSync !== 'function') missingFiles.push('PosStockSync.gs');
   if (typeof actionPairPosTill !== 'function') missingFiles.push('PosPairing.gs');
   if (typeof actionPosOpenOrders !== 'function') missingFiles.push('PosOpenOrders.gs');
-  if (typeof CategorySuggest !== 'object') missingFiles.push('CategorySuggest.gs');
+  if (typeof CategorySuggest === 'undefined') missingFiles.push('CategorySuggest.gs');
   if (typeof placeFromTill !== 'function') missingFiles.push('CategoryAsk.gs');
   // Storefront / checkout / messaging files whose absence takes a whole public
   // flow down. Inventory.gs joined after a deploy that omitted it threw
