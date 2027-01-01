@@ -121,7 +121,7 @@ function renderKpis(k, period) {
   stockSub.classList.toggle('is-warning', k.lowStock + k.outOfStock > 0);
   document.getElementById('kpi-needs-action').textContent = k.needsAction;
   const actionSub = document.getElementById('kpi-action-sub');
-  actionSub.textContent = [k.pendingPayment ? `${k.pendingPayment} awaiting payment` : '', k.openProblems ? `${k.openProblems} problem report(s)` : '']
+  actionSub.textContent = [k.pendingPayment ? `${k.pendingPayment} awaiting payment` : '', k.openProblems ? countText(k.openProblems, 'problem report') : '']
     .filter(Boolean).join(' · ') || 'All caught up';
   actionSub.classList.toggle('is-warning', k.needsAction > 0);
 
@@ -129,7 +129,7 @@ function renderKpis(k, period) {
   // carried them was removed, owner request Nov 2026).
   setShellCount('orders', k.pendingPayment + k.openProblems);
   setShellCount('bookings', k.bookingsPending);
-  document.getElementById('sales-total').textContent = `${formatMoney(k.periodSales)} confirmed from ${k.periodOrders} order(s) in the last ${period} days. Orders count as sales once you confirm payment.`;
+  document.getElementById('sales-total').textContent = `${formatMoney(k.periodSales)} confirmed in the last ${period} days. ${countText(k.periodOrders, 'order')} came in. An order counts as a sale once you confirm the payment.`;
 }
 
 function renderChart(series) {
@@ -143,7 +143,7 @@ function renderRecent(list) {
   el.innerHTML = `<table class="dash-table">
     <thead><tr><th scope="col">Order</th><th scope="col">Customer</th><th scope="col">Total</th><th scope="col">Status</th></tr></thead>
     <tbody>${list.map((o) => `<tr>
-      <td data-label="Order"><a href="${link(o)}">${escapeHtml(o.orderId)}</a><span class="dash-table-sub">${escapeHtml(new Date(o.createdAt).toLocaleDateString())}</span></td>
+      <td data-label="Order"><a href="${link(o)}">${escapeHtml(o.orderId)}</a><span class="dash-table-sub">${escapeHtml(whenText(o.createdAt, true))}</span></td>
       <td data-label="Customer">${escapeHtml(o.customerName)}<span class="dash-table-sub">${escapeHtml(o.itemsSummary || '')}</span></td>
       <td data-label="Total">${formatMoney(o.total)}</td>
       <td data-label="Status">${DashUI.statusPill(o.status)}${o.problem ? ' <span class="status-badge status-problem">Problem reported</span>' : ''}${o.stage && !o.problem ? `<span class="dash-table-sub">${escapeHtml(o.stage)}</span>` : ''}</td>
@@ -162,11 +162,11 @@ function renderAlerts(res) {
   (res.problems || []).forEach((p) => items.push(['danger', `Problem reported on order ${p.orderId}: ${p.category}`, `../order-room.html?order=${encodeURIComponent(p.orderId)}&as=seller`]));
   (res.lowStock || []).forEach((s) => items.push([s.health === 'out' ? 'danger' : 'warning',
     `${s.health === 'out' ? 'Out of stock' : 'Low stock'}: ${s.name}${s.label ? ' - ' + s.label : ''} (${s.available} left)`, 'inventory.html']));
-  if (k.pendingPayment) items.push(['info', `${k.pendingPayment} order(s) waiting for you to confirm payment`, 'orders.html']);
-  if (k.bookingsPending) items.push(['info', `${k.bookingsPending} booking request(s) to answer`, 'bookings.html']);
-  if (k.reviewWaiting) items.push(['warning', `${k.reviewWaiting} listing(s) need your changes before they can show`, 'products.html']);
-  if (k.heldProducts) items.push(['info', `${k.heldProducts} listing(s) are being checked by Mwakete`, 'products.html']);
-  if (k.roomUnread) items.push(['info', `${k.roomUnread} new message(s) or update(s) in your order rooms`, 'orders.html']);
+  if (k.pendingPayment) items.push(['info', `${countText(k.pendingPayment, 'order')} waiting for you to confirm payment`, 'orders.html']);
+  if (k.bookingsPending) items.push(['info', `${countText(k.bookingsPending, 'booking request')} to answer`, 'bookings.html']);
+  if (k.reviewWaiting) items.push(['warning', `${countText(k.reviewWaiting, 'listing')} to change before shoppers can see ${k.reviewWaiting === 1 ? 'it' : 'them'}`, 'products.html']);
+  if (k.heldProducts) items.push(['info', `${countText(k.heldProducts, 'listing')} being checked by Mwakete`, 'products.html']);
+  if (k.roomUnread) items.push(['info', `${countText(k.roomUnread, 'new update')} in your order rooms`, 'orders.html']);
   const tone = { danger: 'Urgent', warning: 'Attention', info: 'To do' };
   document.getElementById('dash-alerts').innerHTML = items.length
     ? items.map(([t, text, href]) => `<li class="dash-alert is-${t}"><span class="dash-alert-tag">${tone[t]}</span> <a href="${href}">${escapeHtml(text)}</a></li>`).join('')

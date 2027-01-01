@@ -257,6 +257,14 @@ function closePanel() {
   document.getElementById('inv-panel').classList.add('hidden');
 }
 
+/** The stock that this page shows for one item (at one place), or '' when it is not tracked. */
+function shownCount(variantId, locationId) {
+  const item = items.find((i) => i.variantId === variantId);
+  if (!item || !item.tracked) return '';
+  const spot = locationId && (item.locations || []).find((l) => l.locationId === locationId);
+  return spot ? spot.qty : item.physical;
+}
+
 async function submitPanel() {
   if (saving) return; // no duplicate submissions
   const form = document.getElementById('inv-form');
@@ -275,6 +283,8 @@ async function submitPanel() {
     const reason = val('inv-reason');
     action = 'adjustStock';
     payload = { reason, newCount: val('inv-count'), quantity: val('inv-qty'), notes: val('inv-notes'), locationId: val('inv-loc') };
+    // The number that this page shows: the server says so when it is another by now.
+    if (reason === 'count') payload.countWas = shownCount(form.dataset.variantId, val('inv-loc'));
   } else if (kind === 'transfer') {
     if (!(Number(val('inv-qty')) > 0)) { errEl.textContent = 'Enter how many units to move.'; return; }
     action = 'transferStock';
@@ -296,6 +306,19 @@ async function submitPanel() {
   }
   saving = false;
   done();
+  if (res && res.stockMoved && res.item) {
+    const i = items.findIndex((x) => x.variantId === res.item.variantId);
+    const typed = val('inv-count'), note = val('inv-notes'), loc = val('inv-loc');
+    if (i !== -1) items[i] = Object.assign({}, res.item, items[i].locations ? { locations: items[i].locations.map((l) => (l.locationId === loc ? Object.assign({}, l, { qty: res.now }) : l)) } : {});
+    renderList();
+    refreshSummary();
+    openPanel('adjust', items[i] || res.item);
+    form.querySelector('#inv-count').value = typed;
+    form.querySelector('#inv-notes').value = note;
+    if (loc) form.querySelector('#inv-loc').value = loc;
+    errEl.textContent = res.error;
+    return;
+  }
   if (!res || !res.ok) {
     // Never claim success the server didn't confirm. A dropped connection
     // can't say whether the change landed, so it doesn't pretend either way:

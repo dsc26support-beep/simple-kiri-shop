@@ -114,8 +114,8 @@ function actionPreviewEngagementCampaign(owner, body) {
   var category = String(body.category || '');
   if (cesnManualCategories_().indexOf(category) === -1) return fail('That notification type cannot be sent by hand.');
   var audienceType = CESN_CATEGORIES[category].audience;
-  var audience = cesnAudienceFor(owner.StoreSlug, audienceType).length;
-  return ok({ category: category, audienceType: audienceType, eligibleAudience: audience,
+  var customers = cesnAudienceFor(owner.StoreSlug, audienceType);
+  return ok({ category: category, audienceType: audienceType, eligibleAudience: customers.length, reachableNow: cesnReachableNow_(category, customers),
     title: cesnCleanText_(body.title, 80), body: cesnCleanText_(body.body, 300) });
 }
 

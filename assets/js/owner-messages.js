@@ -163,7 +163,7 @@ function relTime(iso) {
     return d.toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' });
   }
   if (now - t < 7 * DAY) return d.toLocaleDateString([], { weekday: 'short' });
-  return d.toLocaleDateString();
+  return whenText(d, true);
 }
 
 // A small camera glyph stands in when the last message was a photo (the

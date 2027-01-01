@@ -200,7 +200,7 @@ const callGet = (box, url) => { clearCache(box); const u = new URL(url); const p
     await p.fill('#ec-title', 'Weekend sale');
     await p.fill('#ec-body', '20% off everything');
     await p.click('#ec-preview'); await p.waitForTimeout(300);
-    ok('campaigns: preview shows the eligible audience (1 subscriber)', /1 eligible/.test(await p.textContent('#ec-audience-hint') || ''));
+    ok('campaigns: preview shows the eligible audience (1 subscriber)', /reach 1 shopper\./.test(await p.textContent('#ec-audience-hint') || ''));
     await p.click('#ec-send'); await p.waitForTimeout(600);
     const after = await p.evaluate(() => ({
       items: document.querySelectorAll('#ec-list .ec-item').length,

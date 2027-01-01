@@ -37,7 +37,7 @@ async function loadOrders(opts) {
   }
   ownerOrders = res.orders;
   ordersHasMore = !!res.hasMore;
-  statusEl.textContent = ownerOrders.length === 0 ? 'No orders yet.' : `${ownerOrders.length} of ${res.total} order(s) shown.`;
+  statusEl.textContent = ownerOrders.length === 0 ? 'No orders yet.' : `${ownerOrders.length} of ${countText(res.total, 'order')} shown.`;
   document.getElementById('orders-load-more').classList.toggle('hidden', !ordersHasMore);
   render();
 }
@@ -92,10 +92,10 @@ function render() {
             <dt>Phone</dt><dd>${escapeHtml(o.customerPhone)}</dd>
             ${o.deliveryAddress ? `<dt>Address</dt><dd>${escapeHtml(o.deliveryAddress)}</dd>` : ''}
             ${o.deliveryMethod ? `<dt>Delivery</dt><dd>${escapeHtml(DELIVERY_ICON_LABELS[o.deliveryMethod] || o.deliveryMethod)}${o.deliveryCost != null ? ' — ' + (Number(o.deliveryCost) === 0 ? 'Free' : formatMoney(o.deliveryCost)) : ''}</dd>` : ''}
-            <dt>Payment</dt><dd>${o.paymentMethod ? escapeHtml(o.paymentMethod) : 'Not yet specified'}</dd>
+            <dt>Payment</dt><dd>${o.paymentMethod ? escapeHtml(o.paymentMethod) : o.status === 'Pending Payment' ? 'Not paid yet' : 'Not recorded'}</dd>
             <dt>Items</dt><dd>${escapeHtml(o.itemsSummary)}</dd>
             <dt>Total</dt><dd>${formatMoney(o.total)}</dd>
-            <dt>Placed</dt><dd>${escapeHtml(new Date(o.createdAt).toLocaleString())}</dd>
+            <dt>Placed</dt><dd>${escapeHtml(whenText(o.createdAt))}</dd>
             ${o.notes ? `<dt>Notes</dt><dd>${escapeHtml(o.notes)}</dd>` : ''}
           </dl>
         </article>

@@ -487,6 +487,7 @@ function actionListOwnerOrders(owner, body) {
   var orders = allOrders.slice(offset, offset + limit);
   var tx = typeof txSummariesFor === 'function' ? txSummariesFor(orders, 'seller') : {};
   var docs = typeof invDocsIndex === 'function' ? invDocsIndex() : {};
+  var paidBy = typeof txPaidByFor === 'function' ? txPaidByFor(orders) : {};
 
   var result = orders.map(function (o) {
     var items = [];
@@ -502,7 +503,7 @@ function actionListOwnerOrders(owner, body) {
       deliveryMethod: o.DeliveryMethod,
       deliveryCost: o.DeliveryCost,
       notes: o.Notes,
-      paymentMethod: o.PaymentMethod,
+      paymentMethod: o.PaymentMethod || paidBy[o.OrderId] || '',
       paymentReference: o.PaymentReference,
       items: items,
       itemsSummary: o.ItemsSummary,

@@ -2094,6 +2094,18 @@ function txSummariesFor(orders, viewer) {
   return out;
 }
 
+/** How the money of paid orders arrived, as the seller confirmed it in the order room: { orderId: 'Teremo' }. */
+function txPaidByFor(orders) {
+  var wanted = {}, out = {};
+  orders.forEach(function (o) { if (!o.PaymentMethod && String(o.Status) !== 'Pending Payment') wanted[o.OrderId] = true; });
+  if (!Object.keys(wanted).length) return out;
+  txRows('TxRecords').forEach(function (r) {
+    if (!wanted[r.OrderId] || r.Type !== 'payment_verification' || r.Result !== 'verified') return;
+    try { out[r.OrderId] = String(JSON.parse(r.DataJson || '{}').methodLabel || ''); } catch (e) { /* an unreadable record */ }
+  });
+  return out;
+}
+
 /** Whether this order's room can be opened at all (rooms switched on for its store). */
 function txRoomAvailable(order) { return txEnabledForStore(order.StoreSlug); }
 

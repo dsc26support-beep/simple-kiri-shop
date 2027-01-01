@@ -42,7 +42,8 @@ async function page(browser, path, opts) {
 }
 
 // The form is its own view (Oct 2026): back to the list before picking another row.
-const backToList = async (pg) => { if (await pg.locator('#cancel-product-btn').isVisible()) await pg.click('#cancel-product-btn'); };
+// With something typed it asks first (1 Jan 2027): yes.
+const backToList = async (pg) => { if (!(await pg.locator('#cancel-product-btn').isVisible())) return; const yes = (d) => d.accept(); pg.on('dialog', yes); await pg.click('#cancel-product-btn'); pg.off('dialog', yes); };
 
 (async () => {
   const browser = await chromium.launch({ executablePath: '/opt/pw-browsers/chromium' });

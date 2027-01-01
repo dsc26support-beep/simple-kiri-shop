@@ -37,7 +37,7 @@ async function loadBookings(opts) {
   ownerBookings = res.bookings;
   bookingsHasMore = !!res.hasMore;
   fillOwnListings(res.listings || []);
-  statusEl.textContent = ownerBookings.length === 0 ? 'No booking requests yet.' : `${ownerBookings.length} of ${res.total} booking(s) shown.`;
+  statusEl.textContent = ownerBookings.length === 0 ? 'No booking requests yet.' : `${ownerBookings.length} of ${countText(res.total, 'booking')} shown.`;
   document.getElementById('bookings-load-more').classList.toggle('hidden', !bookingsHasMore);
   render();
 }
@@ -102,7 +102,7 @@ function render() {
     .map((b) => {
       const allowedTargets = BOOKING_TRANSITIONS[b.status] || [];
       const statusControl = allowedTargets.length
-        ? `<label class="sr-only" for="status-${escapeHtml(b.bookingId)}">Update status for booking ${escapeHtml(b.bookingId)}</label>
+        ? `<label class="sr-only" for="status-${escapeHtml(b.bookingId)}">Update status for ${escapeHtml(b.productName || 'this booking')}, ${escapeHtml(bookingWhenText(b))}</label>
            <select id="status-${escapeHtml(b.bookingId)}" class="booking-status-select" style="width:auto; min-height:36px;">
              <option value="${b.status}" selected>${b.status}</option>
              ${allowedTargets.map((s) => `<option value="${s}">${s}</option>`).join('')}
@@ -113,21 +113,21 @@ function render() {
         <article class="order-card" data-booking-id="${escapeHtml(b.bookingId)}">
           <div class="order-card-header">
             <div>
-              <strong>${escapeHtml(b.bookingId)}</strong>
+              <strong>${escapeHtml(b.productName || 'Booking')}</strong>${b.own ? ' (added by you)' : ''}
               <span class="status-badge ${statusClass(b.status)}">${escapeHtml(b.status)}</span>
               ${b.overlapsConfirmed ? '<span class="status-badge status-declined">Dates already booked elsewhere — consider declining</span>' : ''}
             </div>
             ${statusControl}
           </div>
           <dl>
-            <dt>Listing</dt><dd>${escapeHtml(b.productName)}${b.own ? ' (added by you)' : ` — ${escapeHtml(b.rateLabel)} (${formatMoney(b.ratePrice)})`}</dd>
+            ${b.own ? '' : `<dt>Rate</dt><dd>${escapeHtml(b.rateLabel)} (${formatMoney(b.ratePrice)})</dd>`}
             <dt>${b.service ? 'Day' : 'Dates'}</dt><dd>${escapeHtml(bookingWhenText(b))}</dd>
             ${b.total ? `<dt>Total</dt><dd><strong>${formatMoney(b.total)}</strong></dd>` : ''}
             ${b.customerName ? `<dt>Customer</dt><dd>${escapeHtml(b.customerName)}</dd>` : ''}
             ${b.customerPhone ? `<dt>Phone</dt><dd>${escapeHtml(b.customerPhone)}</dd>` : ''}
             ${b.customerEmail ? `<dt>Email</dt><dd>${escapeHtml(b.customerEmail)}</dd>` : ''}
             ${(b.island || b.village) ? `<dt>Location</dt><dd>${escapeHtml([b.village, b.island].filter(Boolean).join(', '))}</dd>` : ''}
-            <dt>${b.own ? 'Added' : 'Requested'}</dt><dd>${escapeHtml(new Date(b.createdAt).toLocaleString())}</dd>
+            <dt>${b.own ? 'Added' : 'Requested'}</dt><dd>${escapeHtml(whenText(b.createdAt))}</dd>
             ${b.notes ? `<dt>Notes</dt><dd>${escapeHtml(b.notes)}</dd>` : ''}
           </dl>
         </article>
@@ -152,7 +152,15 @@ async function onStatusChange(e) {
   }
 
   const res = await Api.post('updateBookingStatus', { token: Auth.getToken(), bookingId, status });
+  if (!res.ok && /^Network error/.test(res.error || '')) {
+    // It may have arrived or not: the old status stays in the list, and the page says what to do.
+    e.target.value = booking.status;
+    document.getElementById('bookings-status').textContent = 'No connection: we cannot tell whether the booking was changed. Check your internet, then open this page again.';
+    document.getElementById('bookings-status').scrollIntoView({ block: 'center' });
+    return;
+  }
   if (!res.ok) {
+    e.target.value = booking.status;
     alert(res.error || 'Could not update this booking - it may conflict with another already-confirmed booking. Reloading the latest state.');
     await loadBookings();
     return;

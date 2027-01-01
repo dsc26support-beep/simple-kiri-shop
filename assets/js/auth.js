@@ -91,6 +91,10 @@ const Auth = (function () {
       return null;
     }
     const res = await Api.post('getOwnerProfile', { token });
+    if (!res.ok && !/^Not authenticated/.test(res.error || '')) {
+      showCannotOpen(res); // owner-nav.js: no internet is no reason to log a seller out
+      return null;
+    }
     if (!res.ok) {
       clearSession();
       window.location.href = 'login.html?expired=1&next=' + encodeURIComponent(returnPage());
