@@ -181,6 +181,10 @@ ok(
   words.filter(ki),
 );
 
+const t0 = Date.now();
+['a'.repeat(5000) + 'b', 'anna'.repeat(2000) + 'x', 'amwa'.repeat(2000) + 'x'].forEach(ki);
+ok('a made-up name cannot keep the server busy', Date.now() - t0 < 500, Date.now() - t0);
+
 /* ---- saving ---- */
 let r = save({ name: "Matau" });
 ok(

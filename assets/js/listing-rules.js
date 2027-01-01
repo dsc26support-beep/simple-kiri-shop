@@ -449,7 +449,25 @@ function listingKindsMax(kinds) {
  * shape are in the list below (from a word-frequency list); add to it when a
  * good English name is refused.
  */
-var LISTING_KIRIBATI_SHAPE = /^(?:(?:ng|bw|mw|nn|mm|[bkmnrtw])?[aeiou]+(?:(?:ng|n|m)(?![aeiou]))?)+$/;
+// What may stand before a vowel, and after the last one of a syllable.
+var LISTING_KIRIBATI_ONSETS = ['', 'b', 'k', 'm', 'n', 'r', 't', 'w', 'ng', 'bw', 'mw', 'nn', 'mm'];
+var LISTING_KIRIBATI_CODAS = ['', 'm', 'n', 'ng'];
+
+/**
+ * Does this word (small letters only) have the shape of a Kiribati word? Looked
+ * at between its vowels, one piece after the other: a single regular expression
+ * for it took endless time on "aaaa...b".
+ */
+function listingKiribatiShape(word) {
+  var parts = word.split(/[aeiou]/);
+  if (parts.length < 2 || LISTING_KIRIBATI_ONSETS.indexOf(parts[0]) === -1) return false;
+  if (LISTING_KIRIBATI_CODAS.indexOf(parts[parts.length - 1]) === -1) return false;
+  return parts.slice(1, -1).every(function (between) {
+    return LISTING_KIRIBATI_CODAS.some(function (coda) {
+      return between.indexOf(coda) === 0 && LISTING_KIRIBATI_ONSETS.indexOf(between.slice(coda.length)) !== -1;
+    });
+  });
+}
 // The small words of a Kiribati phrase: with one of these, and nothing that is surely English, "te bun" is Kiribati.
 var LISTING_KIRIBATI_PARTICLES = ['te', 'ni', 'ae', 'ao', 'aika', 'taian', 'tei', 'nte'];
 // Sizes and counts name nothing.
@@ -498,7 +516,7 @@ function listingNameIsKiribati(name) {
     .split(/[^a-z]+/).filter(function (w) { return w.length > 1 && LISTING_SIZE_WORDS.indexOf(w) === -1; });
   var kiribati = false, particle = false, lookalike = false;
   for (var i = 0; i < words.length; i++) {
-    if (!LISTING_KIRIBATI_SHAPE.test(words[i])) return false;
+    if (!listingKiribatiShape(words[i])) return false;
     if (LISTING_KIRIBATI_PARTICLES.indexOf(words[i]) !== -1) particle = true;
     else if (LISTING_ENGLISH_LOOKALIKES.indexOf(words[i]) !== -1) lookalike = true;
     else kiribati = true;

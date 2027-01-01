@@ -163,6 +163,8 @@ const ok = (n, c, e) => {
   const ps = sheet("Products");
   ps.getRange(2, ps.grid[0].indexOf("Status") + 1).setValue("archived");
   ps.getRange(2, ps.grid[0].indexOf("Name") + 1).setValue("Te raiti");
+  // Changed in the sheet directly: the kept copy of the store page goes too.
+  Object.keys(be.box.__cache).forEach((k) => delete be.box.__cache[k]);
   await open();
   await row("p_rice").getByText("Unarchive").click();
   await p.waitForTimeout(1200);
