@@ -7415,7 +7415,9 @@ html.auth-required #google-signin-wrap[hidden] ~ .auth-divider {
 .tx-thumb { display: block; padding: 0; border: 1px solid var(--color-border); border-radius: 8px; background: #fff; cursor: pointer; width: 96px; height: 96px; overflow: hidden; }
 .tx-thumb img { width: 96px; height: 96px; object-fit: cover; display: block; }
 .tx-composer textarea { width: 100%; }
-.tx-composer-row { display: flex; justify-content: space-between; gap: var(--space-2); margin-top: var(--space-2); }
+.tx-composer-row { display: flex; flex-wrap: wrap; gap: var(--space-2); margin-top: var(--space-2); }
+.tx-composer-row button[type="submit"] { margin-left: auto; min-height: 44px; }
+.tx-attach-row { display: flex; flex-wrap: wrap; gap: var(--space-2); }
 .tx-offplatform { font-size: 0.9rem; }
 .order-room-link { display: inline-flex; align-items: center; gap: var(--space-1); }
 .order-room-badge { display: inline-block; min-width: 1.4em; padding: 0 0.4em; border-radius: 999px; background: var(--color-red); color: #fff; font-size: 0.75rem; font-weight: 700; text-align: center; }
@@ -7425,6 +7427,9 @@ html.auth-required #google-signin-wrap[hidden] ~ .auth-divider {
 .txa-item { padding: var(--space-2) 0; border-bottom: 1px solid var(--color-border); }
 .tx-attach { border: 1px solid var(--color-purple); border-radius: var(--radius); display: inline-flex; align-items: center; padding: 0 var(--space-3); }
 .tx-attach:focus-within { outline: 3px solid var(--color-focus); outline-offset: 2px; }
+/* "Take photo" opens the camera: only where a finger is the main pointer (phone, tablet). */
+.tx-attach.tx-camera { display: none; }
+@media (pointer: coarse) { .tx-attach.tx-camera { display: inline-flex; } }
 
 /* ==========================================================================
    Dashboard components (Oct 2026 dashboard modernisation) - shared by the
