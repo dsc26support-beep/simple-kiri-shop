@@ -35,9 +35,10 @@ const checkoutHref = () => `checkout.html?store=${encodeURIComponent(currentSlug
 async function init() {
   // ?store= (from the cart) wins over the remembered store: with two stores open in two tabs, the remembered one is
   // whichever was opened last, and the wrong goods were ordered.
-  currentSlug = getQueryParam('store') || localStorage.getItem('skiri_active_store');
+  const remembered = localStorage.getItem('skiri_active_store');
+  currentSlug = getQueryParam('store') || remembered;
   const errorEl = document.getElementById('checkout-error');
-  if (currentSlug) {
+  if (currentSlug && Cart.getCart(currentSlug).length) {
     try { localStorage.setItem('skiri_active_store', currentSlug); } catch (e) { /* storage unavailable - the address still says it */ }
     document.getElementById('back-to-cart-link').href = cartHref();
     document.getElementById('sp-back').href = cartHref();
@@ -46,7 +47,7 @@ async function init() {
   if (!currentSlug || Cart.getCart(currentSlug).length === 0) {
     // Signed in, but no store was ever opened in this browser: an account made from the link in the mail app. The cart
     // waits in the browser where it was filled, and the cart page says so.
-    window.location.href = !currentSlug && CustomerAuth.getToken() ? 'cart.html?elsewhere=1' : (currentSlug ? cartHref() : 'cart.html');
+    window.location.href = !remembered && CustomerAuth.getToken() ? 'cart.html?elsewhere=1' : (currentSlug ? cartHref() : 'cart.html');
     return;
   }
   // Guests are viewers (owner decision, Oct 2026): sign in first, then come
