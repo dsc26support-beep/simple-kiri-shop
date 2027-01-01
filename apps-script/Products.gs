@@ -1161,6 +1161,7 @@ function saveProductLocked(owner, body, name, category, subcategoryId, listingTy
     // Stock can't be set below what open orders already hold (Inventory.gs).
     // Checked before anything is written, so a refused save changes nothing.
     var allVariantRows = sheetToObjects(variantsSheet);
+    var stockNotes = rebaseFormStock(owner, body.variants, allVariantRows);
     var reservedErr = stockBelowReservedError(owner, body.variants, allVariantRows);
     if (reservedErr) return fail(reservedErr);
     var stockMoves = [];
@@ -1334,6 +1335,7 @@ function saveProductLocked(owner, body, name, category, subcategoryId, listingTy
       variants: savedVariants || undefined,
       held: gate.mode === 'hold',
       reviewId: reviewId,
+      stockNotes: stockNotes.length ? stockNotes : undefined,
       // Tips (recommended details) and any warning the seller saved past.
       notes: validation.issues.filter(function (i) { return !i.blocking; }).map(function (i) { return { severity: i.severity, message: i.message }; })
     });

@@ -2,7 +2,7 @@
 // strings from data the server already computed - no chart library, no
 // requests of its own.
 const DashUI = (() => {
-  const label = (d) => new Date(d + 'T00:00:00').toLocaleDateString(undefined, { day: 'numeric', month: 'short' });
+  const label = (d) => new Date(d + 'T00:00:00').toLocaleDateString('en-GB', { day: 'numeric', month: 'short' });
 
   /** "▲ 20% vs yesterday ($10.00)" - plain words when there is nothing to compare. */
   function change(now, before, money) {
@@ -22,18 +22,21 @@ const DashUI = (() => {
     tbody.innerHTML = series.map((s) => `<tr><td>${escapeHtml(label(s.day))}</td><td>${formatMoney(s.sales)}</td><td>${s.orders}</td></tr>`).join('');
     const max = Math.max(...series.map((s) => s.sales), 0);
     if (!max) { el.innerHTML = '<p class="dash-empty">No confirmed sales in this period yet.</p>'; return; }
-    const W = 600, H = 200, padL = 48, padB = 26, padT = 10;
+    // Drawn at the width it has, so the words are never stretched or cut.
+    const money = (f) => formatMoney(max * f).replace('.00', '');
+    const W = Math.max(260, Math.round(el.clientWidth) || 600), H = 200, padB = 26, padT = 10;
+    const padL = 12 + Math.max(...[0, 0.5, 1].map((f) => money(f).length)) * 6.4;
     const step = (W - padL - 10) / Math.max(1, series.length - 1);
     const y = (v) => padT + (H - padT - padB) * (1 - v / max);
     const pts = series.map((s, i) => [padL + i * step, y(s.sales)]);
     const line = pts.map((p, i) => (i ? 'L' : 'M') + p[0].toFixed(1) + ' ' + p[1].toFixed(1)).join(' ');
     const area = line + ` L${pts[pts.length - 1][0].toFixed(1)} ${H - padB} L${padL} ${H - padB} Z`;
-    const every = series.length > 10 ? 5 : 1;
-    const ticks = [0, 0.5, 1].map((f) => `<text x="${padL - 6}" y="${y(max * f) + 4}" text-anchor="end">${formatMoney(max * f).replace('.00', '')}</text>
+    const every = Math.max(series.length > 10 ? 5 : 1, Math.ceil(46 / step));
+    const ticks = [0, 0.5, 1].map((f) => `<text x="${padL - 6}" y="${y(max * f) + 4}" text-anchor="end">${money(f)}</text>
       <line x1="${padL}" x2="${W - 10}" y1="${y(max * f)}" y2="${y(max * f)}" class="grid"/>`).join('');
-    const xs = series.map((s, i) => (i % every === 0 || i === series.length - 1 ? `<text x="${pts[i][0]}" y="${H - 6}" text-anchor="middle">${escapeHtml(label(s.day))}</text>` : '')).join('');
+    const xs = series.map((s, i) => ((i % every === 0 && (series.length - 1 - i) * step > 46) || i === series.length - 1 ? `<text x="${i === series.length - 1 ? W - 2 : pts[i][0]}" y="${H - 6}" text-anchor="${i === series.length - 1 ? 'end' : 'middle'}">${escapeHtml(label(s.day))}</text>` : '')).join('');
     const dots = series.length <= 10 ? pts.map((p) => `<circle cx="${p[0]}" cy="${p[1]}" r="3.5"/>`).join('') : '';
-    el.innerHTML = `<svg viewBox="0 0 ${W} ${H}" preserveAspectRatio="none" aria-hidden="true">${ticks}<path class="area" d="${area}"/><path class="line" d="${line}"/>${dots}${xs}</svg>`;
+    el.innerHTML = `<svg viewBox="0 0 ${W} ${H}" aria-hidden="true">${ticks}<path class="area" d="${area}"/><path class="line" d="${line}"/>${dots}${xs}</svg>`;
   }
 
   function statusPill(status) {

@@ -215,6 +215,30 @@ function applyOrderStatusStockCore(owner, order, newStatus) {
 
 /* ==================== Product form (Products.gs actionCreateOrUpdateProduct) ==================== */
 
+/**
+ * Pure: the product form holds a copy of the stock, so its number is read as a CHANGE (docs/pos-shared-stock.md, the stock
+ * rule). v.stockWas = the stock that the form was opened with. Not touched: the stock of this moment stays, also when
+ * something was sold meanwhile. Changed: the same step up or down is made from the stock of this moment.
+ * Changes v.stockQty; returns what to tell the seller. Without stockWas (an older page, an import) nothing changes.
+ */
+function rebaseFormStock(owner, incomingVariants, allVariants) {
+  var notes = [];
+  (Array.isArray(incomingVariants) ? incomingVariants : []).forEach(function (v) {
+    if (!v || !v.variantId || v.stockQty === undefined || v.stockWas === undefined) return;
+    var typed = String(v.stockQty === null ? '' : v.stockQty).trim();
+    if (typed !== '' && !/^\d+$/.test(typed)) return; // refused further on, as typed
+    var row = allVariants.filter(function (r) { return r.VariantId === v.variantId && r.OwnerId === owner.OwnerId; })[0];
+    if (!row) return;
+    var was = stockQtyOf(v.stockWas), next = stockQtyOf(typed), now = isStockTracked(row) ? physicalOf(row) : '';
+    if (next === was) { v.stockQty = now; return; }
+    // The typed number already: this save came through before, and only its answer was lost.
+    if (next === '' || was === '' || now === '' || now === was || now === next) return;
+    v.stockQty = Math.max(0, now + next - was);
+    notes.push('The stock of ' + (v.label || row.Label) + ' went from ' + was + ' to ' + now + ' while you were editing, so it is now ' + v.stockQty + '.');
+  });
+  return notes;
+}
+
 /** Pure: an error message when the form sets a variety's stock below its reserved units, else ''. */
 function stockBelowReservedError(owner, incomingVariants, allVariants) {
   var list = Array.isArray(incomingVariants) ? incomingVariants : [];
@@ -433,6 +457,15 @@ function actionAdjustStock(owner, body) {
     if (body.reason === 'count') {
       var counted = parseWholeQty(body.newCount);
       if (counted === null || counted < 0) return fail('Enter the number you counted (0 or more).');
+      // The page showed another number: something was sold or added meanwhile. Whoever counts decides, never this code.
+      var shown = parseWholeQty(body.countWas);
+      if (shown !== null && shown !== here) {
+        var moved = fail('The stock changed from ' + shown + ' to ' + here + ' while this was open. Check your number and save again.');
+        moved.stockMoved = true;
+        moved.item = inventoryItemOf(v, findRowById(getSheet('Products'), 'ProductId', v.ProductId));
+        moved.now = here;
+        return moved;
+      }
       delta = counted - here;
     } else {
       var q = parseWholeQty(body.quantity);

@@ -7564,8 +7564,9 @@ html.auth-required #google-signin-wrap[hidden] ~ .auth-divider {
 @media (max-width: 640px) {
   .dash-table thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
   .dash-table tr { display: block; padding: var(--space-2) 0; border-bottom: 1px solid var(--color-border); }
-  .dash-table td { display: flex; justify-content: space-between; gap: var(--space-2); border: 0; padding: 2px 0; text-align: right; }
-  .dash-table td::before { content: attr(data-label); font-weight: 600; color: var(--color-muted); text-align: left; }
+  /* The label left, everything else right: the small line goes under the value, and no word is cut in two. */
+  .dash-table td { display: flow-root; border: 0; padding: 2px 0; text-align: right; overflow-wrap: break-word; }
+  .dash-table td::before { content: attr(data-label); float: left; margin-right: var(--space-2); font-weight: 600; color: var(--color-muted); text-align: left; }
   .dash-table td .dash-table-sub { text-align: right; }
 }
 @media (min-width: 900px) {
@@ -7575,7 +7576,10 @@ html.auth-required #google-signin-wrap[hidden] ~ .auth-divider {
   .dash-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); align-items: start; }
 }
 @media (min-width: 641px) {
-  .dash-table td[data-label="Total"], .dash-table td[data-label="Order"] a { white-space: nowrap; }
+  .dash-table td[data-label="Total"] { white-space: nowrap; }
+  /* A long order number may go on the next line (after a hyphen); a status is never cut in two. */
+  .dash-table td[data-label="Status"], .dash-table td[data-label="Customer"] { overflow-wrap: break-word; }
+  .dash-table .status-badge { white-space: nowrap; }
 }
 .dash-panel-title { margin: 0 0 var(--space-2); font-size: 1rem; }
 .admin-overview .dash-grid { margin-top: var(--space-2); }

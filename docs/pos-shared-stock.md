@@ -70,3 +70,7 @@ GitHub > Actions > Deploy Apps Script, mode `check`, then `deploy`.
 ## The category of a product from a till (1 January 2027)
 
 A till knows no subcategories. `CategoryAsk.gs` adds one when the name is clear, and puts a product under the right category when its name clearly does not fit the one that came with it (the listing checks would refuse it there). The stock round carries the question to the tills (`categoryAsk` on an item) and their answers back (`answers`: `change` or `keep`). "Keep mine" is asked again after 1 day, 3 days and 1 week, then never; online the corrected category stays. Imports get a subcategory too, never another category. Products that were online before got one once (`fillSubcategoriesOnce`, in `Audit_Log` as `SUBCATEGORY_FILLED`). Test: `tests/test-till-category.js`.
+
+## The seller's own pages (1 January 2027)
+
+A page holds a copy of the stock too, so the same rule holds: it sends a change, never its old number. The product form sends the stock it was opened with (`stockWas`) beside the one in the box: equal means not touched, and the stock of that moment stays; another number means the same step up or down from the stock of that moment (`rebaseFormStock` in `Inventory.gs`). "I counted it" on the Stock page sends the number it showed (`countWas`); when that is no longer the stock, nothing is saved and the seller checks the count. Test: `tests/verify-seller-faults.js`.

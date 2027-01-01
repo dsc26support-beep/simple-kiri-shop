@@ -85,7 +85,7 @@ async function init() {
   document.getElementById('store-name-label').textContent = shortStoreName(owner.storeName);
 
   document.getElementById('add-product-btn').addEventListener('click', () => openForm(null));
-  document.getElementById('cancel-product-btn').addEventListener('click', closeForm);
+  document.getElementById('cancel-product-btn').addEventListener('click', onBackToProducts);
   document.getElementById('add-variant-btn').addEventListener('click', () => { clearFieldErrors(); addVariantRow(); });
   document.getElementById('product-listing-type').addEventListener('change', onListingTypeChange);
   document.getElementById('product-form').addEventListener('submit', onSaveProduct);
@@ -253,7 +253,7 @@ async function loadProducts(opts) {
   ProductOptionsEditor.setWholesale(!!res.bulkPricing);
   productsHasMore = !!res.hasMore;
   productsTotal = res.total;
-  statusEl.textContent = ownerProducts.length === 0 ? 'You have no products yet — add your first one above.' : `${ownerProducts.length} of ${res.total} product(s) shown.`;
+  statusEl.textContent = ownerProducts.length === 0 ? 'You have no products yet — add your first one above.' : `${ownerProducts.length} of ${countText(res.total, 'product')} shown.`;
   document.getElementById('products-load-more').classList.toggle('hidden', !productsHasMore);
   renderList();
 }
@@ -457,8 +457,17 @@ function openProductById(productId) {
 /** Variety rows back from the copy kept on this device (owner-product-steps.js). */
 function restoreVarietyRows(rows) {
   document.getElementById('variant-rows').innerHTML = '';
-  rows.forEach((r) => addVariantRow({ variantId: r.variantId || '', label: r.label || '', price: r.price, stockQty: r.stockQty }));
+  rows.forEach((r) => addVariantRow({ variantId: r.variantId || '', label: r.label || '', price: r.price, stockQty: r.stockQty, stockWas: r.stockWas }));
   updateVarietyLabels();
+}
+
+/** "Back to products" with something typed asks first, as the menu does. */
+function onBackToProducts() {
+  if (UnsavedGuard.isDirty()) {
+    if (!confirm('Go back without saving? What you typed here is kept on this device and offered again next time.')) return;
+    ProductSteps.saveDraftNow();
+  }
+  closeForm();
 }
 
 function closeForm() {
@@ -478,6 +487,8 @@ function addVariantRow(variant) {
   const wrapper = document.createElement('div');
   wrapper.className = 'variant-row';
   wrapper.dataset.variantId = variant ? variant.variantId : '';
+  // The stock this form was opened with: a sale made meanwhile is kept (Inventory.gs rebaseFormStock).
+  if (variant && variant.variantId) wrapper.dataset.stockWas = variant.stockWas !== undefined ? variant.stockWas : variant.stockQty == null ? '' : variant.stockQty;
   // Not shown in this older form, but it must go back with a save, or the server clears it: tills match products by it.
   // A copy gets none: two products with one code would be taken for the same.
   wrapper.dataset.sku = variant && variant.variantId ? variant.sku || '' : '';
@@ -685,6 +696,7 @@ function validatePricing() {
       label,
       price,
       stockQty: stockRaw === '' ? '' : parseInt(stockRaw, 10),
+      stockWas: row.dataset.stockWas,
       sku: row.dataset.sku || undefined
     });
   }
@@ -795,6 +807,8 @@ async function onSaveProduct(e, flags) {
   // a retry (clicking Save Product again without reopening the form) must go
   // through updateProduct against this id, never createProduct a second time.
   document.getElementById('product-id').value = res.productId;
+  ProductOptionsEditor.stockSaved();
+  document.querySelectorAll('#variant-rows .variant-row').forEach((r) => { if (r.dataset.stockWas !== undefined) r.dataset.stockWas = r.querySelector('.variant-stock').value; });
 
   // Photos chosen for combinations that didn't exist yet go up now.
   if (editor) {
@@ -842,8 +856,8 @@ async function onSaveProduct(e, flags) {
   const statusEl = document.getElementById('products-status');
   if (res.held) {
     statusEl.textContent = 'Saved and sent for review. It stays hidden from shoppers until an admin checks it.';
-  } else if (res.notes && res.notes.length) {
-    statusEl.textContent = 'Saved. ' + res.notes.map((n) => n.message).join(' ');
+  } else if (res.stockNotes || (res.notes && res.notes.length)) {
+    statusEl.textContent = 'Saved. ' + (res.stockNotes || []).concat((res.notes || []).map((n) => n.message)).join(' ');
   }
 }
 

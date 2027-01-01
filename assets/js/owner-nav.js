@@ -36,6 +36,51 @@ document.addEventListener('DOMContentLoaded', () => {
   }
 });
 
+/* ---------- words of the seller pages (here, not in helpers.js: shoppers need not load them) ---------- */
+
+/** "1 order", "3 orders". */
+function countText(n, word) { return `${n} ${word}${Number(n) === 1 ? '' : 's'}`; }
+/** "1 Jan 2027, 5:18 am", or the day alone: the same on every phone (1/2/2027 is two different days). */
+function whenText(iso, dayOnly) {
+  const d = new Date(iso);
+  if (!iso || isNaN(d)) return '';
+  const day = d.toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' });
+  return dayOnly ? day : day + ', ' + d.toLocaleTimeString('en-GB', { hour: 'numeric', minute: '2-digit', hour12: true });
+}
+
+/**
+ * No internet, or Mwakete did not answer: the seller stays logged in, and the page says so with a way on. It tries again
+ * by itself when the connection is back.
+ */
+function showCannotOpen(res) {
+  const host = document.querySelector('main .container') || document.querySelector('main') || document.body;
+  const offline = /^Network error/.test(res.error || '');
+  const box = document.createElement('div');
+  box.className = 'owner-cannot-open';
+  box.setAttribute('role', 'alert');
+  const title = document.createElement('strong');
+  title.textContent = offline ? 'No connection to Mwakete' : 'This page could not open';
+  const text = document.createElement('p');
+  text.textContent = (offline ? 'Check your internet, then try again.' : res.error || 'Please try again in a moment.') + ' You are still logged in.';
+  const again = document.createElement('button');
+  again.type = 'button';
+  again.className = 'btn btn-primary';
+  again.textContent = 'Try again';
+  again.addEventListener('click', () => window.location.reload());
+  box.append(title, text, again);
+  const h1 = host.querySelector(':scope > h1');
+  if (h1) h1.after(box); else host.prepend(box);
+  document.body.classList.add('owner-not-open');
+  window.addEventListener('online', () => window.location.reload(), { once: true });
+}
+
+/** In place of the one in helpers.js: seller pages say why, with a button that does it. */
+window.showLoadFailedMessage = function (el) {
+  if (!el) return;
+  el.innerHTML = 'This could not be loaded. Check your internet connection. <button type="button" class="btn btn-small">Refresh page</button>';
+  el.querySelector('button').addEventListener('click', () => window.location.reload());
+};
+
 /**
  * Seller dashboard shell (Oct 2026 dashboard modernisation): one sidebar for
  * every store-owner page, built here so each page does not repeat it.
@@ -55,6 +100,7 @@ const SellerShell = (() => {
     bookings: '<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/>',
     messages: '<path d="M4 5h16v11H8l-4 4z"/>',
     campaigns: '<path d="M3 11v2a1 1 0 0 0 1 1h2l5 4V6L6 10H4a1 1 0 0 0-1 1z"/><path d="M15 9a4 4 0 0 1 0 6M18 6a8 8 0 0 1 0 12"/>',
+    notify: '<path d="M6 9a6 6 0 0 1 12 0c0 6 2 7 2 8H4c0-1 2-2 2-8"/><path d="M10 20a2 2 0 0 0 4 0"/>',
     invoices: '<path d="M6 2h9l5 5v15H6z"/><path d="M14 2v6h6M9 13h8M9 17h5"/>',
     feature: '<path d="m12 3 2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1-4.4-4.3 6.1-.9z"/>',
     settings: '<circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/>',
@@ -71,7 +117,7 @@ const SellerShell = (() => {
   const ITEMS = [
     ['dashboard.html', 'Dashboard', 'dashboard'], ['products.html', 'Products', 'products'], ['inventory.html', 'Stock', 'inventory'],
     ['orders.html', 'Orders', 'orders'], ['bookings.html', 'Bookings', 'bookings'], ['messages.html', 'Messages', 'messages'],
-    ['feature.html', 'Feature products', 'feature'], ['campaigns.html', 'My Campaigns', 'campaigns'], ['invoices.html', 'Invoices', 'invoices'], ['settings.html', 'Settings', 'settings']
+    ['feature.html', 'Feature products', 'feature'], ['campaigns.html', 'My Campaigns', 'campaigns'], ['engagement.html', 'Notifications', 'notify'], ['invoices.html', 'Invoices', 'invoices'], ['settings.html', 'Settings', 'settings']
   ];
   const TABS = ['dashboard.html', 'orders.html', 'products.html', 'messages.html'];
   // The POS is now its own app (Firebase); the menu links out to it. config.js

@@ -376,11 +376,17 @@ function stepProblem(key) {
   return '';
 }
 
+/** The message stands above the step, and Continue below it: bring it into view. */
+function sayStepError(text) {
+  const el = document.getElementById('cs-step-error');
+  el.textContent = text;
+  el.scrollIntoView({ block: 'center' });
+}
+
 async function onNext() {
   const key = CS_STEPS[cs.step][0];
   const problem = stepProblem(key);
-  const errEl = document.getElementById('cs-step-error');
-  if (problem) { errEl.textContent = problem; return; }
+  if (problem) { sayStepError(problem); return; }
   // The Continue button the seller pressed owns the 'Saving' dots while the
   // draft saves (1-3s on Apps Script), so the action visibly responds.
   const nextBtn = document.getElementById('cs-next-btn');
@@ -396,7 +402,7 @@ async function onNext() {
   }
   const paid = cs.draft.status !== 'DRAFT' && !['AWAITING_PAYMENT', 'PAYMENT_REJECTED'].includes(cs.draft.status);
   if (paid) { window.location.href = 'campaigns.html?id=' + encodeURIComponent(cs.draft.campaignId); return; }
-  if (!cs.cfg.open) { errEl.textContent = 'Saved. ' + cs.cfg.closedReason; return; }
+  if (!cs.cfg.open) { sayStepError('Saved. ' + cs.cfg.closedReason); return; }
   window.location.href = 'campaigns.html?pay=' + encodeURIComponent(cs.draft.campaignId);
 }
 
@@ -422,7 +428,7 @@ async function saveDraft(opts) {
     res = await Api.post('saveCampaignDraft', Object.assign(body, { confirmReapproval: true }));
   }
   busyDone();
-  if (!res.ok) { errEl.textContent = res.error || 'Could not save. Please try again.'; return false; }
+  if (!res.ok) { sayStepError(res.error || 'Could not save. Please try again.'); return false; }
   cs.draft.campaignId = res.campaign.campaignId;
   cs.draft.status = res.campaign.status;
   cs.dirty = false;
@@ -611,7 +617,7 @@ function newBlock(type) {
 }
 
 function addBlock(type, at) {
-  if (cs.draft.blocks.length >= cs.cfg.maxBlocks) { document.getElementById('cs-step-error').textContent = `Up to ${cs.cfg.maxBlocks} blocks.`; return; }
+  if (cs.draft.blocks.length >= cs.cfg.maxBlocks) { sayStepError(`Up to ${cs.cfg.maxBlocks} blocks.`); return; }
   cs.draft.blocks.splice(at, 0, newBlock(type));
   cs.selected = at;
   renderCanvas();

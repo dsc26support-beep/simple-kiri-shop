@@ -26,6 +26,10 @@ const ProductOptionsEditor = (() => {
     return { variantId: '', values: values || {}, active: true, price: '', stockQty: '', sku: '', images: [], pending: [], tiers: [], minQty: '' };
   }
 
+  // The stock that this form was opened with. It goes back with the save, so a sale made meanwhile is kept (Inventory.gs
+  // rebaseFormStock). A draft from this device brings its own.
+  const shownStock = (v) => (v.stockWas !== undefined ? v.stockWas : v.stockQty === '' || v.stockQty == null ? '' : v.stockQty);
+
   // Saved tiers/minimum from listOwnerProducts, as the editor holds them.
   function wholesaleOf(v) {
     return { tiers: (v.tiers || []).map((t) => ({ minQty: t.minQty, price: t.price })), minQty: v.minQty > 1 ? v.minQty : '' };
@@ -58,7 +62,7 @@ const ProductOptionsEditor = (() => {
         options = [opt];
         legacy.forEach((v, i) => {
           const values = { [opt.id]: opt.values[i].id };
-          rows.set(optionComboKey(values, options), Object.assign(blankRow(values), { variantId: v.variantId, price: v.price, stockQty: v.stockQty === '' ? '' : v.stockQty, sku: v.sku || '' }));
+          rows.set(optionComboKey(values, options), Object.assign(blankRow(values), { variantId: v.variantId, price: v.price, stockQty: v.stockQty === '' ? '' : v.stockQty, stockWas: shownStock(v), sku: v.sku || '' }));
         });
         setStatus('Your varieties became the values of one option called "Option". Rename it (e.g. Size) and check the rows below.');
       }
@@ -66,7 +70,7 @@ const ProductOptionsEditor = (() => {
     if (next === 'single' && !single) {
       const legacy = legacyVarieties();
       single = blankRow({});
-      if (legacy.length) Object.assign(single, { variantId: legacy[0].variantId, price: legacy[0].price, stockQty: legacy[0].stockQty, sku: legacy[0].sku || '' });
+      if (legacy.length) Object.assign(single, { variantId: legacy[0].variantId, price: legacy[0].price, stockQty: legacy[0].stockQty, stockWas: shownStock(legacy[0]), sku: legacy[0].sku || '' });
       fillSingle();
     }
     render();
@@ -95,13 +99,13 @@ const ProductOptionsEditor = (() => {
         const key = optionComboKey(values, options);
         if (!key) return;
         rows.set(key, Object.assign(blankRow(values), { variantId: opts && opts.duplicate ? '' : v.variantId, active: v.status === 'active',
-          price: v.price, stockQty: v.stockQty === '' || v.stockQty == null ? '' : v.stockQty, sku: v.sku || '', images: opts && opts.duplicate ? [] : (v.images || []) }, wholesaleOf(v)));
+          price: v.price, stockQty: v.stockQty === '' || v.stockQty == null ? '' : v.stockQty, stockWas: opts && opts.duplicate ? undefined : shownStock(v), sku: v.sku || '', images: opts && opts.duplicate ? [] : (v.images || []) }, wholesaleOf(v)));
       });
       mode = 'options';
     } else if (product && product.productType === 'single') {
       const v = (product.variants || []).filter((x) => x.status === 'active')[0] || product.variants[0] || {};
       single = Object.assign(blankRow({}), { variantId: opts && opts.duplicate ? '' : v.variantId, price: v.price, stockQty: v.stockQty === '' || v.stockQty == null ? '' : v.stockQty,
-        sku: v.sku || '', images: opts && opts.duplicate ? [] : (v.images || []) }, wholesaleOf(v));
+        stockWas: opts && opts.duplicate ? undefined : shownStock(v), sku: v.sku || '', images: opts && opts.duplicate ? [] : (v.images || []) }, wholesaleOf(v));
       mode = 'single';
     } else if (product) {
       mode = 'list';           // an older listing stays a list until the seller converts it
@@ -516,7 +520,7 @@ const ProductOptionsEditor = (() => {
       if (single.stockQty !== '' && !/^\d+$/.test(String(single.stockQty))) return { error: 'Stock is a whole number, 0 or more (blank = unlimited).', focus: 'single-stock' };
       const ws = wholesalePayload(single, 'this product');
       if (ws.error) return { error: ws.error };
-      return { productType: 'single', variants: [Object.assign({ variantId: single.variantId || undefined, price, stockQty: single.stockQty === '' ? '' : Number(single.stockQty), sku: single.sku }, ws)] };
+      return { productType: 'single', variants: [Object.assign({ variantId: single.variantId || undefined, price, stockQty: single.stockQty === '' ? '' : Number(single.stockQty), stockWas: single.stockWas, sku: single.sku }, ws)] };
     }
     const checked = validateProductOptions(options, PRODUCT_OPTION_LIMITS);
     if (!checked.ok) return { error: checked.error };
@@ -531,10 +535,16 @@ const ProductOptionsEditor = (() => {
       const ws = r.active ? wholesalePayload(r, label) : {};
       if (ws.error) return { error: ws.error };
       list.push(Object.assign({ variantId: r.variantId || undefined, values: r.values, active: r.active, price: r.price === '' ? '' : Number(r.price),
-        stockQty: String(r.stockQty) === '' ? '' : Number(r.stockQty), sku: String(r.sku || '').trim() }, ws));
+        stockQty: String(r.stockQty) === '' ? '' : Number(r.stockQty), stockWas: r.stockWas, sku: String(r.sku || '').trim() }, ws));
     }
     if (!list.some((r) => r.active)) return { error: 'Switch on at least one combination you sell.' };
     return { productType: 'options', options: checked.options, variants: list };
+  }
+
+  /** Saved, but the form stays open (a photo failed): what is in it now is what the server has. */
+  function stockSaved() {
+    if (single && single.stockWas !== undefined) single.stockWas = $('single-stock').value;
+    rows.forEach((r) => { if (r.stockWas !== undefined) r.stockWas = r.stockQty; });
   }
 
   /**
@@ -547,11 +557,11 @@ const ProductOptionsEditor = (() => {
     if (mode === 'single') {
       const s0 = single || blankRow({});
       return { productType: 'single', variants: [Object.assign({ variantId: s0.variantId || '', status: 'active', price: $('single-price').value,
-        stockQty: $('single-stock').value, sku: $('single-sku').value, images: s0.images || [] }, ws(s0))] };
+        stockQty: $('single-stock').value, stockWas: s0.stockWas, sku: $('single-sku').value, images: s0.images || [] }, ws(s0))] };
     }
     if (mode === 'options') {
       return { productType: 'options', options: JSON.parse(JSON.stringify(options)), variants: Array.from(rows.values()).map((r) => Object.assign({
-        variantId: r.variantId || '', values: r.values, status: r.active ? 'active' : 'inactive', price: r.price, stockQty: r.stockQty, sku: r.sku || '', images: r.images || [] }, ws(r))) };
+        variantId: r.variantId || '', values: r.values, status: r.active ? 'active' : 'inactive', price: r.price, stockQty: r.stockQty, stockWas: r.stockWas, sku: r.sku || '', images: r.images || [] }, ws(r))) };
     }
     return { productType: '' };
   }
@@ -636,5 +646,5 @@ const ProductOptionsEditor = (() => {
     });
   }
 
-  return { init, load, setListingType, setWholesale, payload, snapshot, changeSummary, uploadPending, labels, previewProduct, get mode() { return mode; } };
+  return { init, load, setListingType, setWholesale, payload, snapshot, stockSaved, changeSummary, uploadPending, labels, previewProduct, get mode() { return mode; } };
 })();

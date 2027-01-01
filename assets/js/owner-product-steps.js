@@ -313,7 +313,7 @@ const ProductSteps = (() => {
       },
       editor: typeof ProductOptionsEditor !== 'undefined' ? ProductOptionsEditor.snapshot() : null,
       rows: Array.from(document.querySelectorAll('#variant-rows .variant-row')).map((r) => ({ variantId: r.dataset.variantId || '',
-        label: r.querySelector('.variant-label').value, price: r.querySelector('.variant-price').value, stockQty: r.querySelector('.variant-stock').value })),
+        label: r.querySelector('.variant-label').value, price: r.querySelector('.variant-price').value, stockQty: r.querySelector('.variant-stock').value, stockWas: r.dataset.stockWas })),
       details: Object.assign({}, detailValues),
       photosPending: typeof ProductPhotos !== 'undefined' && ProductPhotos.hasPending()
     };

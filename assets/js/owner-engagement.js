@@ -12,6 +12,7 @@ let ecCategories = [];
 async function init() {
   const owner = await Auth.guardOwnerAuth();
   if (!owner) return;
+  document.getElementById('store-name-label').textContent = shortStoreName(owner.storeName);
   document.getElementById('ec-preview').addEventListener('click', onPreview);
   document.getElementById('ec-save').addEventListener('click', () => saveDraft().then((id) => { if (id) setStatus('Saved as a draft.'); loadCampaigns(); }));
   document.getElementById('ec-send').addEventListener('click', onSendNow);
@@ -61,7 +62,7 @@ function renderCampaigns(list) {
     if (c.status === 'draft' || c.status === 'paused') actions.push(`<button type="button" class="btn btn-small ec-act" data-act="send" data-id="${escapeHtml(c.campaignId)}">Send now</button>`);
     if (c.status === 'scheduled') actions.push(`<button type="button" class="btn btn-small btn-outline ec-act" data-act="pause" data-id="${escapeHtml(c.campaignId)}">Pause</button>`);
     if (c.status !== 'sent' && c.status !== 'cancelled') actions.push(`<button type="button" class="btn btn-small btn-outline ec-act" data-act="cancel" data-id="${escapeHtml(c.campaignId)}">Cancel</button>`);
-    const when = c.status === 'scheduled' && c.scheduleAt ? ` · for ${escapeHtml(new Date(c.scheduleAt).toLocaleString())}` : '';
+    const when = c.status === 'scheduled' && c.scheduleAt ? ` · for ${escapeHtml(whenText(c.scheduleAt))}` : '';
     return `<li class="ec-item ec-item--${escapeHtml(c.status)}">
       <div class="ec-item-head"><span class="ec-badge">${escapeHtml(labelOf(c.category))}</span><span class="ec-status">${escapeHtml(c.status)}${when}</span></div>
       <strong class="ec-title">${escapeHtml(c.title)}</strong>
@@ -78,7 +79,11 @@ async function onPreview() {
   if (!v.title || !v.body) { hint.textContent = 'Add a title and message first.'; return; }
   let res;
   try { res = await Api.post('previewEngagementCampaign', { token: tok(), category: v.category, title: v.title, body: v.body }); } catch (e) { res = null; }
-  if (res && res.ok) hint.textContent = res.eligibleAudience === 1 ? 'This would reach 1 eligible shopper.' : `This would reach ${res.eligibleAudience} eligible shoppers.`;
+  if (res && res.ok) {
+    const all = res.eligibleAudience, now = res.reachableNow === undefined ? all : res.reachableNow;
+    hint.textContent = now === all ? `This would reach ${countText(all, 'shopper')}.`
+      : `This would reach ${now} of ${countText(all, 'shopper')} now. The others already got as many messages as we allow. Try again later.`;
+  }
   else hint.textContent = 'Could not check the audience.';
 }
 
@@ -108,7 +113,7 @@ async function onSendNow() {
   let res;
   try { res = await Api.post('sendEngagementCampaign', { token: tok(), campaignId: id }); } catch (e) { res = null; }
   if (res && res.ok) {
-    setStatus(`Sent to ${res.queued} shopper${res.queued === 1 ? '' : 's'}.` + (res.skippedFrequency ? ` ${res.skippedFrequency} were at their notification limit.` : ''));
+    setStatus(`Sent to ${res.queued} shopper${res.queued === 1 ? '' : 's'}.` + (res.skippedFrequency ? ` ${countText(res.skippedFrequency, 'shopper')} already got as many messages as we allow for now.` : ''));
     resetForm();
   } else setStatus((res && res.error) || 'Could not send.');
   loadCampaigns();

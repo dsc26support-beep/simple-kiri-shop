@@ -162,16 +162,23 @@
   border-radius: 50%;
   background: #fff;
   box-shadow: 0 1px 3px rgba(0, 0, 0, 0.35);
+  transform: translateX(26px);
   transition: transform 0.18s ease;
 }
 
+/* The knob stands at the word that is true: OPEN is left of the switch, CLOSED right of it. */
 .store-status-toggle.is-open .store-status-toggle-knob {
-  transform: translateX(26px);
+  transform: none;
 }
 
 #store-status-toggle-hint {
   flex-basis: 100%;
 }
+
+/* The page could not open (auth.js showCannotOpen): only its title and the message. */
+.owner-not-open main .container > :not(h1):not(.owner-cannot-open) { display: none; }
+.owner-cannot-open { border: 1px solid var(--color-border); border-left: 4px solid var(--color-gold); border-radius: var(--radius); padding: var(--space-3); margin: var(--space-3) 0; max-width: 34rem; }
+.owner-cannot-open p { margin: var(--space-1) 0 var(--space-2); }
 
 .owner-product-list {
   display: flex;

@@ -110,6 +110,16 @@ function cesnFrequencyAllows_(rows, cfg, nowMs) {
   return true;
 }
 
+/** How many of these customers a message would reach at this moment: the same limits as emitEngagementEvent. */
+function cesnReachableNow_(category, customers) {
+  var cfg = cesnConfig();
+  if (!cfg.enabled || !cesnCategoryEnabled(category, cfg)) return 0;
+  var mine = {}, nowMs = Date.now();
+  customers.forEach(function (id) { mine[id] = []; });
+  sheetToObjects(getSheet('Notifications')).forEach(function (r) { if (mine[String(r.CustomerId)]) mine[String(r.CustomerId)].push(r); });
+  return customers.filter(function (id) { return cesnFrequencyAllows_(mine[id], cfg, nowMs); }).length;
+}
+
 /**
  * Deliver one event to its eligible audience. event:
  *   { storeSlug, category, title, body, deepLink?, imageUrl?, sourceKey, campaignId? }
