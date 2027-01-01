@@ -107,6 +107,13 @@ async function api(params, post) {
   ]) {
     const r = await fetch(SITE + f);
     ok("serves " + f, r.ok, r.status);
+    // The tills (mwakete-pos.web.app) read the category list from there.
+    if (f.endsWith("categories.json"))
+      ok(
+        "the till may read the category list",
+        r.headers.get("access-control-allow-origin") === "*",
+        r.headers.get("access-control-allow-origin"),
+      );
   }
   const live = (await (await fetch(SITE + "/sw.js")).text()).match(
     /CACHE\s*=\s*'([^']+)'/,
